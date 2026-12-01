@@ -10,6 +10,7 @@ use App\Models\Activity;
 use App\Models\User;
 use App\Services\Console\ConsoleActorContext;
 use App\Services\Console\Contracts\ConsoleActorContextContract;
+use Database\Seeders\RoleSeeder;
 use Illuminate\Console\Events\CommandStarting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithConsoleEvents;
@@ -598,22 +599,21 @@ final class ConsoleActivityLogTest extends TestCase
      * anonymisieren. Der Observer selbst setzt keinen Causer; der Test
      * bewacht die End-Wirkung des Hooks im CLI-Pfad für Lifecycle-Audits.
      */
-    public function testRoleCreateAnonymisesCauserEvenWhenAuthUserIsActing(): void
+    public function testRoleSeederAnonymisesCauserEvenWhenAuthUserIsActing(): void
     {
         $actor = User::factory()->create(['email' => self::ACTOR_EMAIL]);
+        // `setUp()` legt die Rollen schon an, der Seeder schreibt `role_created` aber nur für fehlende.
+        Role::findByName(RoleName::ADMIN->value)->deleteOrFail();
         Activity::query()->delete();
 
         $this->actingAs($actor);
 
-        $command = $this->artisan('role:create');
+        $command = $this->artisan('db:seed', ['--class' => RoleSeeder::class]);
         $this->assertInstanceOf(PendingCommand::class, $command);
 
-        $command
-            ->expectsQuestion(__('commands.create_role.ask_name'), 'editor')
-            ->assertSuccessful()
-            ->run();
+        $command->assertSuccessful()->run();
 
-        $role = Role::findByName('editor');
+        $role = Role::findByName(RoleName::ADMIN->value);
         $activity = Activity::query()
             ->where('log_name', 'role')
             ->where('event', 'role_created')
@@ -627,7 +627,7 @@ final class ConsoleActivityLogTest extends TestCase
         // Gegenprobe: der CLI-Hook hat überhaupt gegriffen — ohne `cli_actor`
         // wäre der Null-Causer Zufall (etwa wenn `actingAs` aus irgendeinem
         // Grund still verworfen würde).
-        $this->assertCliActorPresent($activity, 'role:create');
+        $this->assertCliActorPresent($activity, 'db:seed');
     }
 
     /**

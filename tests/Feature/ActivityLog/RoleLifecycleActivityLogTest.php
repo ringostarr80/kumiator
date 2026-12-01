@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Feature\ActivityLog;
 
+use App\Enums\RoleName;
 use App\Models\Activity;
+use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithConsoleEvents;
 use Illuminate\Testing\PendingCommand;
@@ -96,19 +98,16 @@ final class RoleLifecycleActivityLogTest extends TestCase
         $this->assertSame('web', $properties['guard_name'] ?? null);
     }
 
-    public function testRoleCreateCommandWritesActivityWithCliActor(): void
+    public function testRoleSeederWritesActivityWithCliActor(): void
     {
         Activity::query()->delete();
 
-        $command = $this->artisan('role:create');
+        $command = $this->artisan('db:seed', ['--class' => RoleSeeder::class]);
         $this->assertInstanceOf(PendingCommand::class, $command);
 
-        $command
-            ->expectsQuestion(__('commands.create_role.ask_name'), 'editor')
-            ->assertSuccessful()
-            ->run();
+        $command->assertSuccessful()->run();
 
-        $role = Role::findByName('editor');
+        $role = Role::findByName(RoleName::ADMIN->value);
 
         $activity = Activity::query()
             ->where('log_name', 'role')
@@ -122,38 +121,6 @@ final class RoleLifecycleActivityLogTest extends TestCase
         $properties = $activity->properties?->toArray() ?? [];
         $this->assertArrayHasKey('cli_actor', $properties);
         $this->assertIsArray($properties['cli_actor']);
-        $this->assertSame('role:create', $properties['cli_actor']['command'] ?? null);
-    }
-
-    public function testRoleDeleteCommandWritesActivityWithCliActor(): void
-    {
-        $role = Role::create(['name' => 'editor']);
-        $roleId = $role->getKey();
-        $morphClass = $role->getMorphClass();
-        Activity::query()->delete();
-
-        $command = $this->artisan('role:delete');
-        $this->assertInstanceOf(PendingCommand::class, $command);
-
-        $command
-            ->expectsQuestion(__('commands.delete_role.ask_name'), 'editor')
-            ->expectsConfirmation(__('commands.delete_role.confirm_delete'), 'yes')
-            ->assertSuccessful()
-            ->run();
-
-        $activity = Activity::query()
-            ->where('log_name', 'role')
-            ->where('event', 'role_deleted')
-            ->where('subject_type', $morphClass)
-            ->where('subject_id', $roleId)
-            ->latest('id')
-            ->first();
-
-        $this->assertNotNull($activity);
-        $properties = $activity->properties?->toArray() ?? [];
-        $this->assertSame('editor', $properties['name'] ?? null);
-        $this->assertArrayHasKey('cli_actor', $properties);
-        $this->assertIsArray($properties['cli_actor']);
-        $this->assertSame('role:delete', $properties['cli_actor']['command'] ?? null);
+        $this->assertSame('db:seed', $properties['cli_actor']['command'] ?? null);
     }
 }

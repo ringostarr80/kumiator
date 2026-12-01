@@ -19,7 +19,7 @@ return [
         'ask_password' => 'Passwort',
         'ask_password_confirm' => 'Passwort bestätigen',
         'ask_role' => 'Rolle',
-        'no_roles' => 'Keine Rollen vorhanden. Bitte zuerst eine Rolle mit role:create anlegen.',
+        'no_roles' => 'Keine Rollen vorhanden. Bitte zuerst die Rollen mit db:seed --class=RoleSeeder anlegen.',
         'success' => 'Benutzer ":name" (:email) wurde erfolgreich angelegt.',
     ],
 
@@ -67,22 +67,6 @@ return [
         'total' => 'Gesamt: :count Benutzer',
     ],
 
-    'create_role' => [
-        'title' => 'Neue Rolle anlegen',
-        'ask_name' => 'Rollenname',
-        'success' => 'Rolle ":name" wurde erfolgreich angelegt.',
-    ],
-
-    'delete_role' => [
-        'title' => 'Rolle löschen',
-        'ask_name' => 'Rollenname',
-        'role_found' => 'Rolle gefunden: :name (:users_count Benutzer zugewiesen)',
-        'confirm_delete' => 'Soll diese Rolle wirklich gelöscht werden?',
-        'has_sole_users' => 'Rolle ":name" kann nicht gelöscht werden.'
-            . ' :count Benutzer haben nur diese Rolle.',
-        'success' => 'Rolle ":name" wurde erfolgreich gelöscht.',
-    ],
-
     'list_roles' => [
         'no_roles' => 'Keine Rollen vorhanden.',
         'header_name' => 'Name',
@@ -94,7 +78,7 @@ return [
     'assign_role' => [
         'title' => 'Rolle zuweisen',
         'ask_role' => 'Rolle',
-        'no_roles' => 'Keine Rollen vorhanden. Bitte zuerst eine Rolle mit role:create anlegen.',
+        'no_roles' => 'Keine Rollen vorhanden. Bitte zuerst die Rollen mit db:seed --class=RoleSeeder anlegen.',
         'already_assigned' => 'Benutzer ":name" (:email) hat die Rolle ":role" bereits.',
         'success' => 'Benutzer ":name" (:email) wurde die Rolle ":role" erfolgreich zugewiesen.',
     ],

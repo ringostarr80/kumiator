@@ -30,9 +30,8 @@ final class RoleDeleteCascadeActivityLogTest extends TestCase
         $user = User::factory()->create();
         Role::create(['name' => RoleName::MEMBER->value]);
         $role = Role::create(['name' => 'editor']);
-        // Zweite Rolle, damit der Pre-Check im `role:delete`-Command für
-        // andere Pfade analog nicht greifen würde — hier rufen wir das
-        // Delete direkt auf, der Observer ist Aufruf-quellen-agnostisch.
+        // `member` bleibt dem Konto nach dem Löschen, weil laut ADR-0007 jedes
+        // Konto mindestens eine Rolle hat.
         $user->assignRole(RoleName::MEMBER->value);
         $user->assignRole($role);
 
