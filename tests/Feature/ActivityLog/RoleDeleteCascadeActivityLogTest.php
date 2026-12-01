@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\ActivityLog;
 
+use App\Enums\RoleName;
 use App\Models\Activity;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -27,12 +28,12 @@ final class RoleDeleteCascadeActivityLogTest extends TestCase
     public function testDeletingRoleWithAssignedUserWritesRoleDetachedActivity(): void
     {
         $user = User::factory()->create();
-        Role::create(['name' => 'member']);
+        Role::create(['name' => RoleName::MEMBER->value]);
         $role = Role::create(['name' => 'editor']);
         // Zweite Rolle, damit der Pre-Check im `role:delete`-Command für
         // andere Pfade analog nicht greifen würde — hier rufen wir das
         // Delete direkt auf, der Observer ist Aufruf-quellen-agnostisch.
-        $user->assignRole('member');
+        $user->assignRole(RoleName::MEMBER->value);
         $user->assignRole($role);
 
         Activity::query()->delete();
@@ -97,12 +98,12 @@ final class RoleDeleteCascadeActivityLogTest extends TestCase
 
     public function testDeletingRoleWithMultipleAssignedUsersLogsOneDetachPerUser(): void
     {
-        Role::create(['name' => 'member']);
+        Role::create(['name' => RoleName::MEMBER->value]);
         $role = Role::create(['name' => 'editor']);
         $users = User::factory()->count(3)->create();
 
         foreach ($users as $user) {
-            $user->assignRole('member');
+            $user->assignRole(RoleName::MEMBER->value);
             $user->assignRole($role);
         }
 

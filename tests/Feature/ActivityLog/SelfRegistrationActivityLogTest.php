@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\ActivityLog;
 
 use App\Actions\Fortify\CreateNewUser;
+use App\Enums\RoleName;
 use App\Models\Activity;
 use App\Models\User;
 use App\Services\Auth\Contracts\SelfRegistrarContract;
@@ -151,7 +152,7 @@ final class SelfRegistrationActivityLogTest extends TestCase
      */
     public function testMarkerIsClearedEvenIfRegistrationFails(): void
     {
-        Role::query()->where('name', 'member')->where('guard_name', 'web')->delete();
+        Role::query()->where('name', RoleName::MEMBER->value)->where('guard_name', 'web')->delete();
 
         $createNewUser = $this->app->make(CreateNewUser::class);
 
@@ -204,7 +205,7 @@ final class SelfRegistrationActivityLogTest extends TestCase
 
         // CreateNewUser weist die `member`-Rolle zu — die muss existieren,
         // sonst scheitert die Registration mit `RoleDoesNotExist`.
-        Role::query()->firstOrCreate(['name' => 'member', 'guard_name' => 'web']);
+        Role::query()->firstOrCreate(['name' => RoleName::MEMBER->value, 'guard_name' => 'web']);
     }
 
     private function postRegistration(): void

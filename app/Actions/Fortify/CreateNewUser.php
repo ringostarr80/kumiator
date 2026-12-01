@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\Fortify;
 
+use App\Enums\RoleName;
 use App\Models\User;
 use App\Services\Auth\Contracts\ExistingAccountNotifierContract;
 use App\Services\Auth\Contracts\NewAccountNotifierContract;
@@ -103,7 +104,7 @@ class CreateNewUser implements SelfRegistrarContract
                     'password' => User::unknownPasswordHash(),
                 ]);
 
-                $user->assignRole('member');
+                $user->assignRole(RoleName::MEMBER->value);
 
                 return $user;
             });

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\ActivityLog;
 
+use App\Enums\RoleName;
 use App\Listeners\LogPermissionChangeListener;
 use App\Models\Activity;
 use App\Models\User;
@@ -24,7 +25,7 @@ final class PermissionChangeActivityLogTest extends TestCase
 
     public function testAttachingPermissionToRoleCreatesActivityLogEntry(): void
     {
-        $admin = Role::findByName('admin');
+        $admin = Role::findByName(RoleName::ADMIN->value);
         $permission = Permission::findOrCreate('test.permission');
         Activity::query()->delete();
 
@@ -70,7 +71,7 @@ final class PermissionChangeActivityLogTest extends TestCase
 
     public function testRevokingPermissionFromRoleCreatesActivityLogEntry(): void
     {
-        $admin = Role::findByName('admin');
+        $admin = Role::findByName(RoleName::ADMIN->value);
         $permission = Permission::findOrCreate('test.permission');
         $admin->givePermissionTo($permission);
         Activity::query()->delete();
@@ -102,7 +103,7 @@ final class PermissionChangeActivityLogTest extends TestCase
      */
     public function testAttachingMultiplePermissionsAtOnceLogsSingleEntryWithAllNames(): void
     {
-        $admin = Role::findByName('admin');
+        $admin = Role::findByName(RoleName::ADMIN->value);
         $first = Permission::findOrCreate('test.first');
         $second = Permission::findOrCreate('test.second');
         Activity::query()->delete();
@@ -127,7 +128,7 @@ final class PermissionChangeActivityLogTest extends TestCase
     public function testAttachingPermissionAsAuthenticatedActorRecordsCauser(): void
     {
         $actor = User::factory()->create();
-        $admin = Role::findByName('admin');
+        $admin = Role::findByName(RoleName::ADMIN->value);
         $permission = Permission::findOrCreate('test.permission');
         Activity::query()->delete();
 
@@ -155,7 +156,7 @@ final class PermissionChangeActivityLogTest extends TestCase
      */
     public function testSyncPermissionsLogsBothDetachAndAttach(): void
     {
-        $admin = Role::findByName('admin');
+        $admin = Role::findByName(RoleName::ADMIN->value);
         $oldPermission = Permission::findOrCreate('test.old');
         $newPermission = Permission::findOrCreate('test.new');
         $admin->givePermissionTo($oldPermission);
@@ -296,7 +297,7 @@ final class PermissionChangeActivityLogTest extends TestCase
      */
     public function testActivityDescriptionUsesTranslatedText(): void
     {
-        $admin = Role::findByName('admin');
+        $admin = Role::findByName(RoleName::ADMIN->value);
         $permission = Permission::findOrCreate('test.permission');
         Activity::query()->delete();
 
@@ -331,7 +332,7 @@ final class PermissionChangeActivityLogTest extends TestCase
     {
         parent::setUp();
 
-        Role::findOrCreate('member');
-        Role::findOrCreate('admin');
+        Role::findOrCreate(RoleName::MEMBER->value);
+        Role::findOrCreate(RoleName::ADMIN->value);
     }
 }

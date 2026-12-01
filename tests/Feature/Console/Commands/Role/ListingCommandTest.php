@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Console\Commands\Role;
 
+use App\Enums\RoleName;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\PendingCommand;
@@ -18,8 +19,8 @@ final class ListingCommandTest extends TestCase
 
     public function testRolesAreListed(): void
     {
-        $admin = Role::findOrCreate('admin');
-        $member = Role::findOrCreate('member');
+        $admin = Role::findOrCreate(RoleName::ADMIN->value);
+        $member = Role::findOrCreate(RoleName::MEMBER->value);
         User::factory()->create()->assignRole($admin);
 
         $command = $this->artisan('role:list');
@@ -33,8 +34,8 @@ final class ListingCommandTest extends TestCase
                     __('commands.list_roles.header_created_at'),
                 ],
                 [
-                    ['admin', 1, $admin->created_at?->format(self::DATETIME_FORMAT)],
-                    ['member', 0, $member->created_at?->format(self::DATETIME_FORMAT)],
+                    [RoleName::ADMIN->value, 1, $admin->created_at?->format(self::DATETIME_FORMAT)],
+                    [RoleName::MEMBER->value, 0, $member->created_at?->format(self::DATETIME_FORMAT)],
                 ],
             )
             ->expectsOutputToContain(__('commands.list_roles.total', ['count' => 2]))

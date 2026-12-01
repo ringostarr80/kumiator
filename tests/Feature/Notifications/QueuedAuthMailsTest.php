@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Notifications;
 
+use App\Enums\RoleName;
 use App\Models\User;
 use App\Notifications\AccountAlreadyExistsNotification;
 use App\Notifications\CompleteRegistrationNotification;
@@ -47,7 +48,7 @@ final class QueuedAuthMailsTest extends TestCase
     public function testCompleteRegistrationMailForANewAccountIsQueued(): void
     {
         Queue::fake();
-        Role::findOrCreate('member');
+        Role::findOrCreate(RoleName::MEMBER->value);
 
         $this->post(self::REGISTER_URL_PATH, $this->registrationInput(self::NEW_EMAIL));
 
@@ -112,7 +113,7 @@ final class QueuedAuthMailsTest extends TestCase
     public function testMailsKeepTheRequestLanguage(): void
     {
         Notification::fake();
-        Role::findOrCreate('member');
+        Role::findOrCreate(RoleName::MEMBER->value);
         $owner = User::factory()->create();
         $unverifiedOwner = User::factory()->unverified()->create();
         $this->withSession(['locale' => 'de']);

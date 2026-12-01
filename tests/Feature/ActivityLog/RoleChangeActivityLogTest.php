@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\ActivityLog;
 
+use App\Enums\RoleName;
 use App\Listeners\LogRoleChangeListener;
 use App\Models\Activity;
 use App\Models\User;
@@ -26,7 +27,7 @@ final class RoleChangeActivityLogTest extends TestCase
         $user = User::factory()->create();
         Activity::query()->delete();
 
-        $user->assignRole('admin');
+        $user->assignRole(RoleName::ADMIN->value);
 
         $activity = Activity::query()
             ->where('log_name', 'role')
@@ -40,16 +41,16 @@ final class RoleChangeActivityLogTest extends TestCase
         $properties = $activity->properties?->toArray() ?? [];
         $this->assertArrayHasKey('roles', $properties);
         $this->assertIsArray($properties['roles']);
-        $this->assertContains('admin', $properties['roles']);
+        $this->assertContains(RoleName::ADMIN->value, $properties['roles']);
     }
 
     public function testRemovingRoleCreatesActivityLogEntry(): void
     {
         $user = User::factory()->create();
-        $user->assignRole('admin');
+        $user->assignRole(RoleName::ADMIN->value);
         Activity::query()->delete();
 
-        $user->removeRole('admin');
+        $user->removeRole(RoleName::ADMIN->value);
 
         $activity = Activity::query()
             ->where('log_name', 'role')
@@ -63,7 +64,7 @@ final class RoleChangeActivityLogTest extends TestCase
         $properties = $activity->properties?->toArray() ?? [];
         $this->assertArrayHasKey('roles', $properties);
         $this->assertIsArray($properties['roles']);
-        $this->assertContains('admin', $properties['roles']);
+        $this->assertContains(RoleName::ADMIN->value, $properties['roles']);
     }
 
     /**
@@ -77,7 +78,7 @@ final class RoleChangeActivityLogTest extends TestCase
         $user = User::factory()->create();
         Activity::query()->delete();
 
-        $user->assignRole('admin', 'member');
+        $user->assignRole(RoleName::ADMIN->value, RoleName::MEMBER->value);
 
         $activities = Activity::query()
             ->where('log_name', 'role')
@@ -90,7 +91,7 @@ final class RoleChangeActivityLogTest extends TestCase
         $properties = $activities->first()?->properties?->toArray() ?? [];
         $this->assertArrayHasKey('roles', $properties);
         $this->assertIsArray($properties['roles']);
-        $this->assertEqualsCanonicalizing(['admin', 'member'], $properties['roles']);
+        $this->assertEqualsCanonicalizing([RoleName::ADMIN->value, RoleName::MEMBER->value], $properties['roles']);
     }
 
     public function testAssigningRoleAsAuthenticatedActorRecordsCauser(): void
@@ -100,7 +101,7 @@ final class RoleChangeActivityLogTest extends TestCase
         Activity::query()->delete();
 
         $this->actingAs($actor);
-        $subject->assignRole('admin');
+        $subject->assignRole(RoleName::ADMIN->value);
 
         $activity = Activity::query()
             ->where('log_name', 'role')
@@ -119,11 +120,11 @@ final class RoleChangeActivityLogTest extends TestCase
     {
         $actor = User::factory()->create();
         $subject = User::factory()->create();
-        $subject->assignRole('admin');
+        $subject->assignRole(RoleName::ADMIN->value);
         Activity::query()->delete();
 
         $this->actingAs($actor);
-        $subject->removeRole('admin');
+        $subject->removeRole(RoleName::ADMIN->value);
 
         $activity = Activity::query()
             ->where('log_name', 'role')
@@ -154,10 +155,10 @@ final class RoleChangeActivityLogTest extends TestCase
     public function testSyncingSameRoleLogsDetachAndAttachPair(): void
     {
         $user = User::factory()->create();
-        $user->assignRole('admin');
+        $user->assignRole(RoleName::ADMIN->value);
         Activity::query()->delete();
 
-        $user->syncRoles('admin');
+        $user->syncRoles(RoleName::ADMIN->value);
 
         $detached = Activity::query()
             ->where('log_name', 'role')
@@ -175,8 +176,14 @@ final class RoleChangeActivityLogTest extends TestCase
 
         $this->assertCount(1, $detached);
         $this->assertCount(1, $attached);
-        $this->assertEqualsCanonicalizing(['admin'], $detached->first()?->properties?->toArray()['roles'] ?? []);
-        $this->assertEqualsCanonicalizing(['admin'], $attached->first()?->properties?->toArray()['roles'] ?? []);
+        $this->assertEqualsCanonicalizing(
+            [RoleName::ADMIN->value],
+            $detached->first()?->properties?->toArray()['roles'] ?? [],
+        );
+        $this->assertEqualsCanonicalizing(
+            [RoleName::ADMIN->value],
+            $attached->first()?->properties?->toArray()['roles'] ?? [],
+        );
     }
 
     /**
@@ -204,8 +211,8 @@ final class RoleChangeActivityLogTest extends TestCase
     public function testListenerHandlesMixedRoleObjectsAndIds(): void
     {
         $user = User::factory()->create();
-        $admin = Role::findByName('admin');
-        $member = Role::findByName('member');
+        $admin = Role::findByName(RoleName::ADMIN->value);
+        $member = Role::findByName(RoleName::MEMBER->value);
         Activity::query()->delete();
 
         (new LogRoleChangeListener())->handleAttached(
@@ -221,7 +228,10 @@ final class RoleChangeActivityLogTest extends TestCase
 
         $this->assertNotNull($activity);
         $properties = $activity->properties?->toArray() ?? [];
-        $this->assertEqualsCanonicalizing(['admin', 'member'], $properties['roles'] ?? []);
+        $this->assertEqualsCanonicalizing(
+            [RoleName::ADMIN->value, RoleName::MEMBER->value],
+            $properties['roles'] ?? [],
+        );
     }
 
     /**
@@ -235,7 +245,10 @@ final class RoleChangeActivityLogTest extends TestCase
         Activity::query()->delete();
 
         (new LogRoleChangeListener())->handleAttached(
-            new RoleAttachedEvent($user, [Role::findByName('member'), Role::findByName('admin')]),
+            new RoleAttachedEvent(
+                $user,
+                [Role::findByName(RoleName::MEMBER->value), Role::findByName(RoleName::ADMIN->value)],
+            ),
         );
 
         $activity = Activity::query()
@@ -246,7 +259,10 @@ final class RoleChangeActivityLogTest extends TestCase
             ->first();
 
         $this->assertNotNull($activity);
-        $this->assertSame(['admin', 'member'], $activity->properties?->toArray()['roles'] ?? null);
+        $this->assertSame(
+            [RoleName::ADMIN->value, RoleName::MEMBER->value],
+            $activity->properties?->toArray()['roles'] ?? null,
+        );
     }
 
     /**
@@ -256,7 +272,7 @@ final class RoleChangeActivityLogTest extends TestCase
     public function testRoleArrivingTwiceIsLoggedOnce(): void
     {
         $user = User::factory()->create();
-        $admin = Role::findByName('admin');
+        $admin = Role::findByName(RoleName::ADMIN->value);
         Activity::query()->delete();
 
         (new LogRoleChangeListener())->handleAttached(
@@ -271,7 +287,7 @@ final class RoleChangeActivityLogTest extends TestCase
             ->first();
 
         $this->assertNotNull($activity);
-        $this->assertSame(['admin'], $activity->properties?->toArray()['roles'] ?? null);
+        $this->assertSame([RoleName::ADMIN->value], $activity->properties?->toArray()['roles'] ?? null);
     }
 
     /**
@@ -284,7 +300,7 @@ final class RoleChangeActivityLogTest extends TestCase
     public function testListenerLogsWarningForUnknownRoleIds(): void
     {
         $user = User::factory()->create();
-        $admin = Role::findByName('admin');
+        $admin = Role::findByName(RoleName::ADMIN->value);
         Activity::query()->delete();
 
         $handler = new TestHandler();
@@ -322,7 +338,7 @@ final class RoleChangeActivityLogTest extends TestCase
 
         $this->assertNotNull($activity);
         $this->assertEqualsCanonicalizing(
-            ['admin'],
+            [RoleName::ADMIN->value],
             $activity->properties?->toArray()['roles'] ?? [],
         );
     }
@@ -338,7 +354,7 @@ final class RoleChangeActivityLogTest extends TestCase
     public function testActivityDescriptionUsesTranslatedText(): void
     {
         $user = User::factory()->create();
-        $user->assignRole('admin');
+        $user->assignRole(RoleName::ADMIN->value);
 
         $attached = Activity::query()
             ->where('log_name', 'role')
@@ -351,7 +367,7 @@ final class RoleChangeActivityLogTest extends TestCase
         $this->assertSame(__('app.activity_role_attached'), $attached->description);
         $this->assertNotSame('role_attached', $attached->description);
 
-        $user->removeRole('admin');
+        $user->removeRole(RoleName::ADMIN->value);
 
         $detached = Activity::query()
             ->where('log_name', 'role')
@@ -369,7 +385,7 @@ final class RoleChangeActivityLogTest extends TestCase
     {
         parent::setUp();
 
-        Role::findOrCreate('member');
-        Role::findOrCreate('admin');
+        Role::findOrCreate(RoleName::MEMBER->value);
+        Role::findOrCreate(RoleName::ADMIN->value);
     }
 }

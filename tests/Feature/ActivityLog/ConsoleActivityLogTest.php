@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\ActivityLog;
 
+use App\Enums\RoleName;
 use App\Listeners\CaptureConsoleActorListener;
 use App\Models\Activity;
 use App\Models\User;
@@ -83,7 +84,11 @@ final class ConsoleActivityLogTest extends TestCase
             ->expectsQuestion(__('commands.create_user.ask_email_confirm'), self::TARGET_EMAIL)
             ->expectsQuestion(__('commands.create_user.ask_password'), self::PASSWORD)
             ->expectsQuestion(__('commands.create_user.ask_password_confirm'), self::PASSWORD)
-            ->expectsChoice(__('commands.create_user.ask_role'), 'member', ['admin', 'member'])
+            ->expectsChoice(
+                __('commands.create_user.ask_role'),
+                RoleName::MEMBER->value,
+                [RoleName::ADMIN->value, RoleName::MEMBER->value],
+            )
             ->assertSuccessful()
             ->run();
 
@@ -128,7 +133,11 @@ final class ConsoleActivityLogTest extends TestCase
             ->expectsQuestion(__('commands.create_user.ask_email_confirm'), self::TARGET_EMAIL)
             ->expectsQuestion(__('commands.create_user.ask_password'), self::PASSWORD)
             ->expectsQuestion(__('commands.create_user.ask_password_confirm'), self::PASSWORD)
-            ->expectsChoice(__('commands.create_user.ask_role'), 'member', ['admin', 'member'])
+            ->expectsChoice(
+                __('commands.create_user.ask_role'),
+                RoleName::MEMBER->value,
+                [RoleName::ADMIN->value, RoleName::MEMBER->value],
+            )
             ->assertSuccessful()
             ->run();
 
@@ -555,7 +564,11 @@ final class ConsoleActivityLogTest extends TestCase
 
         $command
             ->expectsQuestion(__('commands.common.ask_email'), self::TARGET_EMAIL)
-            ->expectsChoice(__('commands.assign_role.ask_role'), 'admin', ['admin', 'member'])
+            ->expectsChoice(
+                __('commands.assign_role.ask_role'),
+                RoleName::ADMIN->value,
+                [RoleName::ADMIN->value, RoleName::MEMBER->value],
+            )
             ->assertSuccessful()
             ->run();
 
@@ -572,7 +585,7 @@ final class ConsoleActivityLogTest extends TestCase
         $properties = $activity->properties?->toArray() ?? [];
         $roles = $properties['roles'] ?? [];
         $this->assertIsArray($roles);
-        $this->assertContains('admin', $roles);
+        $this->assertContains(RoleName::ADMIN->value, $roles);
     }
 
     /**
@@ -638,7 +651,11 @@ final class ConsoleActivityLogTest extends TestCase
 
         $command
             ->expectsQuestion(__('commands.common.ask_email'), self::TARGET_EMAIL)
-            ->expectsChoice(__('commands.assign_role.ask_role'), 'admin', ['admin', 'member'])
+            ->expectsChoice(
+                __('commands.assign_role.ask_role'),
+                RoleName::ADMIN->value,
+                [RoleName::ADMIN->value, RoleName::MEMBER->value],
+            )
             ->assertSuccessful()
             ->run();
 
@@ -920,8 +937,8 @@ final class ConsoleActivityLogTest extends TestCase
     {
         parent::setUp();
 
-        Role::findOrCreate('admin');
-        Role::findOrCreate('member');
+        Role::findOrCreate(RoleName::ADMIN->value);
+        Role::findOrCreate(RoleName::MEMBER->value);
     }
 
     private function assertCliActorPresent(?Activity $activity, string $expectedCommand): void

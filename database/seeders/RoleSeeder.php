@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Database\Seeders;
 
 use App\Enums\PermissionName;
+use App\Enums\RoleName;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -38,8 +39,9 @@ class RoleSeeder extends Seeder
      */
     public function run(): void
     {
-        Role::findOrCreate('member');
-        Role::findOrCreate('admin');
+        foreach (RoleName::cases() as $role) {
+            Role::findOrCreate($role->value);
+        }
 
         Permission::findOrCreate(PermissionName::ACTIVITY_LOG_VIEW->value);
     }

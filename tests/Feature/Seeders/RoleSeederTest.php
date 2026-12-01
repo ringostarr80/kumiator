@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Seeders;
 
+use App\Enums\RoleName;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Permission;
@@ -37,14 +38,16 @@ final class RoleSeederTest extends TestCase
 
         $seeder->run();
 
-        $this->assertSame(1, Role::query()->where('name', 'member')->count());
-        $this->assertSame(1, Role::query()->where('name', 'admin')->count());
+        foreach (RoleName::cases() as $role) {
+            $this->assertSame(1, Role::query()->where('name', $role->value)->count());
+        }
+
         $this->assertSame(1, Permission::query()->where('name', 'activity-log.view')->count());
 
         // `activity-log.view` wird bewusst KEINER Rolle zugewiesen: das Recht
         // wird pro Person über `activity-log:grant`/`:revoke` vergeben (Least
         // Privilege, Art. 32 DSGVO). Der Seeder hält nur die Definition vor.
-        $admin = Role::findByName('admin');
+        $admin = Role::findByName(RoleName::ADMIN->value);
         $this->assertCount(0, $admin->permissions()->where('name', 'activity-log.view')->get());
     }
 }

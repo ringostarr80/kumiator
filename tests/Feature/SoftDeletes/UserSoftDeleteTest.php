@@ -8,6 +8,7 @@ use App\Actions\Jetstream\DeleteUser;
 use App\Enums\ActivityChannel;
 use App\Enums\ActivityEvent;
 use App\Enums\EmailChangeCancellationReason;
+use App\Enums\RoleName;
 use App\Models\Activity;
 use App\Models\PasskeyCredential;
 use App\Models\User;
@@ -140,8 +141,8 @@ final class UserSoftDeleteTest extends TestCase
         config(['session.driver' => 'database']);
 
         $user = User::factory()->create();
-        Role::findOrCreate('member');
-        $user->assignRole('member');
+        Role::findOrCreate(RoleName::MEMBER->value);
+        $user->assignRole(RoleName::MEMBER->value);
         PasskeyCredential::factory()->create(['user_id' => $user->getKey()]);
         DB::table('sessions')->insert([
             'id' => 'test-session-id',
@@ -254,8 +255,8 @@ final class UserSoftDeleteTest extends TestCase
     public function testSoftDeleteKeepsRoleAssignmentsForLaterRestore(): void
     {
         $user = User::factory()->create();
-        Role::findOrCreate('member');
-        $user->assignRole('member');
+        Role::findOrCreate(RoleName::MEMBER->value);
+        $user->assignRole(RoleName::MEMBER->value);
 
         $user->deleteOrFail();
 
@@ -348,8 +349,8 @@ final class UserSoftDeleteTest extends TestCase
     public function testSelfDeletePurgesActivityLogEntriesWithUserAsSubject(): void
     {
         $user = User::factory()->create(['name' => 'Vor Löschung']);
-        Role::findOrCreate('member');
-        $user->assignRole('member');
+        Role::findOrCreate(RoleName::MEMBER->value);
+        $user->assignRole(RoleName::MEMBER->value);
         $user->updateOrFail(['name' => 'Nach Umbenennung']);
 
         $this->assertGreaterThan(
@@ -384,10 +385,10 @@ final class UserSoftDeleteTest extends TestCase
     {
         $actor = User::factory()->create();
         $other = User::factory()->create();
-        Role::findOrCreate('member');
+        Role::findOrCreate(RoleName::MEMBER->value);
 
         $this->actingAs($actor);
-        $other->assignRole('member');
+        $other->assignRole(RoleName::MEMBER->value);
 
         $causedEntry = Activity::query()
             ->where('causer_type', $actor->getMorphClass())

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Enums\RoleName;
 use App\Models\User;
 use App\Notifications\AccountAlreadyExistsNotification;
 use App\Notifications\CompleteRegistrationNotification;
@@ -55,7 +56,7 @@ final class RegistrationTest extends TestCase
 
     public function testNewUsersCanRegister(): void
     {
-        Role::findOrCreate('member');
+        Role::findOrCreate(RoleName::MEMBER->value);
 
         $response = $this->post(self::REGISTER_URL_PATH, [
             'name' => 'Test User',
@@ -69,12 +70,12 @@ final class RegistrationTest extends TestCase
 
         $user = User::where('email', self::TEST_EMAIL)->first();
         $this->assertNotNull($user);
-        $this->assertTrue($user->hasRole('member'));
+        $this->assertTrue($user->hasRole(RoleName::MEMBER->value));
     }
 
     public function testNewUsersAreNotApprovedByDefault(): void
     {
-        Role::findOrCreate('member');
+        Role::findOrCreate(RoleName::MEMBER->value);
 
         $this->post(self::REGISTER_URL_PATH, [
             'name' => 'Test User',
@@ -90,7 +91,7 @@ final class RegistrationTest extends TestCase
     public function testNewUsersReceiveALinkToSetThePassword(): void
     {
         Notification::fake();
-        Role::findOrCreate('member');
+        Role::findOrCreate(RoleName::MEMBER->value);
 
         $this->post(self::REGISTER_URL_PATH, $this->registrationInput(self::TEST_EMAIL));
 
@@ -102,7 +103,7 @@ final class RegistrationTest extends TestCase
     public function testPasswordSentWithTheSignUpIsIgnored(): void
     {
         Notification::fake();
-        Role::findOrCreate('member');
+        Role::findOrCreate(RoleName::MEMBER->value);
 
         $this->post(self::REGISTER_URL_PATH, [
             ...$this->registrationInput(self::TEST_EMAIL),
@@ -121,7 +122,7 @@ final class RegistrationTest extends TestCase
     public function testTakenAddressAnswersLikeAFreeOne(): void
     {
         Notification::fake();
-        Role::findOrCreate('member');
+        Role::findOrCreate(RoleName::MEMBER->value);
         $owner = User::factory()->create();
 
         $freeResponse = $this->post(self::REGISTER_URL_PATH, $this->registrationInput(self::TEST_EMAIL));
@@ -147,7 +148,7 @@ final class RegistrationTest extends TestCase
     public function testEverySignUpWaitsOutTheTimebox(Closure $address, int $signUps): void
     {
         Notification::fake();
-        Role::findOrCreate('member');
+        Role::findOrCreate(RoleName::MEMBER->value);
         $email = $address();
 
         for ($i = 0; $i < $signUps; $i++) {
@@ -208,7 +209,7 @@ final class RegistrationTest extends TestCase
     public function testOwnerConfirmsAForeignSignUpOnlyWithTheirOwnPassword(): void
     {
         Notification::fake();
-        Role::findOrCreate('member');
+        Role::findOrCreate(RoleName::MEMBER->value);
 
         $this->post(self::REGISTER_URL_PATH, [
             ...$this->registrationInput(self::TEST_EMAIL),
@@ -248,7 +249,7 @@ final class RegistrationTest extends TestCase
     public function testConcurrentSignUpWithTheSameAddressEndsLikeATakenAddress(): void
     {
         Notification::fake();
-        Role::findOrCreate('member');
+        Role::findOrCreate(RoleName::MEMBER->value);
         $injected = false;
 
         // Echtes zweites Konto, kein Mock: direkt nach der Abfrage und vor der
@@ -327,7 +328,7 @@ final class RegistrationTest extends TestCase
     public function testInvalidRegistrationInputIsRejected(string $field, string $value, string $rule): void
     {
         Notification::fake();
-        Role::findOrCreate('member');
+        Role::findOrCreate(RoleName::MEMBER->value);
 
         $response = $this->post(self::REGISTER_URL_PATH, [
             ...$this->registrationInput(self::TEST_EMAIL),

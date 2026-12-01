@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Enums\RoleName;
 use App\Livewire\Profile\UpdateProfileInformationForm;
 use App\Models\User;
 use Illuminate\Database\Migrations\Migration;
@@ -103,7 +104,7 @@ final class EmailCaseInsensitivityTest extends TestCase
 
     public function testConsoleCreateStoresNormalizedEmail(): void
     {
-        Role::findOrCreate('member');
+        Role::findOrCreate(RoleName::MEMBER->value);
 
         $this->runCreateCommand(self::EMAIL_UMLAUT_MIXED_CASE)->assertSuccessful()->run();
 
@@ -138,7 +139,7 @@ final class EmailCaseInsensitivityTest extends TestCase
 
     public function testConsoleCreateRejectsNonAsciiCaseOnlyDuplicate(): void
     {
-        Role::findOrCreate('member');
+        Role::findOrCreate(RoleName::MEMBER->value);
         User::factory()->create(['email' => self::EMAIL_UMLAUT]);
 
         $this->runCreateCommand(self::EMAIL_UMLAUT_MIXED_CASE)->assertFailed()->run();
@@ -271,7 +272,7 @@ final class EmailCaseInsensitivityTest extends TestCase
             ->expectsQuestion(__('commands.create_user.ask_email_confirm'), $email)
             ->expectsQuestion(__('commands.create_user.ask_password'), 'password123')
             ->expectsQuestion(__('commands.create_user.ask_password_confirm'), 'password123')
-            ->expectsChoice(__('commands.create_user.ask_role'), 'member', ['member']);
+            ->expectsChoice(__('commands.create_user.ask_role'), RoleName::MEMBER->value, [RoleName::MEMBER->value]);
     }
 
     /**

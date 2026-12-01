@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Console\Commands\User;
 
+use App\Enums\RoleName;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
@@ -21,7 +22,7 @@ final class ListingCommandTest extends TestCase
 
     public function testUsersAreListed(): void
     {
-        $role = Role::findOrCreate('admin');
+        $role = Role::findOrCreate(RoleName::ADMIN->value);
         $user = User::factory()->create([
             'name' => 'John Doe',
             'email' => 'john@example.com',
@@ -45,7 +46,7 @@ final class ListingCommandTest extends TestCase
                     [
                         'John Doe',
                         'john@example.com',
-                        'admin',
+                        RoleName::ADMIN->value,
                         '✓',
                         '✓',
                         $user->created_at?->format(self::DATETIME_FORMAT),

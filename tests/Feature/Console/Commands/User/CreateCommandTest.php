@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Console\Commands\User;
 
+use App\Enums\RoleName;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\PendingCommand;
@@ -26,8 +27,8 @@ final class CreateCommandTest extends TestCase
 
     public function testUserCanBeCreatedWithRole(): void
     {
-        Role::findOrCreate('member');
-        Role::findOrCreate('admin');
+        Role::findOrCreate(RoleName::MEMBER->value);
+        Role::findOrCreate(RoleName::ADMIN->value);
 
         $command = $this->artisan('user:create');
         $this->assertInstanceOf(PendingCommand::class, $command);
@@ -38,13 +39,17 @@ final class CreateCommandTest extends TestCase
             ->expectsQuestion(__('commands.create_user.ask_email_confirm'), 'john@example.com')
             ->expectsQuestion(__('commands.create_user.ask_password'), 'password123')
             ->expectsQuestion(__('commands.create_user.ask_password_confirm'), 'password123')
-            ->expectsChoice(__('commands.create_user.ask_role'), 'admin', ['admin', 'member'])
+            ->expectsChoice(
+                __('commands.create_user.ask_role'),
+                RoleName::ADMIN->value,
+                [RoleName::ADMIN->value, RoleName::MEMBER->value],
+            )
             ->expectsOutputToContain('John Doe')
             ->assertSuccessful()
             ->run();
 
         $user = User::where('email', 'john@example.com')->firstOrFail();
-        $this->assertTrue($user->hasRole('admin'));
+        $this->assertTrue($user->hasRole(RoleName::ADMIN->value));
     }
 
     /**
@@ -52,7 +57,7 @@ final class CreateCommandTest extends TestCase
      */
     public function testCreatedUserCanLogInWithoutSeparateApproval(): void
     {
-        Role::findOrCreate('admin');
+        Role::findOrCreate(RoleName::ADMIN->value);
 
         $command = $this->artisan('user:create');
         $this->assertInstanceOf(PendingCommand::class, $command);
@@ -63,7 +68,7 @@ final class CreateCommandTest extends TestCase
             ->expectsQuestion(__('commands.create_user.ask_email_confirm'), 'john@example.com')
             ->expectsQuestion(__('commands.create_user.ask_password'), 'password123')
             ->expectsQuestion(__('commands.create_user.ask_password_confirm'), 'password123')
-            ->expectsChoice(__('commands.create_user.ask_role'), 'admin', ['admin'])
+            ->expectsChoice(__('commands.create_user.ask_role'), RoleName::ADMIN->value, [RoleName::ADMIN->value])
             ->assertSuccessful()
             ->run();
 
@@ -91,7 +96,7 @@ final class CreateCommandTest extends TestCase
      */
     public function testUserCreationFailsWhenEmailPromptIsEmpty(): void
     {
-        Role::findOrCreate('member');
+        Role::findOrCreate(RoleName::MEMBER->value);
 
         $command = $this->artisan('user:create');
         $this->assertInstanceOf(PendingCommand::class, $command);
@@ -107,7 +112,7 @@ final class CreateCommandTest extends TestCase
             ->expectsQuestion(__('commands.create_user.ask_email_confirm'), null)
             ->expectsQuestion(__('commands.create_user.ask_password'), 'password123')
             ->expectsQuestion(__('commands.create_user.ask_password_confirm'), 'password123')
-            ->expectsChoice(__('commands.create_user.ask_role'), 'member', ['member'])
+            ->expectsChoice(__('commands.create_user.ask_role'), RoleName::MEMBER->value, [RoleName::MEMBER->value])
             ->assertFailed()
             ->run();
     }
@@ -123,7 +128,7 @@ final class CreateCommandTest extends TestCase
     #[DataProvider('invalidAnswerProvider')]
     public function testInvalidAnswerIsRejected(array $invalidAnswers, string $field, string $rule): void
     {
-        Role::findOrCreate('member');
+        Role::findOrCreate(RoleName::MEMBER->value);
         $answers = [...self::VALID_ANSWERS, ...$invalidAnswers];
 
         $command = $this->artisan('user:create');
@@ -142,7 +147,7 @@ final class CreateCommandTest extends TestCase
             ->expectsQuestion(__('commands.create_user.ask_password'), $answers['password'])
             // @phpstan-ignore argument.type
             ->expectsQuestion(__('commands.create_user.ask_password_confirm'), $answers['password_confirmation'])
-            ->expectsChoice(__('commands.create_user.ask_role'), 'member', ['member'])
+            ->expectsChoice(__('commands.create_user.ask_role'), RoleName::MEMBER->value, [RoleName::MEMBER->value])
             ->expectsOutput(__('validation.' . $rule, ['attribute' => $field, 'min' => 8, 'max' => 255]))
             ->assertFailed()
             ->run();
@@ -177,7 +182,7 @@ final class CreateCommandTest extends TestCase
     public function testPasswordFollowsTheDefaultPasswordRule(): void
     {
         Password::defaults(static fn (): Password => Password::min(12));
-        Role::findOrCreate('member');
+        Role::findOrCreate(RoleName::MEMBER->value);
 
         $command = $this->artisan('user:create');
         $this->assertInstanceOf(PendingCommand::class, $command);
@@ -188,7 +193,7 @@ final class CreateCommandTest extends TestCase
             ->expectsQuestion(__('commands.create_user.ask_email_confirm'), 'john@example.com')
             ->expectsQuestion(__('commands.create_user.ask_password'), 'password123')
             ->expectsQuestion(__('commands.create_user.ask_password_confirm'), 'password123')
-            ->expectsChoice(__('commands.create_user.ask_role'), 'member', ['member'])
+            ->expectsChoice(__('commands.create_user.ask_role'), RoleName::MEMBER->value, [RoleName::MEMBER->value])
             ->expectsOutput(__('validation.min.string', ['attribute' => 'password', 'min' => 12]))
             ->assertFailed()
             ->run();
