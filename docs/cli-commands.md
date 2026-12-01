@@ -17,10 +17,9 @@ Die Sprache der Ausgaben richtet sich nach der in `.env` gesetzten `APP_LOCALE`.
   - [2FA deaktivieren (`user:disable-2fa`)](#2fa-deaktivieren-userdisable-2fa)
   - [Benutzer löschen (`user:delete`)](#benutzer-löschen-userdelete)
 - [Rollenverwaltung](#rollenverwaltung)
-  - [Rolle anlegen (`role:create`)](#rolle-anlegen-rolecreate)
   - [Rolle zuweisen (`role:assign`)](#rolle-zuweisen-roleassign)
+  - [Rolle entziehen (`role:revoke`)](#rolle-entziehen-rolerevoke)
   - [Rollen auflisten (`role:list`)](#rollen-auflisten-rolelist)
-  - [Rolle löschen (`role:delete`)](#rolle-löschen-roledelete)
 - [Activity-Log-Berechtigung](#activity-log-berechtigung)
   - [Zugriff gewähren (`activity-log:grant`)](#activity-log-zugriff-gewähren-activity-loggrant)
   - [Zugriff entziehen (`activity-log:revoke`)](#activity-log-zugriff-entziehen-activity-logrevoke)
@@ -38,7 +37,7 @@ legt man direkt über die Kommandozeile an:
 php artisan user:create
 ```
 
-Der Befehl fragt interaktiv nach Name, E-Mail-Adresse und Passwort:
+Der Befehl fragt interaktiv nach Name, E-Mail-Adresse, Passwort und Rolle:
 
 ```
 Neuen Benutzer anlegen
@@ -48,6 +47,10 @@ Neuen Benutzer anlegen
  E-Mail bestätigen: max@example.com
  Passwort:
  Passwort bestätigen:
+ Rolle:
+  [0] admin
+  [1] member
+ > 0
 
 Benutzer "Max Mustermann" (max@example.com) wurde erfolgreich angelegt.
 ```
@@ -67,13 +70,16 @@ php artisan user:list
 ```
 
 ```
-+----------------+-----------------+-------+------------+---------------+------------------+
-| Name           | E-Mail          | Rolle | Verifiziert| Freigeschaltet| Erstellt am      |
-+----------------+-----------------+-------+------------+---------------+------------------+
-| Max Mustermann | max@example.com | admin | ✓          | ✓             | 19.03.2026 10:00 |
-+----------------+-----------------+-------+------------+---------------+------------------+
++----------------+-----------------+--------+-------------+----------------+------------------+
+| Name           | E-Mail          | Rollen | Verifiziert | Freigeschaltet | Erstellt am      |
++----------------+-----------------+--------+-------------+----------------+------------------+
+| Max Mustermann | max@example.com | admin  | ✓           | ✓              | 19.03.2026 10:00 |
++----------------+-----------------+--------+-------------+----------------+------------------+
 Gesamt: 1 Benutzer
 ```
+
+Hat ein Konto mehrere Rollen, stehen sie alphabetisch sortiert und durch Kommas getrennt in der
+Spalte, etwa `admin, member`.
 
 ## Benutzer verifizieren (`user:verify`)
 
@@ -250,27 +256,14 @@ Benutzer "Max Mustermann" (max@example.com) wurde erfolgreich gelöscht.
 
 # Rollenverwaltung
 
-## Rolle anlegen (`role:create`)
-
-Legt eine neue Rolle an:
-
-```bash
-php artisan role:create
-```
-
-Der Befehl fragt interaktiv nach dem Rollennamen:
-
-```
-Neue Rolle anlegen
-------------------
- Rollenname: admin
-
-Rolle "admin" wurde erfolgreich angelegt.
-```
+Welche Rollen es gibt, steht im Code. Der `RoleSeeder` legt sie an und läuft bei `composer setup`
+und `composer deploy` automatisch. Über die Kommandozeile werden Rollen deshalb nur zugewiesen und
+entzogen, nicht angelegt oder gelöscht. Ein Konto kann mehrere Rollen haben, mindestens aber eine.
+Die Gründe stehen in [ADR-0007](ADR/0007-autorisierung.md).
 
 ## Rolle zuweisen (`role:assign`)
 
-Weist einem Benutzer eine Rolle zu. Eine eventuell bereits zugewiesene Rolle wird dabei ersetzt:
+Weist einem Benutzer eine weitere Rolle zu. Seine bisherigen Rollen bleiben erhalten:
 
 ```bash
 php artisan role:assign
@@ -290,6 +283,33 @@ Rolle zuweisen
 Benutzer "Max Mustermann" (max@example.com) wurde die Rolle "admin" erfolgreich zugewiesen.
 ```
 
+Hat der Benutzer die Rolle bereits, gibt das Kommando eine Warnung aus und endet erfolgreich ohne
+Änderung.
+
+## Rolle entziehen (`role:revoke`)
+
+Entzieht einem Benutzer eine Rolle. Zur Auswahl stehen nur die Rollen, die er hat:
+
+```bash
+php artisan role:revoke
+```
+
+```
+Rolle entziehen
+---------------
+ E-Mail: max@example.com
+ Rolle:
+  [0] admin
+  [1] member
+ > 1
+
+Benutzer "Max Mustermann" (max@example.com) wurde die Rolle "member" erfolgreich entzogen.
+```
+
+Die letzte Rolle bleibt: Hat der Benutzer nur eine, bricht das Kommando mit einem Fehler ab. Wer
+sie ersetzen will, weist zuerst mit [`role:assign`](#rolle-zuweisen-roleassign) die neue zu und
+entzieht danach die alte.
+
 ## Rollen auflisten (`role:list`)
 
 Gibt eine tabellarische Übersicht aller vorhandenen Rollen aus:
@@ -299,31 +319,13 @@ php artisan role:list
 ```
 
 ```
-+-------+----------+------------------+
-| Name  | Benutzer | Erstellt am      |
-+-------+----------+------------------+
-| admin | 1        | 19.03.2026 10:00 |
-+-------+----------+------------------+
-Gesamt: 1 Rollen
-```
-
-## Rolle löschen (`role:delete`)
-
-Löscht eine Rolle nach Bestätigung unwiderruflich:
-
-```bash
-php artisan role:delete
-```
-
-```
-Rolle löschen
--------------
- Rollenname: admin
-
-Rolle gefunden: admin (1 Benutzer zugewiesen)
- Soll diese Rolle wirklich gelöscht werden? (yes/no) [no]: yes
-
-Rolle "admin" wurde erfolgreich gelöscht.
++--------+----------+------------------+
+| Name   | Benutzer | Erstellt am      |
++--------+----------+------------------+
+| admin  | 1        | 19.03.2026 10:00 |
+| member | 0        | 19.03.2026 10:00 |
++--------+----------+------------------+
+Gesamt: 2 Rollen
 ```
 
 ---
