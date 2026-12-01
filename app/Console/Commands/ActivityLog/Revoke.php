@@ -14,9 +14,9 @@ use Illuminate\Console\Attributes\Signature;
  *
  * Der Entzug wird über den `LogPermissionChangeListener` automatisch als
  * `permission_detached` auditiert. `revokePermissionTo()` feuert das
- * Detach-Event nur, wenn die Permission tatsächlich gebunden war; der
- * No-Op-Guard meldet einen Leerlauf vorab als Hinweis, statt einen
- * wirkungslosen Aufruf abzusetzen.
+ * Detach-Event auch bei einem No-Op; deshalb fängt der No-Op-Guard einen
+ * Entzug ohne vorherige Vergabe vor dem Aufruf ab, damit kein
+ * falsch-positiver Audit-Eintrag entsteht.
  */
 #[Signature('activity-log:revoke')]
 #[Description('Entzieht einem Benutzer das Recht, das Activity-Log einzusehen')]
