@@ -633,7 +633,7 @@ final class ConsoleActivityLogTest extends TestCase
     /**
      * Pendant zum Test darüber, aber für den **Listener-Pfad**
      * (`LogRoleChangeListener`): `role:assign` löst über
-     * `User::syncRoles()` Spatie's `RoleAttachedEvent` aus, der Listener
+     * `User::assignRole()` Spatie's `RoleAttachedEvent` aus, der Listener
      * schreibt `role_attached` ohne explizites `causedBy()` — der
      * Default-`CauserResolver` würde im `actingAs`-Kontext den Akteur
      * eintragen. Im CLI muss das anonymisiert werden.
@@ -670,6 +670,41 @@ final class ConsoleActivityLogTest extends TestCase
         $this->assertNull($activity->causer_id);
         $this->assertNull($activity->causer_type);
         $this->assertCliActorPresent($activity, 'role:assign');
+    }
+
+    public function testRoleRevokeWritesRoleDetachedWithCliActorAndNoCauser(): void
+    {
+        $actor = User::factory()->create(['email' => self::ACTOR_EMAIL]);
+        $user = User::factory()->create(['email' => self::TARGET_EMAIL]);
+        $user->assignRole(RoleName::ADMIN->value, RoleName::MEMBER->value);
+        Activity::query()->delete();
+
+        $this->actingAs($actor);
+
+        $command = $this->artisan('role:revoke');
+        $this->assertInstanceOf(PendingCommand::class, $command);
+
+        $command
+            ->expectsQuestion(__('commands.common.ask_email'), self::TARGET_EMAIL)
+            ->expectsChoice(
+                __('commands.revoke_role.ask_role'),
+                RoleName::ADMIN->value,
+                [RoleName::ADMIN->value, RoleName::MEMBER->value],
+            )
+            ->assertSuccessful()
+            ->run();
+
+        $activity = Activity::query()
+            ->where('log_name', 'role')
+            ->where('event', 'role_detached')
+            ->where('subject_type', $user->getMorphClass())
+            ->where('subject_id', $user->getKey())
+            ->latest('id')
+            ->firstOrFail();
+
+        $this->assertNull($activity->causer_id);
+        $this->assertNull($activity->causer_type);
+        $this->assertCliActorPresent($activity, 'role:revoke');
     }
 
     /**

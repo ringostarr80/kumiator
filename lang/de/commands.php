@@ -59,7 +59,7 @@ return [
         'no_users' => 'Keine Benutzer vorhanden.',
         'header_name' => 'Name',
         'header_email' => 'E-Mail',
-        'header_role' => 'Rolle',
+        'header_role' => 'Rollen',
         'header_verified' => 'Verifiziert',
         'header_approved' => 'Freigeschaltet',
         'header_created_at' => 'Erstellt am',
@@ -95,7 +95,18 @@ return [
         'title' => 'Rolle zuweisen',
         'ask_role' => 'Rolle',
         'no_roles' => 'Keine Rollen vorhanden. Bitte zuerst eine Rolle mit role:create anlegen.',
+        'already_assigned' => 'Benutzer ":name" (:email) hat die Rolle ":role" bereits.',
         'success' => 'Benutzer ":name" (:email) wurde die Rolle ":role" erfolgreich zugewiesen.',
+    ],
+
+    'revoke_role' => [
+        'title' => 'Rolle entziehen',
+        'ask_role' => 'Rolle',
+        'no_roles' => 'Benutzer ":name" (:email) hat keine Rollen.',
+        'last_role' => 'Benutzer ":name" (:email) hat nur die Rolle ":role". Die letzte Rolle bleibt;'
+            . ' zum Ersetzen zuerst die neue Rolle mit role:assign zuweisen.',
+        'not_assigned' => 'Benutzer ":name" (:email) hat die Rolle ":role" nicht mehr.',
+        'success' => 'Benutzer ":name" (:email) wurde die Rolle ":role" erfolgreich entzogen.',
     ],
 
     'activity_log_grant' => [

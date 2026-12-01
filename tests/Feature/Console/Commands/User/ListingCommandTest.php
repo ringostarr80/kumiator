@@ -90,6 +90,43 @@ final class ListingCommandTest extends TestCase
             ->run();
     }
 
+    public function testUserWithSeveralRolesShowsAllSortedByName(): void
+    {
+        // `member` zuerst angelegt und zugewiesen, damit die Reihenfolge aus der
+        // Datenbank nicht zufällig schon die sortierte ist.
+        $member = Role::findOrCreate(RoleName::MEMBER->value);
+        $admin = Role::findOrCreate(RoleName::ADMIN->value);
+        $user = User::factory()->create(['name' => 'Jane Doe']);
+        $user->assignRole($member, $admin);
+
+        $command = $this->artisan('user:list');
+        $this->assertInstanceOf(PendingCommand::class, $command);
+
+        $command
+            ->expectsTable(
+                [
+                    __('commands.list_users.header_name'),
+                    __('commands.list_users.header_email'),
+                    __('commands.list_users.header_role'),
+                    __('commands.list_users.header_verified'),
+                    __('commands.list_users.header_approved'),
+                    __('commands.list_users.header_created_at'),
+                ],
+                [
+                    [
+                        'Jane Doe',
+                        $user->email,
+                        RoleName::ADMIN->value . ', ' . RoleName::MEMBER->value,
+                        '✓',
+                        '✓',
+                        $user->created_at?->format(self::DATETIME_FORMAT),
+                    ],
+                ],
+            )
+            ->assertSuccessful()
+            ->run();
+    }
+
     public function testUnverifiedUserShowsCross(): void
     {
         $user = User::factory()->unverified()->create(['name' => 'Unverified User']);

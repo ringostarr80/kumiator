@@ -143,7 +143,7 @@ return [
         . ' angelegt werden.',
     'profile_photo_optimizer_encode_failed' => 'Das Profilfoto konnte nicht als AVIF kodiert werden.',
 
-    'role' => 'Rolle',
+    'role' => 'Rolle|Rollen',
     'email_unverified' => 'Deine E-Mail-Adresse ist nicht verifiziert.',
     'resend_verification' => 'Klicke hier, um die Bestätigungs-E-Mail erneut zu senden.',
     'verification_link_sent_email' => 'Ein neuer Bestätigungslink wurde an deine E-Mail-Adresse gesendet.',

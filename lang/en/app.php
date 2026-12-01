@@ -139,7 +139,7 @@ return [
     'profile_photo_optimizer_temp_file_failed' => 'Could not create a temporary file for the optimized profile photo.',
     'profile_photo_optimizer_encode_failed' => 'The profile photo could not be encoded as AVIF.',
 
-    'role' => 'Role',
+    'role' => 'Role|Roles',
     'email_unverified' => 'Your email address is unverified.',
     'resend_verification' => 'Click here to re-send the verification email.',
     'verification_link_sent_email' => 'A new verification link has been sent to your email address.',

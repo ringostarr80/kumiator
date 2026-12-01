@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Actions\Fortify\UpdateUserProfileInformation;
+use App\Enums\RoleName;
 use App\Livewire\Profile\UpdateProfileInformationForm;
 use App\Models\Activity;
 use App\Models\User;
@@ -30,6 +31,7 @@ use Illuminate\Validation\ValidationException;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 final class ProfileInformationTest extends TestCase
@@ -46,6 +48,31 @@ final class ProfileInformationTest extends TestCase
         $this->assertIsArray($componentState);
         $this->assertEquals($user->name, $componentState['name']);
         $this->assertEquals($user->email, $componentState['email']);
+    }
+
+    public function testProfileShowsAllRolesSortedByName(): void
+    {
+        $user = User::factory()->create();
+        $user->assignRole(
+            Role::findOrCreate(RoleName::MEMBER->value),
+            Role::findOrCreate(RoleName::ADMIN->value),
+        );
+        $this->actingAs($user);
+        $expected = trans_choice('app.role', 2) . ': ' . RoleName::ADMIN->value . ', ' . RoleName::MEMBER->value;
+
+        Livewire::test(UpdateProfileInformationForm::class)
+            ->assertSeeText($expected);
+    }
+
+    public function testProfileShowsSingleRoleWithSingularLabel(): void
+    {
+        $user = User::factory()->create();
+        $user->assignRole(Role::findOrCreate(RoleName::MEMBER->value));
+        $this->actingAs($user);
+
+        Livewire::test(UpdateProfileInformationForm::class)
+            ->assertSeeText(trans_choice('app.role', 1) . ': ' . RoleName::MEMBER->value)
+            ->assertDontSeeText(trans_choice('app.role', 2) . ':');
     }
 
     public function testProfileInformationCanBeUpdated(): void

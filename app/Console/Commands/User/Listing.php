@@ -66,7 +66,7 @@ class Listing extends Command
                 $row = [
                     $user->trashed() ? '🗑 ' . $user->name : $user->name,
                     $user->email,
-                    $user->roles->pluck('name')->first() ?? '—',
+                    $user->roles->pluck('name')->sort()->implode(', ') ?: '—',
                     $user->email_verified_at !== null ? '✓' : '✗',
                     $user->approved_at !== null ? '✓' : '✗',
                     $user->created_at?->format('d.m.Y H:i'),

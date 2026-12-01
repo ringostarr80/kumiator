@@ -146,11 +146,8 @@ final class RoleChangeActivityLogTest extends TestCase
      * das neue Set — ohne Diff (vendor/spatie/laravel-permission/src/Traits/HasRoles.php
      * syncRoles()). Der Listener spiegelt dieses Verhalten 1:1 ins Activity-Log.
      *
-     * Für den einzigen produktiven Call-Site (`role:assign`, Single-Role-Semantik)
-     * ist das akzeptables Rauschen im Log. Sobald Multi-Role-Sync eingeführt wird
-     * (z. B. über ein UI-Formular mit mehreren gleichzeitig wählbaren Rollen),
-     * sollte ein UserRoleService die echten Δadd/Δremove berechnen — dieser Test
-     * bricht dann und erzwingt die bewusste Neubewertung.
+     * Wer Rollen ändert, nutzt deshalb nicht `syncRoles()`, sondern prüft vorher
+     * selbst, ob sich etwas ändert (ADR-0007, Abschnitt „Audit“).
      */
     public function testSyncingSameRoleLogsDetachAndAttachPair(): void
     {

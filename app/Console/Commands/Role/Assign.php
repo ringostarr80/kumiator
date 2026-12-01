@@ -46,7 +46,18 @@ class Assign extends Command
         /** @var string $roleName */
         $roleName = $this->choice(__('commands.assign_role.ask_role'), $roles);
 
-        $user->syncRoles($roleName);
+        // Spatie meldet die Zuweisung auch ohne Änderung, das Audit erhielte einen Scheineintrag.
+        if ($user->hasRole($roleName)) {
+            $this->warn(__('commands.assign_role.already_assigned', [
+                'name' => $user->name,
+                'email' => $user->email,
+                'role' => $roleName,
+            ]));
+
+            return self::SUCCESS;
+        }
+
+        $user->assignRole($roleName);
 
         $this->info(__('commands.assign_role.success', [
             'name' => $user->name,

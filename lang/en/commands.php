@@ -58,7 +58,7 @@ return [
         'no_users' => 'No users found.',
         'header_name' => 'Name',
         'header_email' => 'E-Mail',
-        'header_role' => 'Role',
+        'header_role' => 'Roles',
         'header_verified' => 'Verified',
         'header_approved' => 'Approved',
         'header_created_at' => 'Created at',
@@ -93,7 +93,18 @@ return [
         'title' => 'Assign role',
         'ask_role' => 'Role',
         'no_roles' => 'No roles found. Please create a role first using role:create.',
+        'already_assigned' => 'User ":name" (:email) already has the role ":role".',
         'success' => 'User ":name" (:email) was successfully assigned the role ":role".',
+    ],
+
+    'revoke_role' => [
+        'title' => 'Revoke role',
+        'ask_role' => 'Role',
+        'no_roles' => 'User ":name" (:email) has no roles.',
+        'last_role' => 'User ":name" (:email) only has the role ":role". The last role stays;'
+            . ' to replace it, first assign the new role with role:assign.',
+        'not_assigned' => 'User ":name" (:email) no longer has the role ":role".',
+        'success' => 'The role ":role" was successfully revoked from user ":name" (:email).',
     ],
 
     'activity_log_grant' => [

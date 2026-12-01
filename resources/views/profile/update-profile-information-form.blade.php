@@ -103,7 +103,7 @@
 
             @if ($this->user->roles->isNotEmpty())
                 <p class="text-sm mt-2 text-gray-600 dark:text-gray-400">
-                    {{ __('app.role') }}: {{ $this->user->roles->pluck('name')->first() }}
+                    {{ trans_choice('app.role', $this->user->roles->count()) }}: {{ $this->user->roles->pluck('name')->sort()->implode(', ') }}
                 </p>
             @endif
 
