@@ -112,6 +112,12 @@ Selbsttest: Lässt sich jeder Kommentarsatz auf ein „Warum" zurückführen? We
 
 ---
 
+## Issues, Branches und Commits
+
+Die Regeln stehen in der [CONTRIBUTING.md](CONTRIBUTING.md). Vorgeschlagene Branch-Namen, Commit-Messages und PR-Texte folgen ihnen.
+
+---
+
 ## Code-Konventionen
 
 - **Architektur:** SOLID-Prinzipien und CQRS anwenden, wo sinnvoll. Im fachlichen Teil **DDD** (Domain-Driven Design).
