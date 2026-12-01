@@ -25,7 +25,7 @@ use Symfony\Component\Console\Formatter\OutputFormatter;
  * bleiben roh, weil Symfony den gewählten Eintrag zurückgibt und ein
  * maskierter nicht mehr zum gespeicherten Wert passte. Alles andere, etwa
  * `components`, die Output-Instanz oder `fail()`, schreibt ungefiltert.
- * Gespeicherte Daten gehören in keinen dieser Wege.
+ * Was aus Nutzereingaben stammt, gehört in keinen dieser Wege.
  */
 abstract class Command extends IlluminateCommand
 {
