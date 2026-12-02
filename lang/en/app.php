@@ -296,6 +296,19 @@ return [
     'activity_log_filter_date_range' => 'The To date must not be earlier than the From date.',
     'activity_log_no_matches' => 'No entries match the current filters.',
 
+    // User management (admin)
+    'users' => 'Users',
+    'users_name' => 'Name',
+    'users_email' => 'Email',
+    'users_roles' => 'Roles',
+    'users_verified' => 'Email verified',
+    'users_approved' => 'Approved',
+    'users_created_at' => 'Created',
+    'users_yes' => 'Yes',
+    'users_no' => 'No',
+    'users_filter_pending' => 'Only accounts awaiting approval',
+    'users_none_pending' => 'No account is awaiting approval.',
+
     // Activity log: domain-specific event descriptions
     'activity_passkey_registered' => 'Passkey registered',
     'activity_passkey_renamed' => 'Passkey renamed',

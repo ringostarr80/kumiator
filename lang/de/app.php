@@ -305,6 +305,19 @@ return [
     'activity_log_filter_date_range' => 'Das Bis-Datum darf nicht vor dem Von-Datum liegen.',
     'activity_log_no_matches' => 'Keine Einträge für die aktuelle Filterauswahl.',
 
+    // Kontenverwaltung (Admin)
+    'users' => 'Benutzer',
+    'users_name' => 'Name',
+    'users_email' => 'E-Mail',
+    'users_roles' => 'Rollen',
+    'users_verified' => 'E-Mail bestätigt',
+    'users_approved' => 'Freigeschaltet',
+    'users_created_at' => 'Erstellt am',
+    'users_yes' => 'Ja',
+    'users_no' => 'Nein',
+    'users_filter_pending' => 'Nur nicht freigeschaltete',
+    'users_none_pending' => 'Kein Konto wartet auf Freischaltung.',
+
     // Activity-Log: fachliche Ereignis-Beschreibungen
     'activity_passkey_registered' => 'Passkey registriert',
     'activity_passkey_renamed' => 'Passkey umbenannt',

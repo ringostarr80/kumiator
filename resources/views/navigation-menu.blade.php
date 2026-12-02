@@ -16,6 +16,12 @@
                         {{ __('app.dashboard') }}
                     </x-nav-link>
 
+                    @can('viewAny', \App\Models\User::class)
+                        <x-nav-link href="{{ route('admin.users') }}" :active="request()->routeIs('admin.users')">
+                            {{ __('app.users') }}
+                        </x-nav-link>
+                    @endcan
+
                     @can(\App\Enums\PermissionName::ACTIVITY_LOG_VIEW->value)
                         <x-nav-link href="{{ route('admin.activity-log') }}" :active="request()->routeIs('admin.activity-log')">
                             {{ __('app.activity_log') }}
@@ -146,6 +152,12 @@
             <x-responsive-nav-link href="{{ route('dashboard') }}" :active="request()->routeIs('dashboard')">
                 {{ __('app.dashboard') }}
             </x-responsive-nav-link>
+
+            @can('viewAny', \App\Models\User::class)
+                <x-responsive-nav-link href="{{ route('admin.users') }}" :active="request()->routeIs('admin.users')">
+                    {{ __('app.users') }}
+                </x-responsive-nav-link>
+            @endcan
 
             @can(\App\Enums\PermissionName::ACTIVITY_LOG_VIEW->value)
                 <x-responsive-nav-link href="{{ route('admin.activity-log') }}" :active="request()->routeIs('admin.activity-log')">
