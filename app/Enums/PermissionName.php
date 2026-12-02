@@ -5,16 +5,14 @@ declare(strict_types=1);
 namespace App\Enums;
 
 /**
- * Namen der im Code definierten Spatie-Permissions.
- *
- * Zentralisiert die zuvor verstreuten Magic-Strings. Definition (`RoleSeeder`),
- * Vergabe/Entzug (`activity-log:grant` / `:revoke`) und Gate-Check samt Audit-`ability`
- * (`ActivityLogTable`) schöpfen so aus einer Quelle — ein Tippfehler oder Rename kann
- * nicht mehr still zwischen `findOrCreate` und Prüfung auseinanderlaufen.
- *
- * Verwendung über `->value`, weil Spatie und das Gate String-Namen erwarten.
+ * Anlegen, Vergabe und Prüfung eines Rechts nehmen den Namen von hier. Ein Tippfehler oder eine
+ * Umbenennung kann so nicht still zwischen dem angelegten und dem geprüften Recht auseinanderlaufen.
  */
 enum PermissionName: string
 {
     case ACTIVITY_LOG_VIEW = 'activity-log.view';
+    case USERS_VIEW = 'users.view';
+    case USERS_APPROVE = 'users.approve';
+    case USERS_ASSIGN_ROLES = 'users.assign-roles';
+    case USERS_DELETE = 'users.delete';
 }
