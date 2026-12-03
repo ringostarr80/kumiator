@@ -57,6 +57,19 @@ final class UserPolicyTest extends TestCase
     }
 
     /**
+     * Die Liste fragt ohne Konto, ob sie den Rollendialog anbietet. Mit dem Konto schriebe ihre eigene Zeile
+     * bei jeder Darstellung eine Ablehnung ins Audit-Log.
+     */
+    public function testAssignRolesWithoutAccountRequiresOnlyPermissionAndIsNotLogged(): void
+    {
+        $this->seed(RoleSeeder::class);
+
+        $this->assertTrue(Gate::forUser($this->admin())->allows('assignRoles', User::class));
+        $this->assertTrue(Gate::forUser($this->member())->denies('assignRoles', User::class));
+        $this->assertSame([], $this->authorizationDenials());
+    }
+
+    /**
      * Ohne gelaufenen Seeder fehlen die Rechte in der Datenbank. Die Navigation fragt `viewAny` auf
      * jeder Seite ab, eine Exception legte also die ganze Oberfläche lahm.
      */

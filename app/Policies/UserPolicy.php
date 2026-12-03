@@ -27,9 +27,13 @@ final class UserPolicy
         return $user->checkPermissionTo(PermissionName::USERS_APPROVE);
     }
 
-    public function assignRoles(User $user, User $model): bool
+    /**
+     * Ohne Konto fragt die Liste, ob sie den Dialog anbietet. Eine Änderung prüft immer mit dem Konto, sonst
+     * griffe die Sperre am eigenen Konto nicht.
+     */
+    public function assignRoles(User $user, ?User $model = null): bool
     {
-        return $user->id !== $model->id && $user->checkPermissionTo(PermissionName::USERS_ASSIGN_ROLES);
+        return $user->id !== $model?->id && $user->checkPermissionTo(PermissionName::USERS_ASSIGN_ROLES);
     }
 
     public function delete(User $user, User $model): bool

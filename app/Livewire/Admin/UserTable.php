@@ -5,9 +5,13 @@ declare(strict_types=1);
 namespace App\Livewire\Admin;
 
 use App\Enums\PermissionName;
+use App\Enums\RoleChangeResult;
+use App\Enums\RoleName;
+use App\Livewire\Profile\Concerns\RequiresFreshPasswordConfirmation;
 use App\Models\User;
 use App\Services\Audit\Contracts\AuthorizationAuditorContract;
 use App\Services\User\Contracts\UserApproverContract;
+use App\Services\User\Contracts\UserRoleManagerContract;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Contracts\View\View;
@@ -24,6 +28,7 @@ use Livewire\WithPagination;
  */
 final class UserTable extends Component
 {
+    use RequiresFreshPasswordConfirmation;
     use WithPagination;
 
     private const int PER_PAGE = 25;
@@ -34,14 +39,27 @@ final class UserTable extends Component
     #[Url]
     public bool $pending = false;
 
+    public bool $managingRoles = false;
+
+    /**
+     * Kommt vom Client. Jede Änderung prüft das Konto deshalb neu.
+     */
+    public ?int $managingRolesFor = null;
+
     private AuthorizationAuditorContract $authorizationAuditor;
 
     private UserApproverContract $approver;
 
-    public function boot(AuthorizationAuditorContract $authorizationAuditor, UserApproverContract $approver): void
-    {
+    private UserRoleManagerContract $roleManager;
+
+    public function boot(
+        AuthorizationAuditorContract $authorizationAuditor,
+        UserApproverContract $approver,
+        UserRoleManagerContract $roleManager,
+    ): void {
         $this->authorizationAuditor = $authorizationAuditor;
         $this->approver = $approver;
+        $this->roleManager = $roleManager;
     }
 
     public function mount(): void
@@ -78,6 +96,42 @@ final class UserTable extends Component
         session()->flash('users_status', __($message, ['name' => $user->name]));
     }
 
+    /**
+     * Der Dialog ändert noch nichts. Die Passwortbestätigung davor erspart nur das 403 beim ersten Klick
+     * darin, gefordert wird sie von jeder Änderung.
+     */
+    public function manageRoles(int $userId): void
+    {
+        $user = User::query()->findOrFail($userId);
+
+        Gate::authorize('assignRoles', $user);
+
+        $this->managingRolesFor = $user->id;
+        $this->managingRoles = true;
+    }
+
+    public function assignRole(RoleName $role): void
+    {
+        $user = $this->authorizeRoleChange();
+
+        $message = $this->roleManager->assign($user, $role->value) === RoleChangeResult::CHANGED
+            ? 'app.users_role_assigned'
+            : 'app.users_role_already_assigned';
+        $this->flashRoleStatus($message, $user, $role);
+    }
+
+    public function revokeRole(RoleName $role): void
+    {
+        $user = $this->authorizeRoleChange();
+
+        $message = match ($this->roleManager->revoke($user, $role->value)) {
+            RoleChangeResult::CHANGED => 'app.users_role_revoked',
+            RoleChangeResult::LAST_ROLE => 'app.users_role_last',
+            default => 'app.users_role_not_assigned',
+        };
+        $this->flashRoleStatus($message, $user, $role);
+    }
+
     public function render(): View
     {
         $users = $this->loadUsers();
@@ -93,6 +147,10 @@ final class UserTable extends Component
             'users' => $users,
             // Einmal und ohne Konto: Mit dem Konto schriebe jede Zeile eine Ablehnung ins Audit-Log.
             'canApprove' => Gate::allows('approve', User::class),
+            'canAssignRoles' => Gate::allows('assignRoles', User::class),
+            'roleAccount' => $this->managingRoles
+                ? User::query()->with('roles')->find($this->managingRolesFor)
+                : null,
         ]);
     }
 
@@ -112,6 +170,24 @@ final class UserTable extends Component
             ->orderBy('name')
             ->orderBy('id')
             ->paginate(self::PER_PAGE);
+    }
+
+    /**
+     * Das Recht zuerst, damit eine Ablehnung ins Audit kommt, auch wenn die Bestätigung fehlt.
+     */
+    private function authorizeRoleChange(): User
+    {
+        $user = User::query()->findOrFail($this->managingRolesFor);
+
+        Gate::authorize('assignRoles', $user);
+        $this->ensurePasswordIsConfirmed(self::FRESH_CONFIRMATION_SECONDS);
+
+        return $user;
+    }
+
+    private function flashRoleStatus(string $message, User $user, RoleName $role): void
+    {
+        session()->flash('roles_status', __($message, ['name' => $user->name, 'role' => $role->value]));
     }
 
     private function denyUnlessAuthorized(): void

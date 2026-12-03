@@ -148,6 +148,21 @@ final class UserApprovalTest extends TestCase
     }
 
     /**
+     * Das Recht für Rollen hält die Spalte offen, der Knopf hängt trotzdem an seinem Recht.
+     */
+    public function testApproveButtonIsHiddenNextToRolesWithoutPermission(): void
+    {
+        $this->pending();
+        $user = $this->viewer();
+        $user->givePermissionTo(PermissionName::USERS_ASSIGN_ROLES->value);
+
+        Livewire::actingAs($user)
+            ->test(UserTable::class)
+            ->assertSee(__('app.users_change_roles'))
+            ->assertDontSeeHtml('wire:click="approve(');
+    }
+
+    /**
      * Ohne Knopf bleibt der Aufruf über einen manipulierten Wire-Request. Die Ablehnung kommt mit dem
      * Konto ins Audit-Log.
      */

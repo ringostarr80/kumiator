@@ -37,6 +37,7 @@ return [
     'save' => 'Save',
     'saved' => 'Saved.',
     'cancel' => 'Cancel',
+    'close' => 'Close',
     'confirm' => 'Confirm',
     'delete' => 'Delete',
     'enable' => 'Enable',
@@ -312,6 +313,16 @@ return [
     'users_approve' => 'Approve',
     'users_approve_success' => 'The account of :name is now approved.',
     'users_already_approved' => 'The account of :name was already approved.',
+    'users_change_roles' => 'Change roles',
+    'users_roles_of' => 'Roles of :name',
+    'users_role_assign' => 'Assign',
+    'users_role_revoke' => 'Revoke',
+    'users_role_assigned' => 'The account of :name now has the role :role.',
+    'users_role_already_assigned' => 'The account of :name already had the role :role.',
+    'users_role_revoked' => 'The role :role has been revoked from the account of :name.',
+    'users_role_not_assigned' => 'The account of :name no longer had the role :role.',
+    'users_role_last' => 'The role :role stays because it is the last one of the account of :name.'
+        . ' To replace it, assign the new role first.',
 
     // Activity log: domain-specific event descriptions
     'activity_passkey_registered' => 'Passkey registered',

@@ -36,6 +36,7 @@ return [
     'save' => 'Speichern',
     'saved' => 'Gespeichert.',
     'cancel' => 'Abbrechen',
+    'close' => 'Schließen',
     'confirm' => 'Bestätigen',
     'delete' => 'Löschen',
     'enable' => 'Aktivieren',
@@ -321,6 +322,16 @@ return [
     'users_approve' => 'Freischalten',
     'users_approve_success' => 'Das Konto von :name ist freigeschaltet.',
     'users_already_approved' => 'Das Konto von :name war schon freigeschaltet.',
+    'users_change_roles' => 'Rollen ändern',
+    'users_roles_of' => 'Rollen von :name',
+    'users_role_assign' => 'Zuweisen',
+    'users_role_revoke' => 'Entziehen',
+    'users_role_assigned' => 'Das Konto von :name hat jetzt die Rolle :role.',
+    'users_role_already_assigned' => 'Das Konto von :name hatte die Rolle :role schon.',
+    'users_role_revoked' => 'Dem Konto von :name ist die Rolle :role entzogen.',
+    'users_role_not_assigned' => 'Das Konto von :name hatte die Rolle :role nicht mehr.',
+    'users_role_last' => 'Die Rolle :role bleibt, weil sie die letzte des Kontos von :name ist.'
+        . ' Zum Ersetzen zuerst die neue Rolle zuweisen.',
 
     // Activity-Log: fachliche Ereignis-Beschreibungen
     'activity_passkey_registered' => 'Passkey registriert',
