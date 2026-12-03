@@ -69,6 +69,15 @@ final class UserPolicyTest extends TestCase
         $this->assertSame([], $this->authorizationDenials());
     }
 
+    public function testDeleteWithoutAccountRequiresOnlyPermissionAndIsNotLogged(): void
+    {
+        $this->seed(RoleSeeder::class);
+
+        $this->assertTrue(Gate::forUser($this->admin())->allows('delete', User::class));
+        $this->assertTrue(Gate::forUser($this->member())->denies('delete', User::class));
+        $this->assertSame([], $this->authorizationDenials());
+    }
+
     /**
      * Ohne gelaufenen Seeder fehlen die Rechte in der Datenbank. Die Navigation fragt `viewAny` auf
      * jeder Seite ab, eine Exception legte also die ganze Oberfläche lahm.

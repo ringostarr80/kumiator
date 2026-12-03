@@ -34,7 +34,7 @@
                         <th scope="col" class="{{ $th }}">{{ __('app.users_verified') }}</th>
                         <th scope="col" class="{{ $th }}">{{ __('app.users_approved') }}</th>
                         <th scope="col" class="{{ $th }}">{{ __('app.users_created_at') }}</th>
-                        @if ($canApprove || $canAssignRoles)
+                        @if ($canApprove || $canAssignRoles || $canDelete)
                             <th scope="col" class="{{ $th }}">{{ __('app.users_actions') }}</th>
                         @endif
                     </tr>
@@ -50,7 +50,7 @@
                             <td class="{{ $td }}">
                                 {{ $user->created_at?->timezone(\App\Enums\AppTimezone::DISPLAY->value)->isoFormat('L') }}
                             </td>
-                            @if ($canApprove || $canAssignRoles)
+                            @if ($canApprove || $canAssignRoles || $canDelete)
                                 <td class="{{ $td }}">
                                     <div class="flex items-center gap-2">
                                         @if ($canApprove && !$user->isApproved())
@@ -58,13 +58,22 @@
                                                 {{ __('app.users_approve') }}
                                             </x-secondary-button>
                                         @endif
-                                        {{-- Am eigenen Konto lehnt die Policy ab, der Knopf führte nur zu einem 403. --}}
-                                        @if ($canAssignRoles && $user->isNot(auth()->user()))
-                                            <x-confirms-password wire:then="manageRoles({{ $user->id }})">
-                                                <x-secondary-button wire:loading.attr="disabled">
-                                                    {{ __('app.users_change_roles') }}
-                                                </x-secondary-button>
-                                            </x-confirms-password>
+                                        {{-- Am eigenen Konto lehnt die Policy ab, die Knöpfe führten nur zu einem 403. --}}
+                                        @if ($user->isNot(auth()->user()))
+                                            @if ($canAssignRoles)
+                                                <x-confirms-password wire:then="manageRoles({{ $user->id }})">
+                                                    <x-secondary-button wire:loading.attr="disabled">
+                                                        {{ __('app.users_change_roles') }}
+                                                    </x-secondary-button>
+                                                </x-confirms-password>
+                                            @endif
+                                            @if ($canDelete)
+                                                <x-confirms-password wire:then="confirmDeletion({{ $user->id }})">
+                                                    <x-danger-button type="button" wire:loading.attr="disabled">
+                                                        {{ __('app.users_delete') }}
+                                                    </x-danger-button>
+                                                </x-confirms-password>
+                                            @endif
                                         @endif
                                     </div>
                                 </td>
@@ -119,7 +128,31 @@
                 </x-secondary-button>
             </x-slot>
         </x-dialog-modal>
+    @endif
 
-        <x-password-confirmation-modal scope="user-roles" />
+    @if ($canDelete)
+        <x-dialog-modal wire:model.live="confirmingDeletion">
+            <x-slot name="title">
+                {{ $deletionAccount ? __('app.users_delete_title', ['name' => $deletionAccount->name]) : '' }}
+            </x-slot>
+
+            <x-slot name="content">
+                {{ __('app.users_delete_confirm') }}
+            </x-slot>
+
+            <x-slot name="footer">
+                <x-secondary-button wire:click="$set('confirmingDeletion', false)" wire:loading.attr="disabled">
+                    {{ __('app.cancel') }}
+                </x-secondary-button>
+
+                <x-danger-button class="ms-3" wire:click="deleteAccount" wire:loading.attr="disabled">
+                    {{ __('app.users_delete') }}
+                </x-danger-button>
+            </x-slot>
+        </x-dialog-modal>
+    @endif
+
+    @if ($canAssignRoles || $canDelete)
+        <x-password-confirmation-modal scope="user-table" />
     @endif
 </div>

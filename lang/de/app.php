@@ -332,6 +332,13 @@ return [
     'users_role_not_assigned' => 'Das Konto von :name hatte die Rolle :role nicht mehr.',
     'users_role_last' => 'Die Rolle :role bleibt, weil sie die letzte des Kontos von :name ist.'
         . ' Zum Ersetzen zuerst die neue Rolle zuweisen.',
+    'users_delete' => 'Löschen',
+    'users_delete_title' => 'Konto von :name löschen',
+    'users_delete_confirm' => 'Das Konto verschwindet aus der Liste und wird abgemeldet. Passkeys und Passwort'
+        . ' werden entfernt. Wiederherstellen lässt es sich nur über die Konsole.',
+    'users_deleted' => 'Das Konto von :name ist gelöscht.',
+    'users_confirmation_expired' => 'Deine Bestätigung ist abgelaufen, es wurde nichts geändert. Bestätige beim'
+        . ' nächsten Versuch noch einmal deine Identität.',
 
     // Activity-Log: fachliche Ereignis-Beschreibungen
     'activity_passkey_registered' => 'Passkey registriert',

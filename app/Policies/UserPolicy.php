@@ -13,7 +13,8 @@ use App\Models\User;
  * das Recht zu verweigern.
  *
  * Am eigenen Konto sind Rollen und Löschen gesperrt. So kann sich der letzte Admin nicht aussperren, und
- * niemand gibt sich im Web selbst eine Rolle. Dafür bleibt die Konsole.
+ * niemand gibt sich im Web selbst eine Rolle. Dafür bleibt die Konsole. Ohne Konto sagt die Policy nur, ob
+ * das Recht da ist. Jede Änderung muss das Konto mitgeben, sonst griffe diese Sperre nicht.
  */
 final class UserPolicy
 {
@@ -27,17 +28,13 @@ final class UserPolicy
         return $user->checkPermissionTo(PermissionName::USERS_APPROVE);
     }
 
-    /**
-     * Ohne Konto fragt die Liste, ob sie den Dialog anbietet. Eine Änderung prüft immer mit dem Konto, sonst
-     * griffe die Sperre am eigenen Konto nicht.
-     */
     public function assignRoles(User $user, ?User $model = null): bool
     {
         return $user->id !== $model?->id && $user->checkPermissionTo(PermissionName::USERS_ASSIGN_ROLES);
     }
 
-    public function delete(User $user, User $model): bool
+    public function delete(User $user, ?User $model = null): bool
     {
-        return $user->id !== $model->id && $user->checkPermissionTo(PermissionName::USERS_DELETE);
+        return $user->id !== $model?->id && $user->checkPermissionTo(PermissionName::USERS_DELETE);
     }
 }

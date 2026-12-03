@@ -323,6 +323,13 @@ return [
     'users_role_not_assigned' => 'The account of :name no longer had the role :role.',
     'users_role_last' => 'The role :role stays because it is the last one of the account of :name.'
         . ' To replace it, assign the new role first.',
+    'users_delete' => 'Delete',
+    'users_delete_title' => 'Delete the account of :name',
+    'users_delete_confirm' => 'The account disappears from the list and is signed out. Its passkeys and password'
+        . ' are removed. It can only be restored from the console.',
+    'users_deleted' => 'The account of :name has been deleted.',
+    'users_confirmation_expired' => 'Your confirmation has expired, nothing was changed. Please confirm your'
+        . ' identity again on your next attempt.',
 
     // Activity log: domain-specific event descriptions
     'activity_passkey_registered' => 'Passkey registered',

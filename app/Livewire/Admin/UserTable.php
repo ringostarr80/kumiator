@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Services\Audit\Contracts\AuthorizationAuditorContract;
 use App\Services\User\Contracts\UserApproverContract;
 use App\Services\User\Contracts\UserRoleManagerContract;
+use App\Services\User\Contracts\UserSoftDeleterContract;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Contracts\View\View;
@@ -46,20 +47,31 @@ final class UserTable extends Component
      */
     public ?int $managingRolesFor = null;
 
+    public bool $confirmingDeletion = false;
+
+    /**
+     * Kommt vom Client. Das Löschen prüft das Konto deshalb neu.
+     */
+    public ?int $confirmingDeletionFor = null;
+
     private AuthorizationAuditorContract $authorizationAuditor;
 
     private UserApproverContract $approver;
 
     private UserRoleManagerContract $roleManager;
 
+    private UserSoftDeleterContract $softDeleter;
+
     public function boot(
         AuthorizationAuditorContract $authorizationAuditor,
         UserApproverContract $approver,
         UserRoleManagerContract $roleManager,
+        UserSoftDeleterContract $softDeleter,
     ): void {
         $this->authorizationAuditor = $authorizationAuditor;
         $this->approver = $approver;
         $this->roleManager = $roleManager;
+        $this->softDeleter = $softDeleter;
     }
 
     public function mount(): void
@@ -97,8 +109,8 @@ final class UserTable extends Component
     }
 
     /**
-     * Der Dialog ändert noch nichts. Die Passwortbestätigung davor erspart nur das 403 beim ersten Klick
-     * darin, gefordert wird sie von jeder Änderung.
+     * Der Dialog ändert noch nichts. Die Passwortbestätigung davor erspart nur, dass schon der erste Klick
+     * darin abgewiesen wird, gefordert wird sie von jeder Änderung.
      */
     public function manageRoles(int $userId): void
     {
@@ -112,7 +124,11 @@ final class UserTable extends Component
 
     public function assignRole(RoleName $role): void
     {
-        $user = $this->authorizeRoleChange();
+        $user = $this->authorizeChange('assignRoles', $this->managingRolesFor);
+
+        if ($user === null) {
+            return;
+        }
 
         $message = $this->roleManager->assign($user, $role->value) === RoleChangeResult::CHANGED
             ? 'app.users_role_assigned'
@@ -122,7 +138,11 @@ final class UserTable extends Component
 
     public function revokeRole(RoleName $role): void
     {
-        $user = $this->authorizeRoleChange();
+        $user = $this->authorizeChange('assignRoles', $this->managingRolesFor);
+
+        if ($user === null) {
+            return;
+        }
 
         $message = match ($this->roleManager->revoke($user, $role->value)) {
             RoleChangeResult::CHANGED => 'app.users_role_revoked',
@@ -130,6 +150,34 @@ final class UserTable extends Component
             default => 'app.users_role_not_assigned',
         };
         $this->flashRoleStatus($message, $user, $role);
+    }
+
+    /**
+     * Die Rückfrage ist die letzte Hürde vor dem Löschen, nicht die einzige. Die Passwortbestätigung davor
+     * fordert das Löschen selbst noch einmal.
+     */
+    public function confirmDeletion(int $userId): void
+    {
+        $user = User::query()->findOrFail($userId);
+
+        Gate::authorize('delete', $user);
+
+        $this->confirmingDeletionFor = $user->id;
+        $this->confirmingDeletion = true;
+    }
+
+    public function deleteAccount(): void
+    {
+        $user = $this->authorizeChange('delete', $this->confirmingDeletionFor);
+
+        if ($user === null) {
+            return;
+        }
+
+        $this->softDeleter->softDelete($user);
+
+        $this->confirmingDeletion = false;
+        session()->flash('users_status', __('app.users_deleted', ['name' => $user->name]));
     }
 
     public function render(): View
@@ -148,8 +196,12 @@ final class UserTable extends Component
             // Einmal und ohne Konto: Mit dem Konto schriebe jede Zeile eine Ablehnung ins Audit-Log.
             'canApprove' => Gate::allows('approve', User::class),
             'canAssignRoles' => Gate::allows('assignRoles', User::class),
+            'canDelete' => Gate::allows('delete', User::class),
             'roleAccount' => $this->managingRoles
                 ? User::query()->with('roles')->find($this->managingRolesFor)
+                : null,
+            'deletionAccount' => $this->confirmingDeletion
+                ? User::query()->find($this->confirmingDeletionFor)
                 : null,
         ]);
     }
@@ -174,13 +226,24 @@ final class UserTable extends Component
 
     /**
      * Das Recht zuerst, damit eine Ablehnung ins Audit kommt, auch wenn die Bestätigung fehlt.
+     *
+     * Eine abgelaufene Bestätigung endet ohne 403: Die Frist läuft ab der Bestätigung, nicht ab dem Öffnen
+     * des Dialogs, und trifft deshalb oft schon den ersten Klick darin. Der Hinweis führt zurück zum Knopf in
+     * der Liste, der wieder abfragt.
      */
-    private function authorizeRoleChange(): User
+    private function authorizeChange(string $ability, ?int $userId): ?User
     {
-        $user = User::query()->findOrFail($this->managingRolesFor);
+        $user = User::query()->findOrFail($userId);
 
-        Gate::authorize('assignRoles', $user);
-        $this->ensurePasswordIsConfirmed(self::FRESH_CONFIRMATION_SECONDS);
+        Gate::authorize($ability, $user);
+
+        if (!$this->passwordIsConfirmed(self::FRESH_CONFIRMATION_SECONDS)) {
+            $this->managingRoles = false;
+            $this->confirmingDeletion = false;
+            session()->flash('users_status', __('app.users_confirmation_expired'));
+
+            return null;
+        }
 
         return $user;
     }

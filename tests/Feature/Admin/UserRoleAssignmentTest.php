@@ -145,8 +145,7 @@ final class UserRoleAssignmentTest extends TestCase
         Livewire::actingAs($this->admin())
             ->test(UserTable::class)
             ->call('manageRoles', $member->id)
-            ->call('assignRole', RoleName::ADMIN->value)
-            ->assertForbidden();
+            ->call('assignRole', RoleName::ADMIN->value);
 
         $this->assertSame([RoleName::MEMBER->value], $this->roleNamesOf($member));
     }
@@ -154,6 +153,10 @@ final class UserRoleAssignmentTest extends TestCase
     /**
      * Eine neue Rolle wirkt über das Ende der Sitzung hinaus. Die Bestätigung von vor Stunden, mit der die
      * übrigen Bereiche auskommen, reicht deshalb nicht.
+     *
+     * Die Frist läuft ab der Bestätigung, nicht ab dem Öffnen des Dialogs, und kann schon beim ersten Klick
+     * darin abgelaufen sein. Der Dialog schließt sich deshalb mit einem Hinweis, und der nächste Klick auf
+     * „Rollen ändern“ fragt wieder ab.
      */
     public function testAgedConfirmationNoLongerReachesTheRoleChange(): void
     {
@@ -164,14 +167,33 @@ final class UserRoleAssignmentTest extends TestCase
             ->test(UserTable::class)
             ->call('manageRoles', $member->id)
             ->call('assignRole', RoleName::ADMIN->value)
-            ->assertForbidden();
+            ->assertSet('managingRoles', false)
+            ->assertSee(__('app.users_confirmation_expired'));
 
         $this->assertSame([RoleName::MEMBER->value], $this->roleNamesOf($member));
     }
 
     /**
+     * Eine gekaperte Sitzung könnte sonst die übrigen Admins aussperren.
+     */
+    public function testAgedConfirmationNoLongerReachesTheRoleRevocation(): void
+    {
+        $member = $this->member(RoleName::ADMIN);
+        $this->confirmPassword(600);
+
+        Livewire::actingAs($this->admin())
+            ->test(UserTable::class)
+            ->call('manageRoles', $member->id)
+            ->call('revokeRole', RoleName::ADMIN->value)
+            ->assertSet('managingRoles', false)
+            ->assertSee(__('app.users_confirmation_expired'));
+
+        $this->assertSame([RoleName::ADMIN->value, RoleName::MEMBER->value], $this->roleNamesOf($member));
+    }
+
+    /**
      * Beide Enden des Wegs brauchen dieselbe Frist. Sonst bliebe der Passwortdialog aus, und die Änderung
-     * endete in einem 403.
+     * würde abgewiesen, ohne dass das Passwort abgefragt wurde.
      */
     public function testAgedConfirmationReopensThePasswordDialog(): void
     {
