@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Notifications\AccountApprovedNotification;
 use App\Services\User\Contracts\UserApproverContract;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Setzt `approved_at` und persistiert mit `saveOrFail()`.
@@ -19,11 +20,28 @@ use Illuminate\Support\Carbon;
  */
 final class UserApprover implements UserApproverContract
 {
-    public function approve(User $user): void
+    public function approve(User $user): bool
     {
-        $user->approved_at = Carbon::now();
-        $user->saveOrFail();
+        $account = DB::transaction(static function () use ($user): ?User {
+            $account = User::whereKey($user->id)->lockForUpdate()->firstOrFail();
 
-        $user->notify(new AccountApprovedNotification());
+            if ($account->isApproved()) {
+                return null;
+            }
+
+            $account->approved_at = Carbon::now();
+            $account->saveOrFail();
+
+            return $account;
+        });
+
+        if ($account === null) {
+            return false;
+        }
+
+        // Erst nach dem Commit, damit keine Mail eine zurückgerollte Freischaltung meldet.
+        $account->notify(new AccountApprovedNotification());
+
+        return true;
     }
 }

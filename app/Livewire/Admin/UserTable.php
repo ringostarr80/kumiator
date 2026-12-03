@@ -7,6 +7,7 @@ namespace App\Livewire\Admin;
 use App\Enums\PermissionName;
 use App\Models\User;
 use App\Services\Audit\Contracts\AuthorizationAuditorContract;
+use App\Services\User\Contracts\UserApproverContract;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Contracts\View\View;
@@ -35,9 +36,12 @@ final class UserTable extends Component
 
     private AuthorizationAuditorContract $authorizationAuditor;
 
-    public function boot(AuthorizationAuditorContract $authorizationAuditor): void
+    private UserApproverContract $approver;
+
+    public function boot(AuthorizationAuditorContract $authorizationAuditor, UserApproverContract $approver): void
     {
         $this->authorizationAuditor = $authorizationAuditor;
+        $this->approver = $approver;
     }
 
     public function mount(): void
@@ -62,10 +66,24 @@ final class UserTable extends Component
         $this->resetPage();
     }
 
+    public function approve(int $userId): void
+    {
+        $user = User::query()->findOrFail($userId);
+
+        Gate::authorize('approve', $user);
+
+        $message = $this->approver->approve($user)
+            ? 'app.users_approve_success'
+            : 'app.users_already_approved';
+        session()->flash('users_status', __($message, ['name' => $user->name]));
+    }
+
     public function render(): View
     {
         return view('livewire.admin.user-table', [
             'users' => $this->loadUsers(),
+            // Einmal und ohne Konto: Mit dem Konto schriebe jede Zeile eine Ablehnung ins Audit-Log.
+            'canApprove' => Gate::allows('approve', User::class),
         ]);
     }
 

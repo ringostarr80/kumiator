@@ -317,6 +317,10 @@ return [
     'users_no' => 'Nein',
     'users_filter_pending' => 'Nur nicht freigeschaltete',
     'users_none_pending' => 'Kein Konto wartet auf Freischaltung.',
+    'users_actions' => 'Aktionen',
+    'users_approve' => 'Freischalten',
+    'users_approve_success' => 'Das Konto von :name ist freigeschaltet.',
+    'users_already_approved' => 'Das Konto von :name war schon freigeschaltet.',
 
     // Activity-Log: fachliche Ereignis-Beschreibungen
     'activity_passkey_registered' => 'Passkey registriert',

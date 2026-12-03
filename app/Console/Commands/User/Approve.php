@@ -39,13 +39,11 @@ class Approve extends Command
             return self::FAILURE;
         }
 
-        if ($user->approved_at !== null) {
+        if (!$this->approver->approve($user)) {
             $this->warn(__('commands.approve_user.already_approved', ['name' => $user->name, 'email' => $email]));
 
             return self::SUCCESS;
         }
-
-        $this->approver->approve($user);
 
         $this->info(__('commands.approve_user.success', ['name' => $user->name, 'email' => $email]));
 

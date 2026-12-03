@@ -308,6 +308,10 @@ return [
     'users_no' => 'No',
     'users_filter_pending' => 'Only accounts awaiting approval',
     'users_none_pending' => 'No account is awaiting approval.',
+    'users_actions' => 'Actions',
+    'users_approve' => 'Approve',
+    'users_approve_success' => 'The account of :name is now approved.',
+    'users_already_approved' => 'The account of :name was already approved.',
 
     // Activity log: domain-specific event descriptions
     'activity_passkey_registered' => 'Passkey registered',

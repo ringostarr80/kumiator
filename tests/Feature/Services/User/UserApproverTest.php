@@ -18,7 +18,7 @@ use Tests\TestCase;
  * Direkt-Test des Service-Vertrags. Der Command-Test (`ApproveCommandTest`)
  * und `ConsoleActivityLogTest` decken den End-to-End-Pfad inkl. `cli_actor`
  * zusätzlich ab — dieser Test isoliert den Service von der `artisan`-Schicht
- * und fixiert die Vertragszusage für künftige Caller (z. B. ein Admin-UI).
+ * und fixiert die Vertragszusage auch für den Admin-Bereich.
  *
  * Besonderheit gegenüber {@see UserEmailVerifierTest}: Der `user_approved`-
  * Eintrag wird NICHT explizit geschrieben, sondern entsteht über das
@@ -34,7 +34,7 @@ final class UserApproverTest extends TestCase
         $user = User::factory()->unapproved()->create();
         Activity::query()->delete();
 
-        app(UserApproverContract::class)->approve($user);
+        $this->assertTrue(app(UserApproverContract::class)->approve($user));
 
         $this->assertNotNull($user->fresh()?->approved_at);
 
@@ -84,6 +84,45 @@ final class UserApproverTest extends TestCase
         app(UserApproverContract::class)->approve($user);
 
         Notification::assertSentTo($user, AccountApprovedNotification::class);
+    }
+
+    /**
+     * Eine zweite Freischaltung überschriebe den Zeitpunkt der ersten, stünde
+     * ein zweites Mal im Audit-Log und schickte die Mail noch einmal.
+     */
+    public function testApproveOfApprovedAccountChangesNothing(): void
+    {
+        Notification::fake();
+        $user = User::factory()->create();
+        $approvedAt = $user->approved_at;
+        Activity::query()->delete();
+        $this->travel(1)->days();
+
+        $this->assertFalse(app(UserApproverContract::class)->approve($user));
+
+        $this->assertEquals($approvedAt, $user->fresh()?->approved_at);
+        $this->assertSame(0, Activity::query()->count());
+        Notification::assertNothingSent();
+    }
+
+    /**
+     * So sieht es aus, wenn zwei Admins gleichzeitig freischalten: Beide haben
+     * das Konto geladen, bevor einer von ihnen fertig war.
+     */
+    public function testApproveOnStaleStateChangesNothing(): void
+    {
+        Notification::fake();
+        $user = User::factory()->unapproved()->create();
+        Activity::query()->delete();
+        app(UserApproverContract::class)->approve(User::findOrFail($user->id));
+
+        $this->assertFalse(app(UserApproverContract::class)->approve($user));
+
+        $this->assertSame(
+            1,
+            Activity::query()->where('log_name', 'user')->where('event', 'user_approved')->count(),
+        );
+        Notification::assertSentToTimes($user, AccountApprovedNotification::class, 1);
     }
 
     /**

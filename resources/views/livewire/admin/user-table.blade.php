@@ -1,6 +1,12 @@
 @php($th = 'px-4 py-2 text-left text-xs font-semibold uppercase text-gray-600 dark:text-gray-300')
 @php($td = 'px-4 py-2 text-xs text-gray-700 dark:text-gray-200 whitespace-nowrap')
 <div>
+    @if (session('users_status'))
+        <div class="mb-4 font-medium text-sm text-green-600">
+            {{ session('users_status') }}
+        </div>
+    @endif
+
     <div class="mb-4">
         <label for="filter-pending" class="inline-flex items-center">
             <x-checkbox id="filter-pending" wire:model.live="pending" />
@@ -28,6 +34,9 @@
                         <th scope="col" class="{{ $th }}">{{ __('app.users_verified') }}</th>
                         <th scope="col" class="{{ $th }}">{{ __('app.users_approved') }}</th>
                         <th scope="col" class="{{ $th }}">{{ __('app.users_created_at') }}</th>
+                        @if ($canApprove)
+                            <th scope="col" class="{{ $th }}">{{ __('app.users_actions') }}</th>
+                        @endif
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100 dark:divide-gray-800 bg-white dark:bg-gray-800">
@@ -41,6 +50,15 @@
                             <td class="{{ $td }}">
                                 {{ $user->created_at?->timezone(\App\Enums\AppTimezone::DISPLAY->value)->isoFormat('L') }}
                             </td>
+                            @if ($canApprove)
+                                <td class="{{ $td }}">
+                                    @unless ($user->isApproved())
+                                        <x-secondary-button wire:click="approve({{ $user->id }})" wire:loading.attr="disabled">
+                                            {{ __('app.users_approve') }}
+                                        </x-secondary-button>
+                                    @endunless
+                                </td>
+                            @endif
                         </tr>
                     @endforeach
                 </tbody>
