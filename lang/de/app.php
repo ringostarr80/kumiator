@@ -463,6 +463,13 @@ return [
         . ' „Passwort vergessen?“ einen Link an.',
     'account_approved_ignore' => 'Wenn du dich nicht registriert hast, kannst du diese E-Mail ignorieren.',
 
+    // Wartende Registrierung: Hinweis an alle, die freischalten dürfen
+    'registration_pending_subject' => 'Eine Registrierung wartet auf Freischaltung',
+    'registration_pending_intro' => 'jemand hat sich registriert und die E-Mail-Adresse bestätigt. Das Konto wartet'
+        . ' jetzt auf die Freischaltung.',
+    'registration_pending_action' => 'Wartende Konten ansehen',
+    'registration_pending_reason' => 'Du bekommst diese E-Mail, weil du Konten freischalten darfst.',
+
     // Registrierung mit freier oder unbestätigter Adresse: Reset-Link an das Postfach
     'complete_registration_subject' => 'Registrierung abschließen',
     'complete_registration_intro' => 'zu deiner E-Mail-Adresse liegt eine Registrierung vor, die noch nicht'

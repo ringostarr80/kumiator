@@ -10,7 +10,6 @@ use App\Models\User;
 use App\Services\User\Contracts\SelfEmailVerifierContract;
 use App\Services\User\Exceptions\SelfEmailVerificationFailedException;
 use Illuminate\Auth\Events\Verified;
-use Illuminate\Support\Carbon;
 use Spatie\Activitylog\Facades\Activity;
 
 /**
@@ -24,11 +23,6 @@ use Spatie\Activitylog\Facades\Activity;
  * bei `hash_mismatch` wäre der gefundene User zwar bekannt, aber die
  * Tatsache, dass der Hash NICHT passt, deutet auf einen anderen Akteur hin
  * (Tippfehler in der URL, alte Mail nach E-Mail-Wechsel, oder Angreifer).
- *
- * Warum `saveOrFail()` statt `markEmailAsVerified()`: Der Trait nutzt
- * intern `save()` ohne -OrFail — stille Persistierungsfehler wären gegen
- * CLAUDE-Regel. Wir setzen das Feld explizit und versichern mit harter
- * Exception (symmetrisch zu {@see UserEmailVerifier}).
  */
 final class SelfEmailVerifier implements SelfEmailVerifierContract
 {
@@ -68,10 +62,9 @@ final class SelfEmailVerifier implements SelfEmailVerifierContract
             throw new SelfEmailVerificationFailedException();
         }
 
-        $user->email_verified_at = Carbon::now();
-        $user->saveOrFail();
-
-        event(new Verified($user));
+        if ($user->markEmailAsVerifiedOnce()) {
+            event(new Verified($user));
+        }
 
         return $user;
     }

@@ -29,6 +29,7 @@ use App\Services\Upload\Contracts\UploadLimitResolverContract;
 use App\Services\Upload\ProfilePhotoOptimizer;
 use App\Services\Upload\UploadLimitResolver;
 use App\Services\User\Contracts\EmailVerificationResenderContract;
+use App\Services\User\Contracts\PendingRegistrationNotifierContract;
 use App\Services\User\Contracts\SelfEmailVerifierContract;
 use App\Services\User\Contracts\UserApproverContract;
 use App\Services\User\Contracts\UserEmailChangerContract;
@@ -38,6 +39,7 @@ use App\Services\User\Contracts\UserPasswordResetterContract;
 use App\Services\User\Contracts\UserRoleManagerContract;
 use App\Services\User\Contracts\UserSoftDeleterContract;
 use App\Services\User\EmailVerificationResender;
+use App\Services\User\PendingRegistrationNotifier;
 use App\Services\User\SelfEmailVerifier;
 use App\Services\User\UserApprover;
 use App\Services\User\UserEmailChanger;
@@ -64,6 +66,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(UserApproverContract::class, UserApprover::class);
+        $this->app->bind(PendingRegistrationNotifierContract::class, PendingRegistrationNotifier::class);
         $this->app->bind(UserHardDeleterContract::class, UserHardDeleter::class);
         $this->app->bind(UserSoftDeleterContract::class, UserSoftDeleter::class);
         $this->app->bind(UserRoleManagerContract::class, UserRoleManager::class);

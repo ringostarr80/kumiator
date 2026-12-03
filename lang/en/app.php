@@ -453,6 +453,13 @@ return [
         . ' login page to request a link.',
     'account_approved_ignore' => 'If you did not sign up, you can ignore this email.',
 
+    // Registration awaiting approval: notice to everyone who may approve
+    'registration_pending_subject' => 'A registration is awaiting approval',
+    'registration_pending_intro' => 'Someone has signed up and confirmed their email address. The account is now'
+        . ' awaiting approval.',
+    'registration_pending_action' => 'View pending accounts',
+    'registration_pending_reason' => 'You are receiving this email because you can approve accounts.',
+
     // Sign-up with a free or unconfirmed address: reset link to the mailbox
     'complete_registration_subject' => 'Complete your sign-up',
     'complete_registration_intro' => 'A sign-up with your email address has not been confirmed yet. Set your'
