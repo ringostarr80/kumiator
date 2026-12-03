@@ -10,6 +10,7 @@ use App\Notifications\AccountApprovedNotification;
 use App\Services\User\Contracts\UserApproverContract;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Notifications\SendQueuedNotifications;
+use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
@@ -84,6 +85,48 @@ final class UserApproverTest extends TestCase
         app(UserApproverContract::class)->approve($user);
 
         Notification::assertSentTo($user, AccountApprovedNotification::class);
+    }
+
+    /**
+     * Die Sprache, die der Admin gewählt hat, sagt nichts über die des Mitglieds.
+     */
+    public function testApprovalMailUsesTheAppLocaleInsteadOfTheAdminsLanguage(): void
+    {
+        config(['app.default_locale' => 'en']);
+        Notification::fake();
+        $user = User::factory()->unapproved()->create();
+        // So hinterlässt `SetLocale` einen Request, dessen Session Deutsch gewählt hat.
+        App::setLocale('de');
+        Notification::locale('de');
+
+        app(UserApproverContract::class)->approve($user);
+
+        Notification::assertSentTo(
+            $user,
+            AccountApprovedNotification::class,
+            static fn (AccountApprovedNotification $notification, array $channels, User $notifiable,
+                ?string $locale,): bool => $locale === 'en',
+        );
+    }
+
+    /**
+     * Beim Deploy fehlt der Key, bis der Config-Cache neu gebaut ist. Wäre die Freischaltung dann schon
+     * gespeichert, meldete jeder weitere Versuch „schon freigeschaltet“, und die Mail ginge nie raus.
+     */
+    public function testUnresolvableLocaleLeavesTheAccountUnapproved(): void
+    {
+        config(['app.default_locale' => null]);
+        Notification::fake();
+        $user = User::factory()->unapproved()->create();
+
+        try {
+            app(UserApproverContract::class)->approve($user);
+            $this->fail('Erwartete InvalidArgumentException aus Config::string().');
+        } catch (\InvalidArgumentException) {
+            // erwartet
+        }
+
+        $this->assertFalse($user->refresh()->isApproved());
     }
 
     /**

@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Notifications\AccountApprovedNotification;
 use App\Services\User\Contracts\UserApproverContract;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -22,6 +23,10 @@ final class UserApprover implements UserApproverContract
 {
     public function approve(User $user): bool
     {
+        // Ausgelöst wird der Versand im Request des Admins, dessen Sprache sonst auch für das Mitglied gälte.
+        // Scheitert das Auflösen, ist so noch nichts gespeichert, und ein zweiter Versuch schickt die Mail.
+        $notification = (new AccountApprovedNotification())->locale(Config::string('app.default_locale'));
+
         $account = DB::transaction(static function () use ($user): ?User {
             $account = User::whereKey($user->id)->lockForUpdate()->firstOrFail();
 
@@ -40,7 +45,7 @@ final class UserApprover implements UserApproverContract
         }
 
         // Erst nach dem Commit, damit keine Mail eine zurückgerollte Freischaltung meldet.
-        $account->notify(new AccountApprovedNotification());
+        $account->notify($notification);
 
         return true;
     }
