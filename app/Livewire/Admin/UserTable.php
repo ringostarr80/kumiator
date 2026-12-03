@@ -59,7 +59,7 @@ final class UserTable extends Component
     }
 
     /**
-     * Sonst bliebe die Seitennummer auf einer Seite stehen, die es in der gefilterten Liste nicht gibt.
+     * Mit dem Filter beginnt eine andere Liste. Ohne Rücksprung landete man mitten in ihr.
      */
     public function updatedPending(): void
     {
@@ -80,8 +80,17 @@ final class UserTable extends Component
 
     public function render(): View
     {
+        $users = $this->loadUsers();
+
+        // Hinter der letzten Seite landet man über einen alten Link oder wenn im Filter das letzte Konto der
+        // letzten Seite freigeschaltet wird. Die leere Seite meldete sonst, dass kein Konto wartet.
+        if ($users->currentPage() > $users->lastPage()) {
+            $this->setPage($users->lastPage());
+            $users = $this->loadUsers();
+        }
+
         return view('livewire.admin.user-table', [
-            'users' => $this->loadUsers(),
+            'users' => $users,
             // Einmal und ohne Konto: Mit dem Konto schriebe jede Zeile eine Ablehnung ins Audit-Log.
             'canApprove' => Gate::allows('approve', User::class),
         ]);

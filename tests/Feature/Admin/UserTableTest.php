@@ -240,12 +240,12 @@ final class UserTableTest extends TestCase
     }
 
     /**
-     * Sonst bliebe die Seitennummer auf einer Seite stehen, die es in der gefilterten Liste nicht gibt.
+     * Die gefilterte Liste hat auch eine zweite Seite. Ohne Rücksprung bliebe man auf ihr.
      */
     public function testChangingFilterResetsToFirstPage(): void
     {
         $admin = $this->admin();
-        User::factory()->count(30)->create();
+        User::factory()->unapproved()->count(30)->create();
 
         $component = Livewire::actingAs($admin)->test(UserTable::class);
         $component->call('gotoPage', 2);
@@ -254,6 +254,38 @@ final class UserTableTest extends TestCase
         $component->set('pending', true);
 
         $component->assertSet('paginators.page', 1);
+    }
+
+    /**
+     * Etwa über einen alten Link. Sonst stünde auf der leeren Seite, dass kein Konto wartet.
+     */
+    public function testPageBeyondTheLastShowsTheLastPage(): void
+    {
+        $admin = $this->admin(['name' => 'Admin']);
+
+        for ($i = 30; $i >= 1; $i--) {
+            User::factory()->create(['name' => sprintf('Konto %02d', $i)]);
+        }
+
+        Livewire::withQueryParams(['page' => 99]);
+        Livewire::actingAs($admin)
+            ->test(UserTable::class)
+            ->assertSet('paginators.page', 2)
+            ->assertSeeInOrder(['Konto 25', 'Konto 30'])
+            ->assertDontSee(__('app.users_none_pending'));
+    }
+
+    /**
+     * Nachgeladen wird nur hinter der letzten Seite, nicht schon auf ihr.
+     */
+    public function testLastPageIsLoadedOnce(): void
+    {
+        $admin = $this->admin();
+        User::factory()->count(30)->create();
+        // Der erste Durchlauf füllt den Rechte-Cache und lädt die Rollen des Admins.
+        $this->queriesForRendering($admin);
+
+        $this->assertSame($this->queriesForRendering($admin), $this->queriesForRendering($admin, 2));
     }
 
     /**
@@ -340,11 +372,12 @@ final class UserTableTest extends TestCase
         );
     }
 
-    private function queriesForRendering(User $admin): int
+    private function queriesForRendering(User $admin, int $page = 1): int
     {
         DB::flushQueryLog();
         DB::enableQueryLog();
 
+        Livewire::withQueryParams(['page' => $page]);
         Livewire::actingAs($admin)->test(UserTable::class)->assertOk();
 
         $count = count(DB::getQueryLog());

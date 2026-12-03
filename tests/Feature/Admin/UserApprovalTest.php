@@ -95,6 +95,28 @@ final class UserApprovalTest extends TestCase
         Notification::assertSentToTimes($pending, AccountApprovedNotification::class, 1);
     }
 
+    /**
+     * Im Filter verschwindet das freigeschaltete Konto. War es das einzige auf der letzten Seite, stünde
+     * sonst auf der leeren Seite, dass kein Konto wartet.
+     */
+    public function testApprovingTheOnlyAccountOnTheLastPageShowsThePreviousPage(): void
+    {
+        for ($i = 1; $i <= 26; $i++) {
+            User::factory()->unapproved()->create(['name' => sprintf('Konto %02d', $i)]);
+        }
+
+        $last = User::query()->where('name', 'Konto 26')->firstOrFail();
+
+        Livewire::actingAs($this->admin())
+            ->test(UserTable::class)
+            ->set('pending', true)
+            ->call('gotoPage', 2)
+            ->call('approve', $last->id)
+            ->assertSet('paginators.page', 1)
+            ->assertSee('Konto 25')
+            ->assertDontSee(__('app.users_none_pending'));
+    }
+
     public function testApproveButtonIsShownOnlyForPendingAccounts(): void
     {
         $pending = $this->pending();
