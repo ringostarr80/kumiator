@@ -36,6 +36,7 @@ return [
     'save' => 'Speichern',
     'saved' => 'Gespeichert.',
     'cancel' => 'Abbrechen',
+    'close' => 'Schließen',
     'confirm' => 'Bestätigen',
     'delete' => 'Löschen',
     'enable' => 'Aktivieren',
@@ -305,6 +306,40 @@ return [
     'activity_log_filter_date_range' => 'Das Bis-Datum darf nicht vor dem Von-Datum liegen.',
     'activity_log_no_matches' => 'Keine Einträge für die aktuelle Filterauswahl.',
 
+    // Kontenverwaltung (Admin)
+    'users' => 'Benutzer',
+    'users_name' => 'Name',
+    'users_email' => 'E-Mail',
+    'users_roles' => 'Rollen',
+    'users_verified' => 'E-Mail bestätigt',
+    'users_approved' => 'Freigeschaltet',
+    'users_created_at' => 'Erstellt am',
+    'users_yes' => 'Ja',
+    'users_no' => 'Nein',
+    'users_filter_pending' => 'Nur nicht freigeschaltete',
+    'users_none_pending' => 'Kein Konto wartet auf Freischaltung.',
+    'users_actions' => 'Aktionen',
+    'users_approve' => 'Freischalten',
+    'users_approve_success' => 'Das Konto von :name ist freigeschaltet.',
+    'users_already_approved' => 'Das Konto von :name war schon freigeschaltet.',
+    'users_change_roles' => 'Rollen ändern',
+    'users_roles_of' => 'Rollen von :name',
+    'users_role_assign' => 'Zuweisen',
+    'users_role_revoke' => 'Entziehen',
+    'users_role_assigned' => 'Das Konto von :name hat jetzt die Rolle :role.',
+    'users_role_already_assigned' => 'Das Konto von :name hatte die Rolle :role schon.',
+    'users_role_revoked' => 'Dem Konto von :name ist die Rolle :role entzogen.',
+    'users_role_not_assigned' => 'Das Konto von :name hatte die Rolle :role nicht mehr.',
+    'users_role_last' => 'Die Rolle :role bleibt, weil sie die letzte des Kontos von :name ist.'
+        . ' Zum Ersetzen zuerst die neue Rolle zuweisen.',
+    'users_delete' => 'Löschen',
+    'users_delete_title' => 'Konto von :name löschen',
+    'users_delete_confirm' => 'Das Konto verschwindet aus der Liste und wird abgemeldet. Passkeys und Passwort'
+        . ' werden entfernt. Wiederherstellen lässt es sich nur über die Konsole.',
+    'users_deleted' => 'Das Konto von :name ist gelöscht.',
+    'users_confirmation_expired' => 'Deine Bestätigung ist abgelaufen, es wurde nichts geändert. Bestätige beim'
+        . ' nächsten Versuch noch einmal deine Identität.',
+
     // Activity-Log: fachliche Ereignis-Beschreibungen
     'activity_passkey_registered' => 'Passkey registriert',
     'activity_passkey_renamed' => 'Passkey umbenannt',
@@ -427,6 +462,13 @@ return [
     'account_approved_password_hint' => 'Hast du noch kein Passwort festgelegt, fordere auf der Anmeldeseite über'
         . ' „Passwort vergessen?“ einen Link an.',
     'account_approved_ignore' => 'Wenn du dich nicht registriert hast, kannst du diese E-Mail ignorieren.',
+
+    // Wartende Registrierung: Hinweis an alle, die freischalten dürfen
+    'registration_pending_subject' => 'Eine Registrierung wartet auf Freischaltung',
+    'registration_pending_intro' => 'jemand hat sich registriert und die E-Mail-Adresse bestätigt. Das Konto wartet'
+        . ' jetzt auf die Freischaltung.',
+    'registration_pending_action' => 'Wartende Konten ansehen',
+    'registration_pending_reason' => 'Du bekommst diese E-Mail, weil du Konten freischalten darfst.',
 
     // Registrierung mit freier oder unbestätigter Adresse: Reset-Link an das Postfach
     'complete_registration_subject' => 'Registrierung abschließen',

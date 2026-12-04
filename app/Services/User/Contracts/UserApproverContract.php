@@ -10,9 +10,6 @@ use App\Models\User;
  * Schaltet einen Benutzer frei (setzt `approved_at`) und sagt ihm per Mail,
  * dass er sich anmelden kann.
  *
- * Aktuell genutzt vom CLI-Pfad (`user:approve`); ein künftiges Admin-UI kann
- * denselben Vertrag nutzen, ohne den Audit-Pfad zu duplizieren.
- *
  * Audit (bewusst implizit): Anders als der `UserEmailVerifierContract` schreibt
  * dieser Service KEINEN expliziten Activity-Log-Eintrag. `approved_at` steht in
  * der `logOnly`-Liste des Activity-Log-Setups am `User`-Model, weshalb der
@@ -21,10 +18,15 @@ use App\Models\User;
  * Im CLI-Pfad hängt der `ConsoleActorContext` zusätzlich `cli_actor` an und
  * nullt den Causer.
  *
- * Idempotenz-Hinweis: Der Aufrufer prüft `approved_at` und ruft `approve()` nur
- * für noch nicht freigeschaltete User — dieser Service schaltet bedingungslos frei.
+ * Der Service prüft unter einer Sperre des Kontos, ob es schon freigeschaltet
+ * ist. Schalten zwei Admins gleichzeitig frei, sähen ohne die Sperre beide ein
+ * wartendes Konto: Die Freischaltung stünde zweimal im Audit-Log, und das
+ * Mitglied bekäme zwei Mails.
  */
 interface UserApproverContract
 {
-    public function approve(User $user): void;
+    /**
+     * @return bool `false`, wenn das Konto schon freigeschaltet war. Dann ändert sich nichts.
+     */
+    public function approve(User $user): bool;
 }

@@ -108,8 +108,9 @@ final class UserSoftDeleter implements UserSoftDeleterContract
      *
      * Der eigene Audit-Eintrag ist nötig, weil die Spalte nicht in der `logOnly`-
      * Allowlist des Users steht — der Passwort-Login spränge sonst spurlos wieder
-     * auf. Anonym wie die übrigen Einträge dieses Pfades; den handelnden Admin
-     * nennt das `cli_actor`-Property.
+     * auf. Causer ist wie bei den übrigen Einträgen dieses Pfades der angemeldete
+     * Admin. In der Konsole anonymisiert `ConsoleActorContext` ihn und hängt
+     * `cli_actor` an.
      */
     private function reopenPasswordLogin(User $user): void
     {
@@ -123,7 +124,6 @@ final class UserSoftDeleter implements UserSoftDeleterContract
 
         Activity::useLog(ActivityChannel::AUTH->value)
             ->event(ActivityEvent::PASSWORD_LOGIN_ENABLED->value)
-            ->causedByAnonymous()
             ->performedOn($user)
             ->log('');
     }

@@ -31,8 +31,9 @@ interface SelfEmailVerifierContract
 {
     /**
      * Idempotenz-Hinweis: Der Aufrufer prüft `hasVerifiedEmail()` und ruft
-     * `verify()` nur, wenn der User noch nicht verifiziert ist — dieser
-     * Service verifiziert bedingungslos und dispatcht den `Verified`-Event.
+     * `verify()` nur, wenn der User noch nicht verifiziert ist. Kommen zwei
+     * Aufrufe gleichzeitig an dieser Prüfung vorbei, dispatcht nur der den
+     * `Verified`-Event, der die Adresse bestätigt hat.
      */
     public function verify(int $userId, string $hash): User;
 }

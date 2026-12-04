@@ -7,6 +7,7 @@ namespace App\Models;
 use App\Enums\ActivityChannel;
 use App\Enums\ActivityEvent;
 use App\Models\Concerns\RemapsActivityEvent;
+use App\Models\Contracts\AuthorizationAuditable;
 use App\Models\Contracts\MustBeApproved;
 use App\Notifications\ResetPasswordNotification;
 use App\Notifications\VerifyEmailNotification;
@@ -42,7 +43,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property ?\Illuminate\Support\Carbon $deleted_at
  * @property ?string $webauthn_user_handle Nullable trotz NOT-NULL-Spalte: Eine Teil-Selektion lädt sie nicht mit
  */
-class User extends Authenticatable implements MustBeApproved, MustVerifyEmail
+class User extends Authenticatable implements AuthorizationAuditable, MustBeApproved, MustVerifyEmail
 {
     use HasRoles;
 
@@ -170,6 +171,27 @@ class User extends Authenticatable implements MustBeApproved, MustVerifyEmail
     public function isPasswordLoginDisabled(): bool
     {
         return $this->password_login_disabled_at !== null;
+    }
+
+    /**
+     * `true` bekommt nur der Aufruf, der die Spalte gesetzt hat: Kommen zwei Bestätigungen gleichzeitig an,
+     * feuert so nur eine `Verified`. Eine Prüfung an der Instanz davor sähe die andere nicht.
+     */
+    public function markEmailAsVerifiedOnce(): bool
+    {
+        $verifiedAt = $this->freshTimestamp();
+
+        $marked = self::query()
+            ->whereKey($this->getKey())
+            ->whereNull('email_verified_at')
+            ->update(['email_verified_at' => $verifiedAt]) === 1;
+
+        if ($marked) {
+            $this->email_verified_at = $verifiedAt;
+            $this->syncOriginalAttribute('email_verified_at');
+        }
+
+        return $marked;
     }
 
     /**
