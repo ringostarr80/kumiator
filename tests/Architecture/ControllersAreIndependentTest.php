@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use PHPat\Selector\Selector;
+use PHPat\Test\Attributes\TestRule;
 use PHPat\Test\Builder\Rule;
 use PHPat\Test\PHPat;
 
@@ -12,7 +13,8 @@ final class ControllersAreIndependentTest
 {
     private const string CONTROLLERS_NAMESPACE = 'App\\Http\\Controllers';
 
-    public function testControllersMustExtendBaseController(): Rule
+    #[TestRule]
+    public function controllersMustExtendBaseController(): Rule
     {
         return PHPat::rule()
             ->classes(Selector::inNamespace(self::CONTROLLERS_NAMESPACE))
@@ -28,7 +30,8 @@ final class ControllersAreIndependentTest
             );
     }
 
-    public function testControllersDependOnlyOnAllowedNamespaces(): Rule
+    #[TestRule]
+    public function controllersDependOnlyOnAllowedNamespaces(): Rule
     {
         return PHPat::rule()
             ->classes(Selector::inNamespace(self::CONTROLLERS_NAMESPACE))

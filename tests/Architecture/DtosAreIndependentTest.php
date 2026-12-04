@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use PHPat\Selector\Selector;
+use PHPat\Test\Attributes\TestRule;
 use PHPat\Test\Builder\Rule;
 use PHPat\Test\PHPat;
 
 final class DtosAreIndependentTest
 {
-    public function testDtosDependOnlyOnOtherDtos(): Rule
+    #[TestRule]
+    public function dtosDependOnlyOnOtherDtos(): Rule
     {
         return PHPat::rule()
             ->classes(Selector::inNamespace('App\\DataTransferObjects'))
@@ -25,7 +27,8 @@ final class DtosAreIndependentTest
             );
     }
 
-    public function testDtosMustBeReadonly(): Rule
+    #[TestRule]
+    public function dtosMustBeReadonly(): Rule
     {
         return PHPat::rule()
             ->classes(Selector::inNamespace('App\\DataTransferObjects'))
@@ -38,7 +41,8 @@ final class DtosAreIndependentTest
             );
     }
 
-    public function testDtosMustBeFinal(): Rule
+    #[TestRule]
+    public function dtosMustBeFinal(): Rule
     {
         return PHPat::rule()
             ->classes(Selector::inNamespace('App\\DataTransferObjects'))

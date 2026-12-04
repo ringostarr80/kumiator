@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use PHPat\Selector\Selector;
+use PHPat\Test\Attributes\TestRule;
 use PHPat\Test\Builder\Rule;
 use PHPat\Test\PHPat;
 
 final class ServicesDependOnlyOnModelsRepositoryContractsAndServicesTest
 {
-    public function testServicesDependOnlyOnAllowedNamespaces(): Rule
+    #[TestRule]
+    public function servicesDependOnlyOnAllowedNamespaces(): Rule
     {
         return PHPat::rule()
             ->classes(Selector::inNamespace('App\\Services'))
@@ -62,7 +64,8 @@ final class ServicesDependOnlyOnModelsRepositoryContractsAndServicesTest
             );
     }
 
-    public function testServiceContractsMustBeInterfaces(): Rule
+    #[TestRule]
+    public function serviceContractsMustBeInterfaces(): Rule
     {
         return PHPat::rule()
             ->classes(Selector::inNamespace('/^App\\\\Services\\\\.*\\\\Contracts$/', true))

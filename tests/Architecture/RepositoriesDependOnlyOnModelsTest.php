@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use PHPat\Selector\Selector;
+use PHPat\Test\Attributes\TestRule;
 use PHPat\Test\Builder\Rule;
 use PHPat\Test\PHPat;
 
 final class RepositoriesDependOnlyOnModelsTest
 {
-    public function testRepositoriesDependOnlyOnModelsAndContracts(): Rule
+    #[TestRule]
+    public function repositoriesDependOnlyOnModelsAndContracts(): Rule
     {
         return PHPat::rule()
             ->classes(Selector::inNamespace('App\\Repositories'))
@@ -36,7 +38,8 @@ final class RepositoriesDependOnlyOnModelsTest
             );
     }
 
-    public function testRepositoryContractsMustBeInterfaces(): Rule
+    #[TestRule]
+    public function repositoryContractsMustBeInterfaces(): Rule
     {
         return PHPat::rule()
             ->classes(Selector::inNamespace('App\\Repositories\\Contracts'))

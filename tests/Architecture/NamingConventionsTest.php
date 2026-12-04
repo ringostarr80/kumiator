@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use PHPat\Selector\Selector;
+use PHPat\Test\Attributes\TestRule;
 use PHPat\Test\Builder\Rule;
 use PHPat\Test\PHPat;
 
 final class NamingConventionsTest
 {
-    public function testControllersMustEndWithControllerSuffix(): Rule
+    #[TestRule]
+    public function controllersMustEndWithControllerSuffix(): Rule
     {
         return PHPat::rule()
             ->classes(Selector::inNamespace('App\\Http\\Controllers'))
@@ -25,7 +27,8 @@ final class NamingConventionsTest
             );
     }
 
-    public function testFormRequestsMustEndWithRequestSuffix(): Rule
+    #[TestRule]
+    public function formRequestsMustEndWithRequestSuffix(): Rule
     {
         return PHPat::rule()
             ->classes(Selector::inNamespace('App\\Http\\Requests'))
@@ -39,7 +42,8 @@ final class NamingConventionsTest
             );
     }
 
-    public function testConcreteRepositoriesMustEndWithRepositorySuffix(): Rule
+    #[TestRule]
+    public function concreteRepositoriesMustEndWithRepositorySuffix(): Rule
     {
         return PHPat::rule()
             ->classes(Selector::inNamespace('App\\Repositories'))
@@ -54,7 +58,8 @@ final class NamingConventionsTest
             );
     }
 
-    public function testRepositoryContractsMustEndWithContractSuffix(): Rule
+    #[TestRule]
+    public function repositoryContractsMustEndWithContractSuffix(): Rule
     {
         return PHPat::rule()
             ->classes(Selector::inNamespace('App\\Repositories\\Contracts'))
@@ -69,7 +74,8 @@ final class NamingConventionsTest
             );
     }
 
-    public function testServiceContractsMustEndWithContractSuffix(): Rule
+    #[TestRule]
+    public function serviceContractsMustEndWithContractSuffix(): Rule
     {
         return PHPat::rule()
             ->classes(Selector::inNamespace('/^App\\\\Services\\\\.*\\\\Contracts$/', true))
@@ -83,7 +89,8 @@ final class NamingConventionsTest
             );
     }
 
-    public function testPoliciesMustEndWithPolicySuffix(): Rule
+    #[TestRule]
+    public function policiesMustEndWithPolicySuffix(): Rule
     {
         return PHPat::rule()
             ->classes(Selector::inNamespace('App\\Policies'))
@@ -97,7 +104,8 @@ final class NamingConventionsTest
             );
     }
 
-    public function testProvidersMustEndWithProviderSuffix(): Rule
+    #[TestRule]
+    public function providersMustEndWithProviderSuffix(): Rule
     {
         return PHPat::rule()
             ->classes(Selector::inNamespace('App\\Providers'))
@@ -111,7 +119,8 @@ final class NamingConventionsTest
             );
     }
 
-    public function testConfigClassesMustEndWithConfigSuffix(): Rule
+    #[TestRule]
+    public function configClassesMustEndWithConfigSuffix(): Rule
     {
         return PHPat::rule()
             ->classes(Selector::inNamespace('App\\Config'))
@@ -125,7 +134,8 @@ final class NamingConventionsTest
             );
     }
 
-    public function testDtosMustEndWithDataSuffix(): Rule
+    #[TestRule]
+    public function dtosMustEndWithDataSuffix(): Rule
     {
         return PHPat::rule()
             ->classes(Selector::inNamespace('App\\DataTransferObjects'))
@@ -139,7 +149,8 @@ final class NamingConventionsTest
             );
     }
 
-    public function testListenersMustEndWithListenerSuffix(): Rule
+    #[TestRule]
+    public function listenersMustEndWithListenerSuffix(): Rule
     {
         return PHPat::rule()
             ->classes(Selector::inNamespace('App\\Listeners'))

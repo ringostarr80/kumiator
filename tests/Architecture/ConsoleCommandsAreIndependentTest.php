@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use PHPat\Selector\Selector;
+use PHPat\Test\Attributes\TestRule;
 use PHPat\Test\Builder\Rule;
 use PHPat\Test\PHPat;
 
@@ -14,7 +15,8 @@ final class ConsoleCommandsAreIndependentTest
     private const string COMMANDS_NAMESPACE = 'App\\Console\\Commands';
     private const string OUTPUT_FORMATTER = 'Symfony\\Component\\Console\\Formatter\\OutputFormatter';
 
-    public function testCommandsMustExtendTheBaseCommand(): Rule
+    #[TestRule]
+    public function commandsMustExtendTheBaseCommand(): Rule
     {
         return PHPat::rule()
             ->classes(Selector::inNamespace(self::COMMANDS_NAMESPACE))
@@ -32,7 +34,8 @@ final class ConsoleCommandsAreIndependentTest
             );
     }
 
-    public function testCommandsDependOnlyOnAllowedNamespaces(): Rule
+    #[TestRule]
+    public function commandsDependOnlyOnAllowedNamespaces(): Rule
     {
         return PHPat::rule()
             ->classes(Selector::inNamespace(self::COMMANDS_NAMESPACE))
@@ -74,7 +77,8 @@ final class ConsoleCommandsAreIndependentTest
             );
     }
 
-    public function testOnlyTheBaseCommandUsesTheOutputFormatter(): Rule
+    #[TestRule]
+    public function onlyTheBaseCommandUsesTheOutputFormatter(): Rule
     {
         return PHPat::rule()
             ->classes(Selector::inNamespace(self::COMMANDS_NAMESPACE))

@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use PHPat\Selector\Selector;
+use PHPat\Test\Attributes\TestRule;
 use PHPat\Test\Builder\Rule;
 use PHPat\Test\PHPat;
 
 final class PoliciesDependOnlyOnModelsTest
 {
-    public function testPoliciesDependOnlyOnModels(): Rule
+    #[TestRule]
+    public function policiesDependOnlyOnModels(): Rule
     {
         return PHPat::rule()
             ->classes(Selector::inNamespace('App\\Policies'))

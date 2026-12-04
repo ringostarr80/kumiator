@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use PHPat\Selector\Selector;
+use PHPat\Test\Attributes\TestRule;
 use PHPat\Test\Builder\Rule;
 use PHPat\Test\PHPat;
 
 final class FormRequestsAreIndependentTest
 {
-    public function testFormRequestsMustExtendBaseFormRequest(): Rule
+    #[TestRule]
+    public function formRequestsMustExtendBaseFormRequest(): Rule
     {
         return PHPat::rule()
             ->classes(Selector::inNamespace('App\\Http\\Requests'))
@@ -23,7 +25,8 @@ final class FormRequestsAreIndependentTest
             );
     }
 
-    public function testFormRequestsDependOnlyOnAllowedNamespaces(): Rule
+    #[TestRule]
+    public function formRequestsDependOnlyOnAllowedNamespaces(): Rule
     {
         return PHPat::rule()
             ->classes(Selector::inNamespace('App\\Http\\Requests'))

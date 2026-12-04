@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use PHPat\Selector\Selector;
+use PHPat\Test\Attributes\TestRule;
 use PHPat\Test\Builder\Rule;
 use PHPat\Test\PHPat;
 
@@ -21,7 +22,8 @@ final class ConfigIsIndependentTest
      * brauchen lediglich eine canOnly()-Regel unten — kein
      * Per-Klasse-Exclude mehr.
      */
-    public function testNonVendorConfigClassesCanOnlyDependOnIlluminateAndThrowables(): Rule
+    #[TestRule]
+    public function nonVendorConfigClassesCanOnlyDependOnIlluminateAndThrowables(): Rule
     {
         return PHPat::rule()
             ->classes(Selector::inNamespace('App\\Config'))

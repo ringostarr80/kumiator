@@ -7,12 +7,14 @@ namespace Tests\Architecture;
 use App\Notifications\ResetPasswordNotification;
 use App\Notifications\VerifyEmailNotification;
 use PHPat\Selector\Selector;
+use PHPat\Test\Attributes\TestRule;
 use PHPat\Test\Builder\Rule;
 use PHPat\Test\PHPat;
 
 final class ModelsDependOnlyOnModelsTest
 {
-    public function testModelsDependOnlyOnAllowlistedClasses(): Rule
+    #[TestRule]
+    public function modelsDependOnlyOnAllowlistedClasses(): Rule
     {
         return PHPat::rule()
             ->classes(Selector::inNamespace('App\\Models'))
