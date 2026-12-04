@@ -8,6 +8,8 @@ use App\Models\User;
 use App\Notifications\AccountApprovedNotification;
 use App\Services\User\Contracts\UserApproverContract;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Setzt `approved_at` und persistiert mit `saveOrFail()`.
@@ -19,11 +21,32 @@ use Illuminate\Support\Carbon;
  */
 final class UserApprover implements UserApproverContract
 {
-    public function approve(User $user): void
+    public function approve(User $user): bool
     {
-        $user->approved_at = Carbon::now();
-        $user->saveOrFail();
+        // Ausgelöst wird der Versand im Request des Admins, dessen Sprache sonst auch für das Mitglied gälte.
+        // Scheitert das Auflösen, ist so noch nichts gespeichert, und ein zweiter Versuch schickt die Mail.
+        $notification = (new AccountApprovedNotification())->locale(Config::string('app.default_locale'));
 
-        $user->notify(new AccountApprovedNotification());
+        $account = DB::transaction(static function () use ($user): ?User {
+            $account = User::whereKey($user->id)->lockForUpdate()->firstOrFail();
+
+            if ($account->isApproved()) {
+                return null;
+            }
+
+            $account->approved_at = Carbon::now();
+            $account->saveOrFail();
+
+            return $account;
+        });
+
+        if ($account === null) {
+            return false;
+        }
+
+        // Erst nach dem Commit, damit keine Mail eine zurückgerollte Freischaltung meldet.
+        $account->notify($notification);
+
+        return true;
     }
 }

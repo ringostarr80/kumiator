@@ -23,7 +23,7 @@ Produktivbetrieb wird ausdrücklich nicht empfohlen.**
 Fertiggestellt ist das technische Fundament: Registrierung mit Freischaltung durch
 Administratoren, Anmeldung per Passwort, Zwei-Faktor-Authentifizierung und Passkeys, Rollen- und
 Rechteverwaltung, geprüfter E-Mail-Wechsel, Sitzungsverwaltung, ein Aktivitätsprotokoll
-sowie CLI-Kommandos zur Benutzerverwaltung. Die Oberfläche liegt auf Deutsch und Englisch vor.
+sowie die Benutzerverwaltung im Admin-Bereich und auf der Kommandozeile. Die Oberfläche liegt auf Deutsch und Englisch vor.
 
 Die fachliche Vereinsverwaltung — Mitglieder, Beiträge und weitere vereinsinterne Daten — ist
 dagegen noch nicht umgesetzt.
@@ -80,6 +80,10 @@ Der erste Start dauert einige Minuten, weil im Container die Abhängigkeiten ins
 Assets gebaut und die Migrationen ausgeführt werden. Danach ist die Anwendung unter
 <https://localhost:8443> erreichbar; das selbstsignierte Zertifikat quittiert der Browser
 mit einer Warnung.
+
+Der letzte Befehl gleicht Rollen und Rechte mit dem Code ab. Anders als die Migrationen führt der
+Container ihn nicht von selbst aus, nach einem Update ist er deshalb erneut nötig. Sonst fehlen
+neue Rechte und mit ihnen etwa die Kontenverwaltung im Admin-Bereich.
 
 Verschickte Mails verlassen den Rechner nicht: Mailpit fängt sie ab und zeigt sie unter
 <https://localhost:8443/mailpit/>. Weil diese Oberfläche keine Anmeldung kennt, nimmt das Setup

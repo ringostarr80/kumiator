@@ -49,6 +49,6 @@ Ich habe mich für das **Hybrid-Modell** mit **mehreren Rollen je Konto** entsch
 - `role:create` und `role:delete` entfallen. Fällt eine Rolle aus dem Enum, entfernt sie eine Migration. Konten, die sonst ohne Rolle blieben, bekommen vorher eine Ersatzrolle; welche, legt die Migration fest.
 - `role:assign` fügt eine Rolle hinzu, statt zu ersetzen. Das neue `role:revoke` entzieht eine.
 - Ein Verein kann die Rechte einer Rolle nicht selbst ändern, jede Änderung braucht ein Release.
-- Der Seeder bindet künftig Rechte an Rollen, erstmals mit der Benutzerverwaltung in der Oberfläche. Ein Deploy ohne Änderung an den Bindungen darf dabei nichts ins Audit schreiben.
-- Die Trennung zwischen Verwaltung und Fachdaten beruht auf Konvention und Audit, nicht auf Technik: Vergibt `admin` Rollen über die Oberfläche, kann ein Admin sich selbst jede Rolle zuweisen. Ob er dort auch Einzelrechte wie `activity-log.view` vergeben darf, ist noch offen.
-- Policies prüfen künftig Werte aus `App\Enums`. Die Architekturregel für Policies wird dafür mit der ersten Policy erweitert, die ein Recht prüft.
+- Der Seeder bindet Rechte an Rollen, zuerst die der Benutzerverwaltung an `admin`. Ein Deploy ohne Änderung an den Bindungen schreibt dabei nichts ins Audit.
+- Die Trennung zwischen Verwaltung und Fachdaten beruht auf Konvention und Audit, nicht allein auf Technik: Im Admin-Bereich kann sich kein Admin selbst eine Rolle geben, wohl aber einem anderen Konto jede, auch `admin`. Auf der Kommandozeile gilt die Sperre nicht. Ob die Oberfläche auch Einzelrechte wie `activity-log.view` vergibt, ist noch offen.
+- Policies prüfen Werte aus `App\Enums`. Die Architekturregel für Policies erlaubt das seit der ersten Policy, die ein Recht prüft.

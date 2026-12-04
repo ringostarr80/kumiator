@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\ActivityLog;
 
+use App\Enums\RoleName;
 use App\Livewire\Admin\ActivityLogTable;
 use App\Livewire\Profile\PasskeyManagerForm;
 use App\Models\Activity;
@@ -16,6 +17,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 /**
@@ -74,11 +76,11 @@ final class AuthorizationDeniedActivityLogTest extends TestCase
     public function testGateDenialOnNonAuditableSubjectIsNotLogged(): void
     {
         $user = User::factory()->create();
-        $other = User::factory()->create();
+        $role = Role::findOrCreate(RoleName::MEMBER->value);
 
-        // `User` ist morph-gemappt, aber kein AuthorizationAuditable — die
+        // `Role` ist morph-gemappt, aber kein AuthorizationAuditable — die
         // Ablehnung darf nicht auditiert werden (Marker-Opt-in ist Pflicht).
-        $this->assertTrue(Gate::forUser($user)->denies('update', $other));
+        $this->assertTrue(Gate::forUser($user)->denies('update', $role));
 
         $this->assertNull(
             $this->latestAuthorizationDenied(),

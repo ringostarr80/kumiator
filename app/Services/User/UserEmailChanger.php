@@ -25,6 +25,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\RateLimiter;
 use Spatie\Activitylog\Facades\Activity;
+use Spatie\Activitylog\Support\ActivityLogger;
 
 /**
  * Konkretes Verfahren der zweistufigen E-Mail-Änderung. Siehe Contract für
@@ -292,23 +293,31 @@ final class UserEmailChanger implements UserEmailChangerContract
             return;
         }
 
-        $this->cancelChangeForUser($user, $reason);
+        $this->cancelChangeForUser($user, $reason, anonymousCauser: false);
     }
 
-    private function cancelChangeForUser(User $user, EmailChangeCancellationReason $cancelledVia): void
-    {
+    /**
+     * Über einen Link aus der Mail hat nicht unbedingt geklickt, wer gerade
+     * angemeldet ist, und beim Ablauf handelt niemand. Diese Abbrüche bleiben
+     * deshalb anonym.
+     */
+    private function cancelChangeForUser(
+        User $user,
+        EmailChangeCancellationReason $cancelledVia,
+        bool $anonymousCauser = true,
+    ): void {
         $pendingEmail = $user->pending_email;
 
         // Feld-Bereinigung und ihr Audit-Eintrag gemeinsam klammern: wirft der
         // Insert, darf der Pending-State nicht halb geräumt zurückbleiben.
-        DB::transaction(function () use ($user, $pendingEmail, $cancelledVia): void {
+        DB::transaction(function () use ($user, $pendingEmail, $cancelledVia, $anonymousCauser): void {
             $this->clearPendingFields($user);
 
-            // Causer ist anonym; `pending_email` würde sonst eine ggf. fremde
+            // Nur der Hash: `pending_email` würde sonst eine ggf. fremde
             // Adresse (siehe `requestChange()`-Kommentar) 365 Tage halten.
             Activity::useLog(ActivityChannel::AUTH->value)
                 ->event(ActivityEvent::EMAIL_CHANGE_CANCELLED->value)
-                ->causedByAnonymous()
+                ->when($anonymousCauser, static fn (ActivityLogger $logger) => $logger->causedByAnonymous())
                 ->performedOn($user)
                 ->withProperties([
                     'pending_email_hash' => AuditEmailHasher::hash($pendingEmail),

@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Console\Commands\Role;
 
 use App\Console\Commands\Command;
+use App\Enums\RoleChangeResult;
 use App\Models\User;
+use App\Services\User\Contracts\UserRoleManagerContract;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Spatie\Permission\Models\Role;
@@ -14,6 +16,11 @@ use Spatie\Permission\Models\Role;
 #[Description('Weist einem Benutzer eine Rolle zu')]
 class Assign extends Command
 {
+    public function __construct(private readonly UserRoleManagerContract $roleManager)
+    {
+        parent::__construct();
+    }
+
     /**
      * Execute the console command.
      */
@@ -46,8 +53,7 @@ class Assign extends Command
         /** @var string $roleName */
         $roleName = $this->choice(__('commands.assign_role.ask_role'), $roles);
 
-        // Spatie meldet die Zuweisung auch ohne Änderung, das Audit erhielte einen Scheineintrag.
-        if ($user->hasRole($roleName)) {
+        if ($this->roleManager->assign($user, $roleName) === RoleChangeResult::ALREADY_ASSIGNED) {
             $this->warn(__('commands.assign_role.already_assigned', [
                 'name' => $user->name,
                 'email' => $user->email,
@@ -56,8 +62,6 @@ class Assign extends Command
 
             return self::SUCCESS;
         }
-
-        $user->assignRole($roleName);
 
         $this->info(__('commands.assign_role.success', [
             'name' => $user->name,

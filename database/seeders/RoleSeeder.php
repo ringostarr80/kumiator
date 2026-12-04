@@ -9,28 +9,17 @@ use App\Enums\RoleName;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
 
 /**
- * Source-of-Truth für die im Code definierten Rollen und Permissions.
+ * Rollen, Rechte und ihre Bindung stehen im Code (ADR-0007). Dieser Seeder läuft bei jedem Deploy
+ * (`composer setup`, `composer deploy`) und stellt diesen Stand her: Er legt fehlende Rollen und Rechte
+ * an und gleicht die Rechte jeder Rolle an die Bindung im Enum `RoleName` an, auch durch Entziehen.
+ * Rollen, die nur in der Datenbank stehen, ignoriert er.
  *
- * Dieser Seeder läuft bei jedem Deploy (siehe `composer setup` und
- * `composer deploy`) und ist bewusst idempotent: `Role::findOrCreate()` und
- * `Permission::findOrCreate()` legen fehlende Datensätze an und sind ein No-Op,
- * wenn sie bereits existieren.
- *
- * **Permissions werden hier NICHT an Rollen gebunden.** Insbesondere
- * PermissionName::ACTIVITY_LOG_VIEW->value wird bewusst keiner Rolle (auch nicht `admin`) zugewiesen:
- * Das Recht, den Mitglieder-Audit-Trail einzusehen, ist eine sicherheits- und
- * datenschutzsensible Berechtigung (Least Privilege / Need-to-know, Art. 32
- * DSGVO). Sie wird pro Person über `activity-log:grant` vergeben und über
- * `activity-log:revoke` wieder entzogen (jeweils auditiert über den
- * `LogPermissionChangeListener`). Der Seeder hält nur die **Definition** der
- * Permission vor, damit sie reproduzierbar existiert und die Grant-Commands
- * sie referenzieren können.
- *
- * Konsequenz: Manuell pro User vergebene Grants werden vom Seeder weder
- * angelegt noch wieder entfernt — anders als bei Rollen-Permission-Bindungen
- * gibt es hier also kein „Heilen" oder „Überschreiben" durch einen Deploy.
+ * Pro Person vergebene Rechte fasst er nicht an. So bleibt etwa `activity-log.view` bei den Personen,
+ * denen `activity-log:grant` es gegeben hat: Das Recht gibt Einblick in personenbezogene Daten anderer
+ * und gehört deshalb an keine Rolle (Need-to-know, Art. 32 DSGVO).
  */
 class RoleSeeder extends Seeder
 {
@@ -39,10 +28,43 @@ class RoleSeeder extends Seeder
      */
     public function run(): void
     {
-        foreach (RoleName::cases() as $role) {
-            Role::findOrCreate($role->value);
+        foreach (PermissionName::cases() as $permission) {
+            Permission::findOrCreate($permission->value);
         }
 
-        Permission::findOrCreate(PermissionName::ACTIVITY_LOG_VIEW->value);
+        // Läuft der Seeder unter `WithoutModelEvents`, leert Spatie seinen Cache beim Anlegen nicht, und die
+        // Bindung fände neu angelegte Rechte nicht.
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+
+        foreach (RoleName::cases() as $roleName) {
+            /** @var Role $role */
+            $role = Role::findOrCreate($roleName->value);
+            $this->reconcilePermissions($role, $roleName->permissions());
+        }
+    }
+
+    /**
+     * Spatie feuert die Events zum Vergeben und Entziehen auch ohne Änderung, und `syncPermissions()`
+     * entzieht erst alles. Beides schriebe bei jedem Deploy Einträge ins Audit-Log, die keine Änderung
+     * beschreiben. Deshalb nur die Differenz.
+     *
+     * @param list<PermissionName> $permissions
+     */
+    private function reconcilePermissions(Role $role, array $permissions): void
+    {
+        $wanted = array_map(static fn (PermissionName $permission): string => $permission->value, $permissions);
+        /** @var list<string> $current */
+        $current = $role->permissions()->pluck('name')->all();
+
+        $missing = array_diff($wanted, $current);
+        $surplus = array_diff($current, $wanted);
+
+        if ($missing !== []) {
+            $role->givePermissionTo($missing);
+        }
+
+        if ($surplus !== []) {
+            $role->revokePermissionTo($surplus);
+        }
     }
 }

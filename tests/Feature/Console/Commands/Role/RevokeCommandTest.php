@@ -158,6 +158,11 @@ final class RevokeCommandTest extends TestCase
                 'email' => $user->email,
                 'role' => RoleName::ADMIN->value,
             ]))
+            ->doesntExpectOutputToContain(__('commands.revoke_role.success', [
+                'name' => $user->name,
+                'email' => $user->email,
+                'role' => RoleName::ADMIN->value,
+            ]))
             ->assertSuccessful()
             ->run();
 
