@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Services\Auth\Contracts\SelfRegistrarContract;
 use App\Services\Auth\Contracts\SelfRegistrationContextContract;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Test;
 use Spatie\Activitylog\Facades\Activity as ActivityFacade;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -40,7 +41,8 @@ final class SelfRegistrationActivityLogTest extends TestCase
      * auf `user_self_registered` umgelabelt wird (inkl. übersetzter
      * Description). Causer/Subject sind identisch (User legt sich selbst an).
      */
-    public function testSelfRegistrationProducesDedicatedActivityEntry(): void
+    #[Test]
+    public function selfRegistrationProducesDedicatedActivityEntry(): void
     {
         Activity::query()->delete();
 
@@ -67,7 +69,8 @@ final class SelfRegistrationActivityLogTest extends TestCase
      * Request-Grenze macht — kein Stellvertreter. Geprüft wird der
      * Activity-Eintrag, denn dort entsteht der Schaden.
      */
-    public function testSelfRegistrationSurvivesScopedInstanceReset(): void
+    #[Test]
+    public function selfRegistrationSurvivesScopedInstanceReset(): void
     {
         // Eine als Singleton gebundene Action entstünde hier, solange die
         // Marker-Instanz des „vorherigen Requests" noch im Container liegt.
@@ -96,7 +99,8 @@ final class SelfRegistrationActivityLogTest extends TestCase
      * Sonst wäre die Mechanik wertlos — sie soll fachliche von technischen
      * Anlagen unterscheiden, nicht alle User-Anlagen pauschal umlabeln.
      */
-    public function testDirectUserCreationKeepsFactualUserCreatedEvent(): void
+    #[Test]
+    public function directUserCreationKeepsFactualUserCreatedEvent(): void
     {
         Activity::query()->delete();
 
@@ -122,7 +126,8 @@ final class SelfRegistrationActivityLogTest extends TestCase
      * als `user_self_registered` getarnt sein. Der channel-agnostische
      * User-Lifecycle-Hook labelt sie auf den fachlichen Code `user_renamed`.
      */
-    public function testUpdatingSelfRegisteredUserBecomesUserRenamed(): void
+    #[Test]
+    public function updatingSelfRegisteredUserBecomesUserRenamed(): void
     {
         $this->postRegistration();
 
@@ -150,7 +155,8 @@ final class SelfRegistrationActivityLogTest extends TestCase
      * innerhalb der DB-Transaktion `RoleDoesNotExist` wirft — ein Fehler
      * NACH dem Marker-Setzen, exakt der Pfad, den `try/finally` absichert.
      */
-    public function testMarkerIsClearedEvenIfRegistrationFails(): void
+    #[Test]
+    public function markerIsClearedEvenIfRegistrationFails(): void
     {
         Role::query()->where('name', RoleName::MEMBER->value)->where('guard_name', 'web')->delete();
 
@@ -178,7 +184,8 @@ final class SelfRegistrationActivityLogTest extends TestCase
      * landet (z. B. `auth`), darf der Hook NICHT remappen. Schützt gegen
      * eine fälschliche Verallgemeinerung des Hooks.
      */
-    public function testMarkerDoesNotRemapEntriesInOtherLogs(): void
+    #[Test]
+    public function markerDoesNotRemapEntriesInOtherLogs(): void
     {
         Activity::query()->delete();
 

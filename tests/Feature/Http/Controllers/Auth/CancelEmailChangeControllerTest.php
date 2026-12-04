@@ -8,6 +8,7 @@ use App\Models\Activity;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\SeedsPendingEmailChange;
 use Tests\TestCase;
 
@@ -16,7 +17,8 @@ final class CancelEmailChangeControllerTest extends TestCase
     use RefreshDatabase;
     use SeedsPendingEmailChange;
 
-    public function testGetShowsLandingPageWithoutSideEffects(): void
+    #[Test]
+    public function getShowsLandingPageWithoutSideEffects(): void
     {
         // Die Hinweis-Mail geht an die ALTE Adresse — ein Link-Scanner dort
         // würde per GET jede legitime Änderung abbrechen, bevor der User den
@@ -36,7 +38,8 @@ final class CancelEmailChangeControllerTest extends TestCase
         $this->assertSame(0, Activity::query()->count());
     }
 
-    public function testValidTokenCancelsPendingChangeAndShowsCancelledView(): void
+    #[Test]
+    public function validTokenCancelsPendingChangeAndShowsCancelledView(): void
     {
         $user = User::factory()->create(['email' => 'alt@example.com']);
         $plainToken = $this->seedPendingChange($user, 'neu@example.com')['cancel'];
@@ -57,7 +60,8 @@ final class CancelEmailChangeControllerTest extends TestCase
      * differenzieren, könnte ein Angreifer durch Probieren feststellen, ob
      * eine offene Anfrage zu einem bestimmten Token-Wert existiert.
      */
-    public function testUnknownTokenShowsCancelledViewAndIsAuditSilent(): void
+    #[Test]
+    public function unknownTokenShowsCancelledViewAndIsAuditSilent(): void
     {
         Activity::query()->delete();
 
@@ -73,7 +77,8 @@ final class CancelEmailChangeControllerTest extends TestCase
         );
     }
 
-    public function testCancelOnExpiredPendingStillWorksForCleanup(): void
+    #[Test]
+    public function cancelOnExpiredPendingStillWorksForCleanup(): void
     {
         // Auch wenn die TTL überschritten ist, soll der Cancel-Link greifen —
         // sonst stehen tote `pending_email*`-Werte im Datensatz, bis der

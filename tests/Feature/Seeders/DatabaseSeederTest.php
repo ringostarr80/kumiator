@@ -7,6 +7,7 @@ namespace Tests\Feature\Seeders;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
@@ -19,7 +20,8 @@ final class DatabaseSeederTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function testSeedingCreatesTheTestUserWithAWebAuthnHandle(): void
+    #[Test]
+    public function seedingCreatesTheTestUserWithAWebAuthnHandle(): void
     {
         $this->seed(DatabaseSeeder::class);
 

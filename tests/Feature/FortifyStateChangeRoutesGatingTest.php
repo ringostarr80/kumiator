@@ -7,6 +7,7 @@ namespace Tests\Feature;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
@@ -24,8 +25,9 @@ final class FortifyStateChangeRoutesGatingTest extends TestCase
 {
     use RefreshDatabase;
 
+    #[Test]
     #[DataProvider('gatedRouteProvider')]
-    public function testUnverifiedUserIsBlockedOnStateChangeRoute(string $method, string $path): void
+    public function unverifiedUserIsBlockedOnStateChangeRoute(string $method, string $path): void
     {
         $user = User::factory()->unverified()->create();
 
@@ -34,8 +36,9 @@ final class FortifyStateChangeRoutesGatingTest extends TestCase
             ->assertRedirect(route('verification.notice', absolute: false));
     }
 
+    #[Test]
     #[DataProvider('gatedRouteProvider')]
-    public function testUnapprovedButVerifiedUserIsBlockedOnStateChangeRoute(string $method, string $path): void
+    public function unapprovedButVerifiedUserIsBlockedOnStateChangeRoute(string $method, string $path): void
     {
         $user = User::factory()->unapproved()->create(['email_verified_at' => now()]);
 
@@ -44,8 +47,9 @@ final class FortifyStateChangeRoutesGatingTest extends TestCase
             ->assertRedirect(route('registration.pending', absolute: false));
     }
 
+    #[Test]
     #[DataProvider('gatedRouteProvider')]
-    public function testGuestIsBlockedOnStateChangeRoute(string $method, string $path): void
+    public function guestIsBlockedOnStateChangeRoute(string $method, string $path): void
     {
         $this->call($method, $path)
             ->assertRedirect(route('login', absolute: false));

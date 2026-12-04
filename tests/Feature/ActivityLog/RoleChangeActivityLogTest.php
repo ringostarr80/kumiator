@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Log;
 use Monolog\Handler\TestHandler;
 use Monolog\Level;
 use Monolog\Logger as MonologLogger;
+use PHPUnit\Framework\Attributes\Test;
 use Spatie\Permission\Events\RoleAttachedEvent;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -22,7 +23,8 @@ final class RoleChangeActivityLogTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function testAssigningRoleCreatesActivityLogEntry(): void
+    #[Test]
+    public function assigningRoleCreatesActivityLogEntry(): void
     {
         $user = User::factory()->create();
         Activity::query()->delete();
@@ -44,7 +46,8 @@ final class RoleChangeActivityLogTest extends TestCase
         $this->assertContains(RoleName::ADMIN->value, $properties['roles']);
     }
 
-    public function testRemovingRoleCreatesActivityLogEntry(): void
+    #[Test]
+    public function removingRoleCreatesActivityLogEntry(): void
     {
         $user = User::factory()->create();
         $user->assignRole(RoleName::ADMIN->value);
@@ -73,7 +76,8 @@ final class RoleChangeActivityLogTest extends TestCase
      * mit allen Rollen-Namen zusammen — doppelte Einträge wären ein Hinweis auf doppelte
      * Listener-Registrierung (z. B. Auto-Discovery + explizites `Event::listen()`).
      */
-    public function testAssigningMultipleRolesAtOnceLogsSingleEntryWithAllRoleNames(): void
+    #[Test]
+    public function assigningMultipleRolesAtOnceLogsSingleEntryWithAllRoleNames(): void
     {
         $user = User::factory()->create();
         Activity::query()->delete();
@@ -94,7 +98,8 @@ final class RoleChangeActivityLogTest extends TestCase
         $this->assertEqualsCanonicalizing([RoleName::ADMIN->value, RoleName::MEMBER->value], $properties['roles']);
     }
 
-    public function testAssigningRoleAsAuthenticatedActorRecordsCauser(): void
+    #[Test]
+    public function assigningRoleAsAuthenticatedActorRecordsCauser(): void
     {
         $actor = User::factory()->create();
         $subject = User::factory()->create();
@@ -116,7 +121,8 @@ final class RoleChangeActivityLogTest extends TestCase
         $this->assertSame($actor->getKey(), $activity->causer_id);
     }
 
-    public function testRemovingRoleAsAuthenticatedActorRecordsCauser(): void
+    #[Test]
+    public function removingRoleAsAuthenticatedActorRecordsCauser(): void
     {
         $actor = User::factory()->create();
         $subject = User::factory()->create();
@@ -149,7 +155,8 @@ final class RoleChangeActivityLogTest extends TestCase
      * Wer Rollen ändert, nutzt deshalb nicht `syncRoles()`, sondern prüft vorher
      * selbst, ob sich etwas ändert (ADR-0007, Abschnitt „Audit“).
      */
-    public function testSyncingSameRoleLogsDetachAndAttachPair(): void
+    #[Test]
+    public function syncingSameRoleLogsDetachAndAttachPair(): void
     {
         $user = User::factory()->create();
         $user->assignRole(RoleName::ADMIN->value);
@@ -189,7 +196,8 @@ final class RoleChangeActivityLogTest extends TestCase
      * **kein** Activity-Log-Eintrag entstehen — sonst hätten wir leere
      * `roles: []`-Einträge ohne fachlichen Wert.
      */
-    public function testListenerSkipsLoggingWhenNoRolesProvided(): void
+    #[Test]
+    public function listenerSkipsLoggingWhenNoRolesProvided(): void
     {
         $user = User::factory()->create();
         Activity::query()->delete();
@@ -205,7 +213,8 @@ final class RoleChangeActivityLogTest extends TestCase
      * Listener muss beide Pfade zusammenführen und im Activity-Log einen
      * einzigen Eintrag mit allen Rollen-Namen erzeugen.
      */
-    public function testListenerHandlesMixedRoleObjectsAndIds(): void
+    #[Test]
+    public function listenerHandlesMixedRoleObjectsAndIds(): void
     {
         $user = User::factory()->create();
         $admin = Role::findByName(RoleName::ADMIN->value);
@@ -236,7 +245,8 @@ final class RoleChangeActivityLogTest extends TestCase
      * Datenbank. Sortiert steht dieselbe Rollenmenge in jedem Eintrag gleich
      * da, egal über welchen Weg sie kam.
      */
-    public function testRoleNamesAreLoggedInSortedOrder(): void
+    #[Test]
+    public function roleNamesAreLoggedInSortedOrder(): void
     {
         $user = User::factory()->create();
         Activity::query()->delete();
@@ -266,7 +276,8 @@ final class RoleChangeActivityLogTest extends TestCase
      * Dieselbe Rolle kann doppelt ankommen, etwa als Objekt und als ID. Stünde
      * ihr Name zweimal im Eintrag, sähe das nach zwei Zuweisungen aus.
      */
-    public function testRoleArrivingTwiceIsLoggedOnce(): void
+    #[Test]
+    public function roleArrivingTwiceIsLoggedOnce(): void
     {
         $user = User::factory()->create();
         $admin = Role::findByName(RoleName::ADMIN->value);
@@ -294,7 +305,8 @@ final class RoleChangeActivityLogTest extends TestCase
      * übersehen — der Activity-Log-Eintrag bleibt für die übrigen Rollen
      * trotzdem bestehen.
      */
-    public function testListenerLogsWarningForUnknownRoleIds(): void
+    #[Test]
+    public function listenerLogsWarningForUnknownRoleIds(): void
     {
         $user = User::factory()->create();
         $admin = Role::findByName(RoleName::ADMIN->value);
@@ -348,7 +360,8 @@ final class RoleChangeActivityLogTest extends TestCase
      * jemand die Listener-Logik versehentlich auf den alten Modus
      * zurückdreht (Description == Event).
      */
-    public function testActivityDescriptionUsesTranslatedText(): void
+    #[Test]
+    public function activityDescriptionUsesTranslatedText(): void
     {
         $user = User::factory()->create();
         $user->assignRole(RoleName::ADMIN->value);

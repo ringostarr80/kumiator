@@ -8,6 +8,7 @@ use App\Enums\RoleName;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\PendingCommand;
+use PHPUnit\Framework\Attributes\Test;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
@@ -17,7 +18,8 @@ final class ListingCommandTest extends TestCase
 
     private const string DATETIME_FORMAT = 'd.m.Y H:i';
 
-    public function testRolesAreListed(): void
+    #[Test]
+    public function rolesAreListed(): void
     {
         $admin = Role::findOrCreate(RoleName::ADMIN->value);
         $member = Role::findOrCreate(RoleName::MEMBER->value);
@@ -43,7 +45,8 @@ final class ListingCommandTest extends TestCase
             ->run();
     }
 
-    public function testNoRolesShowsInfoMessage(): void
+    #[Test]
+    public function noRolesShowsInfoMessage(): void
     {
         $command = $this->artisan('role:list');
         $this->assertInstanceOf(PendingCommand::class, $command);

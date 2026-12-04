@@ -12,6 +12,7 @@ use App\Models\User;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Test;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
@@ -33,7 +34,8 @@ final class RoleSeederTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function testRunningSeederTwiceProducesExpectedStateWithoutDuplicates(): void
+    #[Test]
+    public function runningSeederTwiceProducesExpectedStateWithoutDuplicates(): void
     {
         $seeder = new RoleSeeder();
 
@@ -61,7 +63,8 @@ final class RoleSeederTest extends TestCase
         $this->assertCount(0, $admin->permissions()->where('name', 'activity-log.view')->get());
     }
 
-    public function testSeederBindsPermissionsToRolesAsDefinedInCode(): void
+    #[Test]
+    public function seederBindsPermissionsToRolesAsDefinedInCode(): void
     {
         (new RoleSeeder())->run();
 
@@ -77,14 +80,16 @@ final class RoleSeederTest extends TestCase
         $this->assertSame([], $this->permissionNamesOf(RoleName::MEMBER));
     }
 
-    public function testSeederBindsNewPermissionsWithoutModelEvents(): void
+    #[Test]
+    public function seederBindsNewPermissionsWithoutModelEvents(): void
     {
         Model::withoutEvents(static fn () => (new RoleSeeder())->run());
 
         $this->assertContains(PermissionName::USERS_VIEW->value, $this->permissionNamesOf(RoleName::ADMIN));
     }
 
-    public function testSecondRunWritesNoActivity(): void
+    #[Test]
+    public function secondRunWritesNoActivity(): void
     {
         (new RoleSeeder())->run();
         Activity::query()->delete();
@@ -94,7 +99,8 @@ final class RoleSeederTest extends TestCase
         $this->assertSame([], $this->loggedChanges());
     }
 
-    public function testMissingBindingIsAttachedWithoutPhantomEntries(): void
+    #[Test]
+    public function missingBindingIsAttachedWithoutPhantomEntries(): void
     {
         (new RoleSeeder())->run();
         $admin = Role::findByName(RoleName::ADMIN->value);
@@ -115,7 +121,8 @@ final class RoleSeederTest extends TestCase
         );
     }
 
-    public function testSurplusBindingIsDetachedWithoutPhantomEntries(): void
+    #[Test]
+    public function surplusBindingIsDetachedWithoutPhantomEntries(): void
     {
         (new RoleSeeder())->run();
         $admin = Role::findByName(RoleName::ADMIN->value);
@@ -136,7 +143,8 @@ final class RoleSeederTest extends TestCase
         );
     }
 
-    public function testPerPersonGrantIsKept(): void
+    #[Test]
+    public function perPersonGrantIsKept(): void
     {
         (new RoleSeeder())->run();
         $user = User::factory()->create();

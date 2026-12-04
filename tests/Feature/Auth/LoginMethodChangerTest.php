@@ -21,6 +21,7 @@ use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Str;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\FailsQueries;
 use Tests\Support\InsertsSessions;
 use Tests\TestCase;
@@ -33,7 +34,8 @@ final class LoginMethodChangerTest extends TestCase
 
     private LoginMethodChangerContract $changer;
 
-    public function testItDisablesThePasswordLoginWhenAPasskeyRemains(): void
+    #[Test]
+    public function itDisablesThePasswordLoginWhenAPasskeyRemains(): void
     {
         $user = User::factory()->create();
         PasskeyCredential::factory()->for($user)->create();
@@ -44,7 +46,8 @@ final class LoginMethodChangerTest extends TestCase
         $this->assertTrue($user->isPasswordLoginDisabled());
     }
 
-    public function testItLeavesTheSwitchAloneWithoutAPasskey(): void
+    #[Test]
+    public function itLeavesTheSwitchAloneWithoutAPasskey(): void
     {
         $user = User::factory()->create();
 
@@ -59,7 +62,8 @@ final class LoginMethodChangerTest extends TestCase
      * Passwort hervorgingen. Der Recaller-Cookie ist der wichtigste: Sein Pfad
      * vergleicht nur den Token und fragt die Spalte nie.
      */
-    public function testDisablingRotatesTheRememberToken(): void
+    #[Test]
+    public function disablingRotatesTheRememberToken(): void
     {
         $user = User::factory()->create(['remember_token' => Str::random(60)]);
         PasskeyCredential::factory()->for($user)->create();
@@ -70,7 +74,8 @@ final class LoginMethodChangerTest extends TestCase
         $this->assertNotSame($tokenBefore, $user->fresh()?->getRememberToken());
     }
 
-    public function testDisablingEndsTheOtherSessionsOfTheAccount(): void
+    #[Test]
+    public function disablingEndsTheOtherSessionsOfTheAccount(): void
     {
         Config::set('session.driver', 'database');
 
@@ -85,7 +90,8 @@ final class LoginMethodChangerTest extends TestCase
         $this->assertSame(1, DB::table('sessions')->where('id', Session::getId())->count());
     }
 
-    public function testDisablingInvalidatesAnOpenPasswordResetToken(): void
+    #[Test]
+    public function disablingInvalidatesAnOpenPasswordResetToken(): void
     {
         $user = User::factory()->create();
         PasskeyCredential::factory()->for($user)->create();
@@ -96,7 +102,8 @@ final class LoginMethodChangerTest extends TestCase
         $this->assertFalse(Password::tokenExists($user, $token));
     }
 
-    public function testDisablingIsAudited(): void
+    #[Test]
+    public function disablingIsAudited(): void
     {
         $user = User::factory()->create();
         PasskeyCredential::factory()->for($user)->create();
@@ -120,7 +127,8 @@ final class LoginMethodChangerTest extends TestCase
      * seit dem das Konto ohne Passwort auskommt, und legte ein zweites Ereignis
      * für einen Vorgang an, der nur einmal stattfand.
      */
-    public function testDisablingAgainLeavesTheTimestampAndTheAuditAlone(): void
+    #[Test]
+    public function disablingAgainLeavesTheTimestampAndTheAuditAlone(): void
     {
         $this->travelTo(Carbon::parse('2026-01-01 10:00:00'));
         $user = User::factory()->create();
@@ -136,7 +144,8 @@ final class LoginMethodChangerTest extends TestCase
         $this->assertSame(1, Activity::query()->where('event', 'password_login_disabled')->count());
     }
 
-    public function testItEnablesThePasswordLoginAgain(): void
+    #[Test]
+    public function itEnablesThePasswordLoginAgain(): void
     {
         $user = User::factory()->create(['password_login_disabled_at' => now()]);
 
@@ -146,7 +155,8 @@ final class LoginMethodChangerTest extends TestCase
         $this->assertFalse($user->isPasswordLoginDisabled());
     }
 
-    public function testItReportsNothingToDoWhenThePasswordLoginIsAlreadyOpen(): void
+    #[Test]
+    public function itReportsNothingToDoWhenThePasswordLoginIsAlreadyOpen(): void
     {
         $user = User::factory()->create();
 
@@ -156,7 +166,8 @@ final class LoginMethodChangerTest extends TestCase
         $this->assertFalse($user->isPasswordLoginDisabled());
     }
 
-    public function testEnablingIsAudited(): void
+    #[Test]
+    public function enablingIsAudited(): void
     {
         $user = User::factory()->create(['password_login_disabled_at' => now()]);
         Activity::query()->delete();
@@ -174,7 +185,8 @@ final class LoginMethodChangerTest extends TestCase
      * ist. Bliebe es beim Wiedereinschalten stehen, nähme der offene Zugang diese
      * Aussage still zurück — derselbe Grund, aus dem der Soft-Delete es ersetzt.
      */
-    public function testItDiscardsThePasswordWhenTheLoginIsOpenedAgain(): void
+    #[Test]
+    public function itDiscardsThePasswordWhenTheLoginIsOpenedAgain(): void
     {
         $this->travelTo(Carbon::parse('2026-01-01 10:00:00'));
         $user = User::factory()->create();
@@ -194,7 +206,8 @@ final class LoginMethodChangerTest extends TestCase
      * wurde, kam per Passkey-bestätigter Sitzung oder über die Konsole — und die
      * Konsole verspricht dabei, dass es nach dem Wiedereinschalten gilt.
      */
-    public function testItKeepsAPasswordSetAfterTheDisabling(): void
+    #[Test]
+    public function itKeepsAPasswordSetAfterTheDisabling(): void
     {
         $this->travelTo(Carbon::parse('2026-01-01 10:00:00'));
         $user = User::factory()->create(['password_login_disabled_at' => now()]);
@@ -209,7 +222,8 @@ final class LoginMethodChangerTest extends TestCase
         $this->assertTrue(Hash::check('seither-gesetzt', $user->password));
     }
 
-    public function testItKeepsThePasswordWhenThereWasNothingToDo(): void
+    #[Test]
+    public function itKeepsThePasswordWhenThereWasNothingToDo(): void
     {
         $user = User::factory()->create();
 
@@ -219,7 +233,8 @@ final class LoginMethodChangerTest extends TestCase
         $this->assertTrue(Hash::check('password', $user->password));
     }
 
-    public function testItDeletesTheLastPasskeyWhileThePasswordLoginRemains(): void
+    #[Test]
+    public function itDeletesTheLastPasskeyWhileThePasswordLoginRemains(): void
     {
         $passkey = PasskeyCredential::factory()->for(User::factory())->create();
 
@@ -228,7 +243,8 @@ final class LoginMethodChangerTest extends TestCase
         $this->assertModelMissing($passkey);
     }
 
-    public function testItKeepsTheLastPasskeyOfAnAccountWithoutPasswordLogin(): void
+    #[Test]
+    public function itKeepsTheLastPasskeyOfAnAccountWithoutPasswordLogin(): void
     {
         $user = User::factory()->create(['password_login_disabled_at' => now()]);
         $passkey = PasskeyCredential::factory()->for($user)->create();
@@ -238,7 +254,8 @@ final class LoginMethodChangerTest extends TestCase
         $this->assertModelExists($passkey);
     }
 
-    public function testItDeletesAFurtherPasskeyOfAnAccountWithoutPasswordLogin(): void
+    #[Test]
+    public function itDeletesAFurtherPasskeyOfAnAccountWithoutPasswordLogin(): void
     {
         $user = User::factory()->create(['password_login_disabled_at' => now()]);
         $kept = PasskeyCredential::factory()->for($user)->create();
@@ -250,7 +267,8 @@ final class LoginMethodChangerTest extends TestCase
         $this->assertModelExists($kept);
     }
 
-    public function testDeletingNotifiesTheAccountOwnerAboutTheRemovedPasskey(): void
+    #[Test]
+    public function deletingNotifiesTheAccountOwnerAboutTheRemovedPasskey(): void
     {
         Notification::fake();
         $user = User::factory()->create();
@@ -269,7 +287,8 @@ final class LoginMethodChangerTest extends TestCase
         );
     }
 
-    public function testAKeptLastPasskeyNotifiesNobody(): void
+    #[Test]
+    public function aKeptLastPasskeyNotifiesNobody(): void
     {
         Notification::fake();
         $user = User::factory()->create(['password_login_disabled_at' => now()]);
@@ -285,7 +304,8 @@ final class LoginMethodChangerTest extends TestCase
      * zweite träfe keine Zeile mehr, Eloquent meldete trotzdem Erfolg, und
      * dieselbe Entfernung ginge ein zweites Mal per Mail raus.
      */
-    public function testAPasskeyDeletedMeanwhileIsNotReportedAgain(): void
+    #[Test]
+    public function aPasskeyDeletedMeanwhileIsNotReportedAgain(): void
     {
         Notification::fake();
         $user = User::factory()->create();
@@ -303,7 +323,8 @@ final class LoginMethodChangerTest extends TestCase
      * durchgereichter Fehler meldete dann eine gescheiterte Löschung, die
      * stattgefunden hat.
      */
-    public function testDeletingSucceedsWhenTheNotificationCannotBeQueued(): void
+    #[Test]
+    public function deletingSucceedsWhenTheNotificationCannotBeQueued(): void
     {
         Exceptions::fake();
         Config::set('queue.default', 'database');

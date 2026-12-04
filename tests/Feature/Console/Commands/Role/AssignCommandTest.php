@@ -12,6 +12,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\PendingCommand;
+use PHPUnit\Framework\Attributes\Test;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
@@ -21,7 +22,8 @@ final class AssignCommandTest extends TestCase
 
     private const string TEST_EMAIL = 'john@example.com';
 
-    public function testRoleCanBeAssignedToUser(): void
+    #[Test]
+    public function roleCanBeAssignedToUser(): void
     {
         $user = User::factory()->create(['email' => self::TEST_EMAIL]);
         Role::findOrCreate(RoleName::ADMIN->value);
@@ -46,7 +48,8 @@ final class AssignCommandTest extends TestCase
         $this->assertTrue($freshUser->hasRole(RoleName::ADMIN->value));
     }
 
-    public function testAssignRoleFailsForNonExistentUser(): void
+    #[Test]
+    public function assignRoleFailsForNonExistentUser(): void
     {
         Role::findOrCreate(RoleName::ADMIN->value);
 
@@ -60,7 +63,8 @@ final class AssignCommandTest extends TestCase
             ->run();
     }
 
-    public function testAssignRoleFailsWhenNoRolesExist(): void
+    #[Test]
+    public function assignRoleFailsWhenNoRolesExist(): void
     {
         User::factory()->create(['email' => self::TEST_EMAIL]);
 
@@ -74,7 +78,8 @@ final class AssignCommandTest extends TestCase
             ->run();
     }
 
-    public function testAssignRoleKeepsExistingRoles(): void
+    #[Test]
+    public function assignRoleKeepsExistingRoles(): void
     {
         Role::findOrCreate(RoleName::ADMIN->value);
         Role::findOrCreate(RoleName::MEMBER->value);
@@ -107,7 +112,8 @@ final class AssignCommandTest extends TestCase
         $this->assertCount(0, $this->roleActivities($user, ActivityEvent::ROLE_DETACHED));
     }
 
-    public function testAssigningRoleTheUserAlreadyHasChangesNothing(): void
+    #[Test]
+    public function assigningRoleTheUserAlreadyHasChangesNothing(): void
     {
         Role::findOrCreate(RoleName::ADMIN->value);
         Role::findOrCreate(RoleName::MEMBER->value);
@@ -142,7 +148,8 @@ final class AssignCommandTest extends TestCase
         $this->assertCount(0, $this->roleActivities($user, ActivityEvent::ROLE_ATTACHED));
     }
 
-    public function testTitleIsUnderlined(): void
+    #[Test]
+    public function titleIsUnderlined(): void
     {
         // Unter `de`, weil deutsche Titel Umlaute tragen können: An ihnen zählte
         // `strlen` Bytes statt Zeichen, und die Linie geriete zu lang.

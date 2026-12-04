@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Testing\PendingCommand;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 final class ApproveCommandTest extends TestCase
@@ -16,7 +17,8 @@ final class ApproveCommandTest extends TestCase
 
     private const string TEST_EMAIL = 'john@example.com';
 
-    public function testUserCanBeApproved(): void
+    #[Test]
+    public function userCanBeApproved(): void
     {
         $user = User::factory()->unapproved()->create([
             'email' => self::TEST_EMAIL,
@@ -42,7 +44,8 @@ final class ApproveCommandTest extends TestCase
      * Formatter-Tags darin verfälschten die Meldung, an der der Admin die
      * Freigabe abliest.
      */
-    public function testTheNameCannotControlTheTerminal(): void
+    #[Test]
+    public function theNameCannotControlTheTerminal(): void
     {
         User::factory()->unapproved()->create([
             'name' => "<href=https://evil.test>Opfer</>\e[2K",
@@ -67,7 +70,8 @@ final class ApproveCommandTest extends TestCase
      * hinterließe dafür einen Eintrag im Audit-Log und schickte die Mail
      * zur Freischaltung ein zweites Mal.
      */
-    public function testAlreadyApprovedUserShowsWarning(): void
+    #[Test]
+    public function alreadyApprovedUserShowsWarning(): void
     {
         Notification::fake();
         $user = User::factory()->create([
@@ -92,7 +96,8 @@ final class ApproveCommandTest extends TestCase
         Notification::assertNothingSent();
     }
 
-    public function testApproveNonExistentUserFails(): void
+    #[Test]
+    public function approveNonExistentUserFails(): void
     {
         $command = $this->artisan('user:approve');
         $this->assertInstanceOf(PendingCommand::class, $command);
@@ -104,7 +109,8 @@ final class ApproveCommandTest extends TestCase
             ->run();
     }
 
-    public function testTitleIsUnderlined(): void
+    #[Test]
+    public function titleIsUnderlined(): void
     {
         // Unter `de`, weil deutsche Titel Umlaute tragen können: An ihnen zählte
         // `strlen` Bytes statt Zeichen, und die Linie geriete zu lang.

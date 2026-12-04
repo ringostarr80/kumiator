@@ -7,6 +7,7 @@ namespace Tests\Unit\Models;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 final class UserDistrustedPasswordTest extends TestCase
@@ -18,7 +19,8 @@ final class UserDistrustedPasswordTest extends TestCase
      * kann. Andere Änderungen dürfen ihn nicht bewegen — sonst machte ein
      * Namenswechsel aus dem verdächtigen Passwort ein vertrauenswürdiges.
      */
-    public function testOnlyAPasswordChangeMovesTheTimestamp(): void
+    #[Test]
+    public function onlyAPasswordChangeMovesTheTimestamp(): void
     {
         $this->travelTo(Carbon::parse('2026-01-01 10:00:00'));
         $user = User::factory()->create();
@@ -35,14 +37,16 @@ final class UserDistrustedPasswordTest extends TestCase
         $this->assertSame('2026-01-02 10:00:00', $user->password_changed_at->toDateTimeString());
     }
 
-    public function testAnOpenPasswordLoginDistrustsNothing(): void
+    #[Test]
+    public function anOpenPasswordLoginDistrustsNothing(): void
     {
         $user = User::factory()->create();
 
         $this->assertFalse($user->hasDistrustedPassword());
     }
 
-    public function testThePasswordFromBeforeTheDisablingIsDistrusted(): void
+    #[Test]
+    public function thePasswordFromBeforeTheDisablingIsDistrusted(): void
     {
         $this->travelTo(Carbon::parse('2026-01-01 10:00:00'));
         $user = User::factory()->create();
@@ -54,7 +58,8 @@ final class UserDistrustedPasswordTest extends TestCase
         $this->assertTrue($user->hasDistrustedPassword());
     }
 
-    public function testAPasswordSetAfterTheDisablingIsTrusted(): void
+    #[Test]
+    public function aPasswordSetAfterTheDisablingIsTrusted(): void
     {
         $this->travelTo(Carbon::parse('2026-01-01 10:00:00'));
         $user = User::factory()->create(['password_login_disabled_at' => now()]);
@@ -70,7 +75,8 @@ final class UserDistrustedPasswordTest extends TestCase
      * Bestandszeilen von vor der Spalte und Pfade ohne Model-Events tragen keinen
      * Stempel. Verwerfen ist dort die sichere Richtung.
      */
-    public function testWithoutATimestampThePasswordCountsAsOld(): void
+    #[Test]
+    public function withoutATimestampThePasswordCountsAsOld(): void
     {
         $user = User::factory()->create(['password_login_disabled_at' => now()]);
         $user->password_changed_at = null;

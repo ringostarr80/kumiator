@@ -17,6 +17,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 final class UserTableTest extends TestCase
@@ -25,17 +26,20 @@ final class UserTableTest extends TestCase
 
     private const string USERS_URL = '/admin/users';
 
-    public function testGuestsAreRedirectedToLogin(): void
+    #[Test]
+    public function guestsAreRedirectedToLogin(): void
     {
         $this->get(self::USERS_URL)->assertRedirect('/login');
     }
 
-    public function testUserWithoutPermissionIsForbidden(): void
+    #[Test]
+    public function userWithoutPermissionIsForbidden(): void
     {
         $this->actingAs($this->member())->get(self::USERS_URL)->assertForbidden();
     }
 
-    public function testUserWithPermissionCanAccess(): void
+    #[Test]
+    public function userWithPermissionCanAccess(): void
     {
         $this->actingAs($this->admin())->get(self::USERS_URL)->assertOk();
     }
@@ -43,7 +47,8 @@ final class UserTableTest extends TestCase
     /**
      * Ohne Datensatz schreibt `Gate::after` nichts, die Komponente protokolliert selbst.
      */
-    public function testDenialIsLoggedExactlyOnce(): void
+    #[Test]
+    public function denialIsLoggedExactlyOnce(): void
     {
         $member = $this->member();
 
@@ -58,14 +63,16 @@ final class UserTableTest extends TestCase
         );
     }
 
-    public function testMountingComponentWithoutPermissionIsForbidden(): void
+    #[Test]
+    public function mountingComponentWithoutPermissionIsForbidden(): void
     {
         Livewire::actingAs($this->member())
             ->test(UserTable::class)
             ->assertForbidden();
     }
 
-    public function testMountingComponentAsGuestIsForbidden(): void
+    #[Test]
+    public function mountingComponentAsGuestIsForbidden(): void
     {
         Livewire::test(UserTable::class)->assertForbidden();
     }
@@ -74,7 +81,8 @@ final class UserTableTest extends TestCase
      * Folge-Requests laufen ohne `mount()`. Ohne Prüfung in `hydrate()` zeigte eine offene Seite die
      * Konten weiter, bis sie neu geladen wird.
      */
-    public function testRequestAfterRevocationIsForbiddenAndLogged(): void
+    #[Test]
+    public function requestAfterRevocationIsForbiddenAndLogged(): void
     {
         $admin = $this->admin();
 
@@ -96,7 +104,8 @@ final class UserTableTest extends TestCase
      * Die Liste gehört zur Aufgabe von `admin`, anders als das Aktivitätslog wird ihr Ansehen nicht
      * protokolliert (D7).
      */
-    public function testViewingTheListWritesNoActivity(): void
+    #[Test]
+    public function viewingTheListWritesNoActivity(): void
     {
         $admin = $this->admin();
 
@@ -105,7 +114,8 @@ final class UserTableTest extends TestCase
         $this->assertSame(0, Activity::query()->count());
     }
 
-    public function testNavigationLinksAreVisibleForUsersWithPermission(): void
+    #[Test]
+    public function navigationLinksAreVisibleForUsersWithPermission(): void
     {
         $response = $this->actingAs($this->admin())->get(route('dashboard'));
 
@@ -121,7 +131,8 @@ final class UserTableTest extends TestCase
      * Die Navigation fragt auf jeder Seite. Ohne Recht darf sie den Eintrag nicht zeigen und nichts
      * ins Audit schreiben.
      */
-    public function testNavigationLinksAreHiddenAndUnloggedForUsersWithoutPermission(): void
+    #[Test]
+    public function navigationLinksAreHiddenAndUnloggedForUsersWithoutPermission(): void
     {
         $response = $this->actingAs($this->member())->get(route('dashboard'));
 
@@ -130,7 +141,8 @@ final class UserTableTest extends TestCase
         $this->assertSame(0, Activity::query()->count());
     }
 
-    public function testListShowsAccountDetails(): void
+    #[Test]
+    public function listShowsAccountDetails(): void
     {
         $admin = $this->admin();
         $account = User::factory()->unapproved()->create([
@@ -159,7 +171,8 @@ final class UserTableTest extends TestCase
         $this->assertSame(['no', 'yes'], $this->statesOf($this->rowOf($html, $unverified)));
     }
 
-    public function testAccountWithoutRoleShowsDash(): void
+    #[Test]
+    public function accountWithoutRoleShowsDash(): void
     {
         $admin = $this->admin();
         $account = User::factory()->create();
@@ -169,7 +182,8 @@ final class UserTableTest extends TestCase
         $this->assertMatchesRegularExpression('/>\s*—\s*</', $this->rowOf($html, $account));
     }
 
-    public function testSoftDeletedAccountsAreNotListed(): void
+    #[Test]
+    public function softDeletedAccountsAreNotListed(): void
     {
         $admin = $this->admin();
         $deleted = User::factory()->create(['name' => 'Gelöschtes Konto']);
@@ -180,7 +194,8 @@ final class UserTableTest extends TestCase
             ->assertDontSee('Gelöschtes Konto');
     }
 
-    public function testPendingFilterShowsOnlyUnapprovedAccounts(): void
+    #[Test]
+    public function pendingFilterShowsOnlyUnapprovedAccounts(): void
     {
         $admin = $this->admin();
         User::factory()->unapproved()->create(['name' => 'Wartendes Konto']);
@@ -199,7 +214,8 @@ final class UserTableTest extends TestCase
     /**
      * Der Link aus der Mail an die Freischaltenden setzt den Filter über die URL.
      */
-    public function testPendingFilterCanBeSetViaUrl(): void
+    #[Test]
+    public function pendingFilterCanBeSetViaUrl(): void
     {
         $admin = $this->admin();
         User::factory()->unapproved()->create(['name' => 'Wartendes Konto']);
@@ -212,7 +228,8 @@ final class UserTableTest extends TestCase
         $response->assertDontSee('Freigeschaltetes Konto');
     }
 
-    public function testPendingFilterWithoutMatchesShowsMessage(): void
+    #[Test]
+    public function pendingFilterWithoutMatchesShowsMessage(): void
     {
         $component = Livewire::actingAs($this->admin())->test(UserTable::class);
         $component->assertDontSee(__('app.users_none_pending'));
@@ -222,7 +239,8 @@ final class UserTableTest extends TestCase
         $component->assertSee(__('app.users_none_pending'));
     }
 
-    public function testListIsPaginatedInNameOrder(): void
+    #[Test]
+    public function listIsPaginatedInNameOrder(): void
     {
         $admin = $this->admin(['name' => 'Admin']);
 
@@ -242,7 +260,8 @@ final class UserTableTest extends TestCase
     /**
      * Die gefilterte Liste hat auch eine zweite Seite. Ohne Rücksprung bliebe man auf ihr.
      */
-    public function testChangingFilterResetsToFirstPage(): void
+    #[Test]
+    public function changingFilterResetsToFirstPage(): void
     {
         $admin = $this->admin();
         User::factory()->unapproved()->count(30)->create();
@@ -259,7 +278,8 @@ final class UserTableTest extends TestCase
     /**
      * Etwa über einen alten Link. Sonst stünde auf der leeren Seite, dass kein Konto wartet.
      */
-    public function testPageBeyondTheLastShowsTheLastPage(): void
+    #[Test]
+    public function pageBeyondTheLastShowsTheLastPage(): void
     {
         $admin = $this->admin(['name' => 'Admin']);
 
@@ -278,7 +298,8 @@ final class UserTableTest extends TestCase
     /**
      * Nachgeladen wird nur hinter der letzten Seite, nicht schon auf ihr.
      */
-    public function testLastPageIsLoadedOnce(): void
+    #[Test]
+    public function lastPageIsLoadedOnce(): void
     {
         $admin = $this->admin();
         User::factory()->count(30)->create();
@@ -291,7 +312,8 @@ final class UserTableTest extends TestCase
     /**
      * Rollen kommen per Eager Loading. Ein Zugriff je Zeile zeigte sich als wachsende Zahl an Queries.
      */
-    public function testQueryCountDoesNotGrowWithRows(): void
+    #[Test]
+    public function queryCountDoesNotGrowWithRows(): void
     {
         $admin = $this->admin();
         // Der erste Durchlauf füllt den Rechte-Cache und lädt die Rollen des Admins.

@@ -8,6 +8,7 @@ use App\Models\Activity;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\PendingCommand;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 final class VerifyCommandTest extends TestCase
@@ -17,7 +18,8 @@ final class VerifyCommandTest extends TestCase
     private const string TEST_EMAIL = 'john@example.com';
     private const string TEST_NAME = 'John Doe';
 
-    public function testUserCanBeVerified(): void
+    #[Test]
+    public function userCanBeVerified(): void
     {
         User::factory()->unverified()->create([
             'name' => self::TEST_NAME,
@@ -46,7 +48,8 @@ final class VerifyCommandTest extends TestCase
      * die Unterscheidung CLI vs. Self-Service steckt im Causer, nicht im
      * Event-Code.
      */
-    public function testCliVerifyWritesAnonymisedEmailVerifiedEntry(): void
+    #[Test]
+    public function cliVerifyWritesAnonymisedEmailVerifiedEntry(): void
     {
         $user = User::factory()->unverified()->create([
             'name' => self::TEST_NAME,
@@ -93,7 +96,8 @@ final class VerifyCommandTest extends TestCase
         );
     }
 
-    public function testCliVerifyDoesNotProduceGenericUserUpdatedEntry(): void
+    #[Test]
+    public function cliVerifyDoesNotProduceGenericUserUpdatedEntry(): void
     {
         $user = User::factory()->unverified()->create([
             'email' => self::TEST_EMAIL,
@@ -127,7 +131,8 @@ final class VerifyCommandTest extends TestCase
      * Eine zweite Verifizierung überschriebe den Zeitpunkt der ersten und
      * behauptete im Audit-Log, die Konsole habe die Adresse bestätigt.
      */
-    public function testAlreadyVerifiedUserShowsWarning(): void
+    #[Test]
+    public function alreadyVerifiedUserShowsWarning(): void
     {
         $user = User::factory()->create([
             'name' => self::TEST_NAME,
@@ -153,7 +158,8 @@ final class VerifyCommandTest extends TestCase
         $this->assertEquals($verifiedAt, $user->fresh()?->email_verified_at);
     }
 
-    public function testVerifyNonExistentUserFails(): void
+    #[Test]
+    public function verifyNonExistentUserFails(): void
     {
         $command = $this->artisan('user:verify');
         $this->assertInstanceOf(PendingCommand::class, $command);
@@ -167,7 +173,8 @@ final class VerifyCommandTest extends TestCase
             ->run();
     }
 
-    public function testTitleIsUnderlined(): void
+    #[Test]
+    public function titleIsUnderlined(): void
     {
         // Unter `de`, weil deutsche Titel Umlaute tragen können: An ihnen zählte
         // `strlen` Bytes statt Zeichen, und die Linie geriete zu lang.

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Auth;
 
 use Illuminate\Support\Facades\Validator;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\ConfirmsPassword;
 use Tests\TestCase;
 
@@ -21,7 +22,8 @@ final class PasswordTimeoutFromEnvironmentTest extends TestCase
 
     private const int WINDOW_SECONDS = 3_600;
 
-    public function testAConfirmationInsideTheShortenedWindowStillCounts(): void
+    #[Test]
+    public function aConfirmationInsideTheShortenedWindowStillCounts(): void
     {
         $this->confirmPassword(100);
 
@@ -33,7 +35,8 @@ final class PasswordTimeoutFromEnvironmentTest extends TestCase
      * aus dem Default: Nur so belegt der Fehlschlag, dass tatsächlich der Wert
      * aus der Umgebung gilt und nicht der einprogrammierte.
      */
-    public function testAConfirmationBeyondTheShortenedWindowNoLongerCounts(): void
+    #[Test]
+    public function aConfirmationBeyondTheShortenedWindowNoLongerCounts(): void
     {
         $this->confirmPassword(self::WINDOW_SECONDS + 400);
 
@@ -44,7 +47,8 @@ final class PasswordTimeoutFromEnvironmentTest extends TestCase
      * Die Grenze liegt wie in Jetstreams Dialog: Eine Bestätigung, die so alt
      * ist wie die Frist, gilt dort schon nicht mehr.
      */
-    public function testAConfirmationAsOldAsTheWindowNoLongerCounts(): void
+    #[Test]
+    public function aConfirmationAsOldAsTheWindowNoLongerCounts(): void
     {
         $this->confirmPassword(self::WINDOW_SECONDS);
 

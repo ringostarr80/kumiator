@@ -8,6 +8,7 @@ use App\Enums\ActivityEvent;
 use App\Models\Activity;
 use App\Models\Concerns\RemapsActivityEvent;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Test;
 use ReflectionClass;
 use ReflectionMethod;
 use RuntimeException;
@@ -36,7 +37,8 @@ final class ActivityEventRemappersAreDispatchedTest extends TestCase
      */
     private const array RAW_EVENTS = ['created', 'updated', 'deleted', 'restored'];
 
-    public function testEveryRemapsActivityEventModelIsDispatchedInSavingListener(): void
+    #[Test]
+    public function everyRemapsActivityEventModelIsDispatchedInSavingListener(): void
     {
         $models = $this->modelsUsingTrait();
 

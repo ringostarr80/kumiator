@@ -16,6 +16,7 @@ use Illuminate\Auth\Access\Response;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Livewire;
+use PHPUnit\Framework\Attributes\Test;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -35,7 +36,8 @@ final class AuthorizationDeniedActivityLogTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function testDeniedResponseResultIsLogged(): void
+    #[Test]
+    public function deniedResponseResultIsLogged(): void
     {
         $user = User::factory()->create();
         $passkey = PasskeyCredential::factory()->for($user)->create();
@@ -45,7 +47,8 @@ final class AuthorizationDeniedActivityLogTest extends TestCase
         $this->assertAuthorizationDeniedLogged($user, 'delete', $passkey);
     }
 
-    public function testGrantedResponseResultIsNotLogged(): void
+    #[Test]
+    public function grantedResponseResultIsNotLogged(): void
     {
         $user = User::factory()->create();
         $passkey = PasskeyCredential::factory()->for($user)->create();
@@ -58,7 +61,8 @@ final class AuthorizationDeniedActivityLogTest extends TestCase
         );
     }
 
-    public function testGateDenialWithoutAuditableSubjectIsNotLogged(): void
+    #[Test]
+    public function gateDenialWithoutAuditableSubjectIsNotLogged(): void
     {
         $user = User::factory()->create();
 
@@ -73,7 +77,8 @@ final class AuthorizationDeniedActivityLogTest extends TestCase
         );
     }
 
-    public function testGateDenialOnNonAuditableSubjectIsNotLogged(): void
+    #[Test]
+    public function gateDenialOnNonAuditableSubjectIsNotLogged(): void
     {
         $user = User::factory()->create();
         $role = Role::findOrCreate(RoleName::MEMBER->value);
@@ -88,7 +93,8 @@ final class AuthorizationDeniedActivityLogTest extends TestCase
         );
     }
 
-    public function testSubjectlessDenialIsLoggedWithNullTarget(): void
+    #[Test]
+    public function subjectlessDenialIsLoggedWithNullTarget(): void
     {
         $user = User::factory()->create();
 
@@ -108,7 +114,8 @@ final class AuthorizationDeniedActivityLogTest extends TestCase
         $this->assertNull($properties['target_id_hash']);
     }
 
-    public function testSubjectlessDenialWithoutUserCauserIsNotLogged(): void
+    #[Test]
+    public function subjectlessDenialWithoutUserCauserIsNotLogged(): void
     {
         app(AuthorizationAuditor::class)->recordSubjectlessDenial(null, 'activity-log.view');
 
@@ -118,7 +125,8 @@ final class AuthorizationDeniedActivityLogTest extends TestCase
         );
     }
 
-    public function testPasskeyManagerStartRenamingByNonOwnerIsLogged(): void
+    #[Test]
+    public function passkeyManagerStartRenamingByNonOwnerIsLogged(): void
     {
         $owner = User::factory()->create();
         $other = User::factory()->create();
@@ -132,7 +140,8 @@ final class AuthorizationDeniedActivityLogTest extends TestCase
         $this->assertAuthorizationDeniedLogged($other, 'update', $passkey);
     }
 
-    public function testPasskeyManagerRenameByNonOwnerIsLogged(): void
+    #[Test]
+    public function passkeyManagerRenameByNonOwnerIsLogged(): void
     {
         $owner = User::factory()->create();
         $other = User::factory()->create();
@@ -148,7 +157,8 @@ final class AuthorizationDeniedActivityLogTest extends TestCase
         $this->assertAuthorizationDeniedLogged($other, 'update', $passkey);
     }
 
-    public function testPasskeyManagerDeleteByNonOwnerIsLogged(): void
+    #[Test]
+    public function passkeyManagerDeleteByNonOwnerIsLogged(): void
     {
         $owner = User::factory()->create();
         $other = User::factory()->create();
@@ -162,7 +172,8 @@ final class AuthorizationDeniedActivityLogTest extends TestCase
         $this->assertAuthorizationDeniedLogged($other, 'delete', $passkey);
     }
 
-    public function testActivityLogTableMountWithoutPermissionIsLogged(): void
+    #[Test]
+    public function activityLogTableMountWithoutPermissionIsLogged(): void
     {
         $user = User::factory()->create();
 
@@ -184,7 +195,8 @@ final class AuthorizationDeniedActivityLogTest extends TestCase
         $this->assertNull($properties['target_id_hash']);
     }
 
-    public function testPasskeyOwnerOperationsDoNotLogAuthorizationDenied(): void
+    #[Test]
+    public function passkeyOwnerOperationsDoNotLogAuthorizationDenied(): void
     {
         $user = User::factory()->create();
         $passkey = PasskeyCredential::factory()->for($user)->create(['name' => 'Alt']);
@@ -201,7 +213,8 @@ final class AuthorizationDeniedActivityLogTest extends TestCase
         );
     }
 
-    public function testActivityLogTableMountWithPermissionDoesNotLog(): void
+    #[Test]
+    public function activityLogTableMountWithPermissionDoesNotLog(): void
     {
         Permission::findOrCreate('activity-log.view');
 

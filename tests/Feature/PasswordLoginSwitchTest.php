@@ -22,6 +22,7 @@ use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Str;
 use Livewire\Livewire;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\ConfirmsPassword;
 use Tests\Support\InsertsSessions;
 use Tests\TestCase;
@@ -36,7 +37,8 @@ final class PasswordLoginSwitchTest extends TestCase
     use InsertsSessions;
     use RefreshDatabase;
 
-    public function testDisablingRequiresAtLeastOnePasskey(): void
+    #[Test]
+    public function disablingRequiresAtLeastOnePasskey(): void
     {
         $this->confirmPassword();
 
@@ -50,7 +52,8 @@ final class PasswordLoginSwitchTest extends TestCase
         $this->assertNull($user->fresh()?->password_login_disabled_at);
     }
 
-    public function testDisablingWorksOnceAPasskeyExists(): void
+    #[Test]
+    public function disablingWorksOnceAPasskeyExists(): void
     {
         $this->confirmPassword();
 
@@ -68,7 +71,8 @@ final class PasswordLoginSwitchTest extends TestCase
         $this->assertNotNull($user->fresh()?->password_login_disabled_at);
     }
 
-    public function testEnablingClearsTheSwitch(): void
+    #[Test]
+    public function enablingClearsTheSwitch(): void
     {
         $this->confirmPassword();
 
@@ -89,7 +93,8 @@ final class PasswordLoginSwitchTest extends TestCase
      * Der Knopf verwirft das Passwort, also muss das dranstehen, bevor er gedrückt
      * wird — hinterher ist die Entscheidung gefallen.
      */
-    public function testTheEnableButtonWarnsThatThePasswordIsDiscarded(): void
+    #[Test]
+    public function theEnableButtonWarnsThatThePasswordIsDiscarded(): void
     {
         $this->confirmPassword();
 
@@ -112,7 +117,8 @@ final class PasswordLoginSwitchTest extends TestCase
      * Wer seit dem Abschalten ein neues Passwort gesetzt hat, verliert beim
      * Wiedereinschalten nichts — eine Warnung davor wäre eine Falschaussage.
      */
-    public function testTheEnableButtonStaysQuietWhenThePasswordIsNewerThanTheDisabling(): void
+    #[Test]
+    public function theEnableButtonStaysQuietWhenThePasswordIsNewerThanTheDisabling(): void
     {
         $this->confirmPassword();
 
@@ -138,7 +144,8 @@ final class PasswordLoginSwitchTest extends TestCase
      * eingeschlossen, wenn sie ihn nicht erfährt: Livewire lässt
      * `AuthenticateSession` vor der Aktion laufen, nicht danach.
      */
-    public function testTheOwnSessionSurvivesTheDiscardedPassword(): void
+    #[Test]
+    public function theOwnSessionSurvivesTheDiscardedPassword(): void
     {
         $this->travelTo(Carbon::parse('2026-01-01 10:00:00'));
         $user = User::factory()->create();
@@ -166,7 +173,8 @@ final class PasswordLoginSwitchTest extends TestCase
      * vom Wechsel nichts — sein nächster Aufruf endet auf der Anmeldeseite, wie
      * es der Warntext ankündigt.
      */
-    public function testTheOtherDevicesAreSignedOutByTheDiscardedPassword(): void
+    #[Test]
+    public function theOtherDevicesAreSignedOutByTheDiscardedPassword(): void
     {
         $this->travelTo(Carbon::parse('2026-01-01 10:00:00'));
         $user = User::factory()->create();
@@ -199,7 +207,8 @@ final class PasswordLoginSwitchTest extends TestCase
      * Rendern den neuen Stand zeigen — sonst bietet sie einen Knopf an, der nichts
      * mehr bewirkt.
      */
-    public function testTheStateFollowsAChangeMadeElsewhere(): void
+    #[Test]
+    public function theStateFollowsAChangeMadeElsewhere(): void
     {
         $user = User::factory()->create();
         PasskeyCredential::factory()->for($user)->create();
@@ -223,7 +232,8 @@ final class PasswordLoginSwitchTest extends TestCase
             ->assertDontSee(__('app.password_login_state_on'));
     }
 
-    public function testDisablingIsAudited(): void
+    #[Test]
+    public function disablingIsAudited(): void
     {
         $this->confirmPassword();
 
@@ -246,7 +256,8 @@ final class PasswordLoginSwitchTest extends TestCase
         $this->assertSame($user->getKey(), $activity->subject_id);
     }
 
-    public function testEnablingIsAudited(): void
+    #[Test]
+    public function enablingIsAudited(): void
     {
         $this->confirmPassword();
 
@@ -268,7 +279,8 @@ final class PasswordLoginSwitchTest extends TestCase
      * zweiter Tab, der den Passwort-Login noch als offen zeigt, darf diese Aussage
      * nicht auf den heutigen Klick verschieben.
      */
-    public function testDisablingAgainKeepsTheOriginalTimestamp(): void
+    #[Test]
+    public function disablingAgainKeepsTheOriginalTimestamp(): void
     {
         $this->confirmPassword();
 
@@ -296,7 +308,8 @@ final class PasswordLoginSwitchTest extends TestCase
      * den Stempel verschieben noch am fehlenden Passkey scheitern — der Login
      * ist zu, und genau das soll er zeigen.
      */
-    public function testARacingDisableFindsTheSwitchAlreadyOffOnTheLockedRow(): void
+    #[Test]
+    public function aRacingDisableFindsTheSwitchAlreadyOffOnTheLockedRow(): void
     {
         $this->confirmPassword();
 
@@ -320,7 +333,8 @@ final class PasswordLoginSwitchTest extends TestCase
     }
 
     /** Ohne vorheriges Abschalten protokollierte der Eintrag ein Ereignis, das nie stattfand. */
-    public function testEnablingWithoutAPriorDisableWritesNothing(): void
+    #[Test]
+    public function enablingWithoutAPriorDisableWritesNothing(): void
     {
         $this->confirmPassword();
 
@@ -337,7 +351,8 @@ final class PasswordLoginSwitchTest extends TestCase
         $this->assertSame(0, Activity::query()->where('event', 'password_login_enabled')->count());
     }
 
-    public function testDisablingRequiresConfirmedPassword(): void
+    #[Test]
+    public function disablingRequiresConfirmedPassword(): void
     {
         $user = User::factory()->create();
         PasskeyCredential::factory()->for($user)->create();
@@ -350,7 +365,8 @@ final class PasswordLoginSwitchTest extends TestCase
         $this->assertNull($user->fresh()?->password_login_disabled_at);
     }
 
-    public function testEnablingRequiresConfirmedPassword(): void
+    #[Test]
+    public function enablingRequiresConfirmedPassword(): void
     {
         $user = User::factory()->create(['password_login_disabled_at' => now()]);
 
@@ -368,7 +384,8 @@ final class PasswordLoginSwitchTest extends TestCase
      * die Bestätigung von vor Stunden, mit der die übrigen Aktionen des
      * Formulars auskommen.
      */
-    public function testAnAgedConfirmationNoLongerReachesTheDisabling(): void
+    #[Test]
+    public function anAgedConfirmationNoLongerReachesTheDisabling(): void
     {
         $this->confirmPassword(600);
 
@@ -390,7 +407,8 @@ final class PasswordLoginSwitchTest extends TestCase
      * Blade-Komponente reicht die Aktion als Hash ihres `wire:then`-Werts
      * durch; der Test hält beide Seiten an derselben Bildung fest.
      */
-    public function testAnAgedConfirmationReopensTheDialogBeforeDisabling(): void
+    #[Test]
+    public function anAgedConfirmationReopensTheDialogBeforeDisabling(): void
     {
         $this->confirmPassword(600);
 
@@ -411,7 +429,8 @@ final class PasswordLoginSwitchTest extends TestCase
      * Umbenennen ändert keinen Zugang und kommt deshalb mit der Frist der übrigen
      * Profilbereiche aus.
      */
-    public function testTheOtherActionsOfTheFormKeepTheLongerConfirmation(): void
+    #[Test]
+    public function theOtherActionsOfTheFormKeepTheLongerConfirmation(): void
     {
         $this->confirmPassword(600);
 
@@ -437,7 +456,8 @@ final class PasswordLoginSwitchTest extends TestCase
      * Das Einschalten meldet andere Geräte höchstens ab, sperrt aber niemanden
      * aus; es bleibt bei der Frist der übrigen Profilbereiche.
      */
-    public function testEnablingStillAcceptsAnAgedConfirmation(): void
+    #[Test]
+    public function enablingStillAcceptsAnAgedConfirmation(): void
     {
         $this->confirmPassword(600);
 
@@ -451,7 +471,8 @@ final class PasswordLoginSwitchTest extends TestCase
         $this->assertNull($user->fresh()?->password_login_disabled_at);
     }
 
-    public function testTheLastPasskeyCannotBeDeletedWhilePasswordLoginIsOff(): void
+    #[Test]
+    public function theLastPasskeyCannotBeDeletedWhilePasswordLoginIsOff(): void
     {
         $this->confirmPassword();
 
@@ -467,7 +488,8 @@ final class PasswordLoginSwitchTest extends TestCase
         $this->assertModelExists($passkey);
     }
 
-    public function testASecondPasskeyCanStillBeDeletedWhilePasswordLoginIsOff(): void
+    #[Test]
+    public function aSecondPasskeyCanStillBeDeletedWhilePasswordLoginIsOff(): void
     {
         $this->confirmPassword();
 
@@ -483,7 +505,8 @@ final class PasswordLoginSwitchTest extends TestCase
         $this->assertModelMissing($second);
     }
 
-    public function testTheLastPasskeyRemainsDeletableWhilePasswordLoginIsOn(): void
+    #[Test]
+    public function theLastPasskeyRemainsDeletableWhilePasswordLoginIsOn(): void
     {
         $this->confirmPassword();
 
@@ -505,7 +528,8 @@ final class PasswordLoginSwitchTest extends TestCase
      * inzwischen abgeschaltet hat, bleibt unsichtbar, und das Konto verliert Passkey
      * und Passwort-Login zugleich.
      */
-    public function testDeletingTheLastPasskeyRespectsASwitchFlippedElsewhere(): void
+    #[Test]
+    public function deletingTheLastPasskeyRespectsASwitchFlippedElsewhere(): void
     {
         $this->confirmPassword();
 
@@ -532,7 +556,8 @@ final class PasswordLoginSwitchTest extends TestCase
      * Passwort-Hash, den der Guard wie `AuthenticateSession` gegen den Cookie
      * prüft, lässt das Abschalten unangetastet.
      */
-    public function testDisablingInvalidatesAnExistingRecallerCookie(): void
+    #[Test]
+    public function disablingInvalidatesAnExistingRecallerCookie(): void
     {
         $this->confirmPassword();
 
@@ -569,7 +594,8 @@ final class PasswordLoginSwitchTest extends TestCase
      * jemand anders im Konto sitzt. Bliebe dessen Sitzung bestehen, käme die Maßnahme
      * genau für den Fall zu spät, für den sie gedacht ist.
      */
-    public function testDisablingTerminatesTheOtherSessionsOfTheAccount(): void
+    #[Test]
+    public function disablingTerminatesTheOtherSessionsOfTheAccount(): void
     {
         Config::set('session.driver', 'database');
 
@@ -609,7 +635,8 @@ final class PasswordLoginSwitchTest extends TestCase
      * ihn bliebe die eingreifendste Wirkung des Abschaltens — fremde Geräte fliegen
      * hinaus, ausgestellte Recaller-Cookies verfallen — im Protokoll unsichtbar.
      */
-    public function testTheTerminatedSessionsAreAudited(): void
+    #[Test]
+    public function theTerminatedSessionsAreAudited(): void
     {
         Config::set('session.driver', 'database');
 
@@ -645,7 +672,8 @@ final class PasswordLoginSwitchTest extends TestCase
      * Das Sitzungs-Formular schweigt in derselben Lage; die Abschaltung selbst
      * bleibt protokolliert.
      */
-    public function testTheSessionAuditIsSkippedWithoutDatabaseSessions(): void
+    #[Test]
+    public function theSessionAuditIsSkippedWithoutDatabaseSessions(): void
     {
         Config::set('session.driver', 'array');
 
@@ -670,7 +698,8 @@ final class PasswordLoginSwitchTest extends TestCase
      * ist — ist er wieder offen, setzt der Link ein Passwort seiner Wahl. Wer
      * abschaltet, entwertet ihn deshalb mit, wie Sitzungen und Recaller-Cookie.
      */
-    public function testDisablingInvalidatesAnOpenPasswordResetToken(): void
+    #[Test]
+    public function disablingInvalidatesAnOpenPasswordResetToken(): void
     {
         $this->confirmPassword();
 
@@ -709,7 +738,8 @@ final class PasswordLoginSwitchTest extends TestCase
      * Nachweis, wer wann den Anmeldeweg verändert hat, trotzdem stehen — sonst
      * fehlte er ausgerechnet dann, wenn etwas Ungewöhnliches passiert ist.
      */
-    public function testTheDisableIsAuditedEvenWhenTheFollowUpWritesFail(): void
+    #[Test]
+    public function theDisableIsAuditedEvenWhenTheFollowUpWritesFail(): void
     {
         $this->confirmPassword();
 
@@ -743,7 +773,8 @@ final class PasswordLoginSwitchTest extends TestCase
      * werden muss der Fehler trotzdem, sonst bliebe die Lücke im Audit-Log
      * unbemerkt.
      */
-    public function testTheOtherSessionsEndEvenWhenTheAuditWriteFails(): void
+    #[Test]
+    public function theOtherSessionsEndEvenWhenTheAuditWriteFails(): void
     {
         Exceptions::fake();
         Config::set('session.driver', 'database');
@@ -776,7 +807,8 @@ final class PasswordLoginSwitchTest extends TestCase
      * ohne zu schreiben, und meldet dem Nutzer einen offenen Passwort-Login, den
      * es nicht gibt.
      */
-    public function testEnablingDecidesOnTheStoredStateRatherThanTheLoadedInstance(): void
+    #[Test]
+    public function enablingDecidesOnTheStoredStateRatherThanTheLoadedInstance(): void
     {
         $this->confirmPassword();
 

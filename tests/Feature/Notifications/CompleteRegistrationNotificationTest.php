@@ -8,13 +8,15 @@ use App\Models\User;
 use App\Notifications\CompleteRegistrationNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Password;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 final class CompleteRegistrationNotificationTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function testMailLeadsToSettingThePasswordWithoutUsingTheStoredName(): void
+    #[Test]
+    public function mailLeadsToSettingThePasswordWithoutUsingTheStoredName(): void
     {
         $user = User::factory()->unverified()->create(['name' => 'Erika']);
 

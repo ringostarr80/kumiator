@@ -6,11 +6,13 @@ namespace Tests\Feature\Notifications;
 
 use App\Models\User;
 use App\Notifications\EmailChangeTargetTakenNotification;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 final class EmailChangeTargetTakenNotificationTest extends TestCase
 {
-    public function testMailPointsToTheAdministrationWithoutUsingTheStoredName(): void
+    #[Test]
+    public function mailPointsToTheAdministrationWithoutUsingTheStoredName(): void
     {
         $holder = User::factory()->unverified()->make(['name' => 'Erika']);
 

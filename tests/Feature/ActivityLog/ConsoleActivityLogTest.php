@@ -19,6 +19,7 @@ use Illuminate\Testing\PendingCommand;
 use Laravel\Fortify\Actions\EnableTwoFactorAuthentication;
 use Laravel\Fortify\Contracts\TwoFactorAuthenticationProvider;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use PragmaRX\Google2FA\Google2FA;
 use Spatie\Activitylog\Facades\Activity as ActivityFacade;
 use Spatie\Permission\Models\Role;
@@ -72,7 +73,8 @@ final class ConsoleActivityLogTest extends TestCase
     private const string PASSWORD = 'Password!1234';
     private const string TEST_SECRET = 'JBSWY3DPEHPK3PXP';
 
-    public function testUserCreateWritesUserCreatedWithCliActor(): void
+    #[Test]
+    public function userCreateWritesUserCreatedWithCliActor(): void
     {
         Activity::query()->delete();
 
@@ -121,7 +123,8 @@ final class ConsoleActivityLogTest extends TestCase
      * `user:create` schaltet gleich mit frei. Wer Freischaltungen auswertet,
      * soll sie trotzdem unter demselben Code finden wie nach `user:approve`.
      */
-    public function testUserCreateWritesUserApprovedWithCliActor(): void
+    #[Test]
+    public function userCreateWritesUserApprovedWithCliActor(): void
     {
         Activity::query()->delete();
 
@@ -156,7 +159,8 @@ final class ConsoleActivityLogTest extends TestCase
         $this->assertCliActorPresent($activity, 'user:create');
     }
 
-    public function testUserApproveWritesUserApprovedWithCliActor(): void
+    #[Test]
+    public function userApproveWritesUserApprovedWithCliActor(): void
     {
         $user = User::factory()->unapproved()->create(['email' => self::TARGET_EMAIL]);
         Activity::query()->delete();
@@ -191,7 +195,8 @@ final class ConsoleActivityLogTest extends TestCase
         );
     }
 
-    public function testUserDeleteWritesUserDeletedWithCliActor(): void
+    #[Test]
+    public function userDeleteWritesUserDeletedWithCliActor(): void
     {
         $user = User::factory()->create(['email' => self::TARGET_EMAIL]);
         Activity::query()->delete();
@@ -227,7 +232,8 @@ final class ConsoleActivityLogTest extends TestCase
         );
     }
 
-    public function testUserRestoreWritesUserRestoredWithCliActor(): void
+    #[Test]
+    public function userRestoreWritesUserRestoredWithCliActor(): void
     {
         $user = User::factory()->create(['email' => self::TARGET_EMAIL]);
         $user->deleteOrFail();
@@ -264,7 +270,8 @@ final class ConsoleActivityLogTest extends TestCase
         );
     }
 
-    public function testUserVerifyWritesEmailVerifiedWithCliActor(): void
+    #[Test]
+    public function userVerifyWritesEmailVerifiedWithCliActor(): void
     {
         $user = User::factory()->unverified()->create(['email' => self::TARGET_EMAIL]);
         Activity::query()->delete();
@@ -293,7 +300,8 @@ final class ConsoleActivityLogTest extends TestCase
         $this->assertCliActorPresent($activity, 'user:verify');
     }
 
-    public function testUserResetPasswordWritesPasswordResetWithCliActor(): void
+    #[Test]
+    public function userResetPasswordWritesPasswordResetWithCliActor(): void
     {
         $user = User::factory()->create([
             'email' => self::TARGET_EMAIL,
@@ -328,7 +336,8 @@ final class ConsoleActivityLogTest extends TestCase
         );
     }
 
-    public function testUserResetPasswordRemainsAnonymousEvenWhenAuthUserIsActing(): void
+    #[Test]
+    public function userResetPasswordRemainsAnonymousEvenWhenAuthUserIsActing(): void
     {
         $actor = User::factory()->create(['email' => self::ACTOR_EMAIL]);
         $user = User::factory()->create([
@@ -373,7 +382,8 @@ final class ConsoleActivityLogTest extends TestCase
      * (b) Anonymisierungs-Hook greift für Listener-Pfade — nicht nur für
      * direkte `causedByAnonymous()`-Aufrufe in den Services.
      */
-    public function testUserEnableTwoFactorHappyPathWritesAnonymisedConfirmedAndEnabledWithCliActor(): void
+    #[Test]
+    public function userEnableTwoFactorHappyPathWritesAnonymisedConfirmedAndEnabledWithCliActor(): void
     {
         $this->bindFixedSecretProvider();
         $validCode = $this->generateValidCode(self::TEST_SECRET);
@@ -444,7 +454,8 @@ final class ConsoleActivityLogTest extends TestCase
      * Setup-Abbruch und schreibt NICHT `2fa_disabled`. Auch hier muss
      * der CLI-Hook anonymisieren.
      */
-    public function testUserEnableTwoFactorWithInvalidCodeWritesAnonymisedSetupAbortedWithCliActor(): void
+    #[Test]
+    public function userEnableTwoFactorWithInvalidCodeWritesAnonymisedSetupAbortedWithCliActor(): void
     {
         $user = User::factory()->create(['email' => self::TARGET_EMAIL]);
         Activity::query()->delete();
@@ -505,7 +516,8 @@ final class ConsoleActivityLogTest extends TestCase
      * Im CLI-Kontext muss der Causer null sein und `cli_actor` mit
      * `command=user:disable-2fa` anhängen.
      */
-    public function testUserDisableTwoFactorWritesAnonymisedTwoFactorDisabledWithCliActor(): void
+    #[Test]
+    public function userDisableTwoFactorWritesAnonymisedTwoFactorDisabledWithCliActor(): void
     {
         $user = User::factory()->create(['email' => self::TARGET_EMAIL]);
         // Vor-Setup analog zum Schwester-Test in `DisableTwoFactorCommandTest`:
@@ -555,7 +567,8 @@ final class ConsoleActivityLogTest extends TestCase
         );
     }
 
-    public function testRoleAssignKeepsExistingEventCodeButGainsCliActor(): void
+    #[Test]
+    public function roleAssignKeepsExistingEventCodeButGainsCliActor(): void
     {
         $user = User::factory()->create(['email' => self::TARGET_EMAIL]);
         Activity::query()->delete();
@@ -590,8 +603,7 @@ final class ConsoleActivityLogTest extends TestCase
     }
 
     /**
-     * Schwester-Test zum bestehenden `testRoleAssignKeepsExistingEventCodeButGainsCliActor`
-     * für den **Observer-Pfad** (`RoleLifecycleObserver`): selbst wenn im CLI
+     * Prüft den **Observer-Pfad** (`RoleLifecycleObserver`): selbst wenn im CLI
      * eine Auth-Session aktiv ist (z. B. `actingAs($admin)` in künftigen
      * Impersonation-Skripten oder Permission-Check-Commands), darf der vom
      * Default-`CauserResolver` (über `Auth::user()`) gesetzte Causer nicht
@@ -599,7 +611,8 @@ final class ConsoleActivityLogTest extends TestCase
      * anonymisieren. Der Observer selbst setzt keinen Causer; der Test
      * bewacht die End-Wirkung des Hooks im CLI-Pfad für Lifecycle-Audits.
      */
-    public function testRoleSeederAnonymisesCauserEvenWhenAuthUserIsActing(): void
+    #[Test]
+    public function roleSeederAnonymisesCauserEvenWhenAuthUserIsActing(): void
     {
         $actor = User::factory()->create(['email' => self::ACTOR_EMAIL]);
         // `setUp()` legt die Rollen schon an, der Seeder schreibt `role_created` aber nur für fehlende.
@@ -638,7 +651,8 @@ final class ConsoleActivityLogTest extends TestCase
      * Default-`CauserResolver` würde im `actingAs`-Kontext den Akteur
      * eintragen. Im CLI muss das anonymisiert werden.
      */
-    public function testRoleAssignAnonymisesCauserEvenWhenAuthUserIsActing(): void
+    #[Test]
+    public function roleAssignAnonymisesCauserEvenWhenAuthUserIsActing(): void
     {
         $actor = User::factory()->create(['email' => self::ACTOR_EMAIL]);
         $user = User::factory()->create(['email' => self::TARGET_EMAIL]);
@@ -672,7 +686,8 @@ final class ConsoleActivityLogTest extends TestCase
         $this->assertCliActorPresent($activity, 'role:assign');
     }
 
-    public function testRoleRevokeWritesRoleDetachedWithCliActorAndNoCauser(): void
+    #[Test]
+    public function roleRevokeWritesRoleDetachedWithCliActorAndNoCauser(): void
     {
         $actor = User::factory()->create(['email' => self::ACTOR_EMAIL]);
         $user = User::factory()->create(['email' => self::TARGET_EMAIL]);
@@ -714,7 +729,8 @@ final class ConsoleActivityLogTest extends TestCase
      * und neue Felder lassen sich in einem JSON-Sub-Objekt erweitern, ohne
      * das Top-Level-Property-Schema zu vermüllen.
      */
-    public function testCliActorShapeIsNestedNotFlat(): void
+    #[Test]
+    public function cliActorShapeIsNestedNotFlat(): void
     {
         $user = User::factory()->unapproved()->create(['email' => self::TARGET_EMAIL]);
         Activity::query()->delete();
@@ -760,7 +776,8 @@ final class ConsoleActivityLogTest extends TestCase
      * Unterscheidung „CLI vs. Web/Seeder" läuft ausschließlich über das
      * Vorhandensein von `cli_actor`, nicht über den Event-Namen.
      */
-    public function testActivityWithoutActiveContextHasNoCliActorButGetsFactualEventCode(): void
+    #[Test]
+    public function activityWithoutActiveContextHasNoCliActorButGetsFactualEventCode(): void
     {
         Activity::query()->delete();
 
@@ -789,7 +806,8 @@ final class ConsoleActivityLogTest extends TestCase
      * User explizit als Causer setzt) im CLI-Kontext die falsche
      * Self-Service-Attribution nimmt.
      */
-    public function testCausalUserIsAnonymisedWhileCliContextIsActive(): void
+    #[Test]
+    public function causalUserIsAnonymisedWhileCliContextIsActive(): void
     {
         $user = User::factory()->create();
         Activity::query()->delete();
@@ -832,7 +850,8 @@ final class ConsoleActivityLogTest extends TestCase
      * darf NICHT pauschal alle Web-Pfade anonymisieren, sonst wäre die
      * Self-Service-Spur (Causer = handelnder User) im UI-Pfad zerstört.
      */
-    public function testCausalUserSurvivesOutsideCliContext(): void
+    #[Test]
+    public function causalUserSurvivesOutsideCliContext(): void
     {
         $user = User::factory()->create();
         Activity::query()->delete();
@@ -860,7 +879,8 @@ final class ConsoleActivityLogTest extends TestCase
      * PHP-Prozess (etwa eine Web-Request-Simulation in derselben Test-
      * Methode) fälschlich als CLI-Vorgang getarnt.
      */
-    public function testContextIsClearedAfterCommandFinished(): void
+    #[Test]
+    public function contextIsClearedAfterCommandFinished(): void
     {
         User::factory()->unapproved()->create(['email' => self::TARGET_EMAIL]);
 
@@ -901,8 +921,9 @@ final class ConsoleActivityLogTest extends TestCase
      * prüft den Eintrag, nicht den Marker-Zustand — der Schaden entsteht am
      * Activity-Eintrag.
      */
+    #[Test]
     #[DataProvider('workHostingCommandProvider')]
-    public function testWorkHostingCommandDoesNotMarkHostedActivity(string $command): void
+    public function workHostingCommandDoesNotMarkHostedActivity(string $command): void
     {
         $user = User::factory()->create();
         Activity::query()->delete();
@@ -938,7 +959,8 @@ final class ConsoleActivityLogTest extends TestCase
         );
     }
 
-    public function testSingleShotCommandStillActivatesCliMarker(): void
+    #[Test]
+    public function singleShotCommandStillActivatesCliMarker(): void
     {
         $listener = $this->app->make(CaptureConsoleActorListener::class);
         $context = $this->app->make(ConsoleActorContextContract::class);

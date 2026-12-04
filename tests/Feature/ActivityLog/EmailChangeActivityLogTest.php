@@ -14,6 +14,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
@@ -28,7 +29,8 @@ final class EmailChangeActivityLogTest extends TestCase
 
     private string $capturedToken = '';
 
-    public function testProfileFormEmailChangeWritesRequestedAuditAndLeavesEmailUntouched(): void
+    #[Test]
+    public function profileFormEmailChangeWritesRequestedAuditAndLeavesEmailUntouched(): void
     {
         Notification::fake();
         $user = User::factory()->create([
@@ -71,7 +73,8 @@ final class EmailChangeActivityLogTest extends TestCase
         $this->assertArrayNotHasKey('pending_email', $properties);
     }
 
-    public function testFullHappyPathRequestThenConfirmProducesBothAudits(): void
+    #[Test]
+    public function fullHappyPathRequestThenConfirmProducesBothAudits(): void
     {
         Notification::fake();
         $user = User::factory()->create([
@@ -102,7 +105,8 @@ final class EmailChangeActivityLogTest extends TestCase
         $this->assertSame(['email_change_requested', 'email_changed'], $events);
     }
 
-    public function testFullCancelPathProducesRequestedAndCancelledAudits(): void
+    #[Test]
+    public function fullCancelPathProducesRequestedAndCancelledAudits(): void
     {
         Notification::fake();
         $user = User::factory()->create(['email' => 'alt@example.com']);
@@ -142,7 +146,8 @@ final class EmailChangeActivityLogTest extends TestCase
         $this->assertNull($cancelled->causer_id);
     }
 
-    public function testProfileFormNameOnlyChangeDoesNotWriteAnyEmailChangeEntry(): void
+    #[Test]
+    public function profileFormNameOnlyChangeDoesNotWriteAnyEmailChangeEntry(): void
     {
         Notification::fake();
         $user = User::factory()->create([
@@ -165,7 +170,8 @@ final class EmailChangeActivityLogTest extends TestCase
         Notification::assertNothingSent();
     }
 
-    public function testWrongCurrentPasswordWritesRequestFailedAuditAndNoRequestedEntry(): void
+    #[Test]
+    public function wrongCurrentPasswordWritesRequestFailedAuditAndNoRequestedEntry(): void
     {
         Notification::fake();
         $user = User::factory()->create(['email' => 'alt@example.com']);
@@ -207,7 +213,8 @@ final class EmailChangeActivityLogTest extends TestCase
         Notification::assertNothingSent();
     }
 
-    public function testMissingCurrentPasswordWritesNoRequestFailedAudit(): void
+    #[Test]
+    public function missingCurrentPasswordWritesNoRequestFailedAudit(): void
     {
         // Der `required`-Verstoß ist ein UX-Eingabefehler ohne Forensik-Signal —
         // auditiert wird nur der Mismatch (analog `password_update_failed`).

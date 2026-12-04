@@ -14,6 +14,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Testing\PendingCommand;
 use Illuminate\Validation\Rules\Password;
+use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 use Tests\TestCase;
@@ -25,7 +26,8 @@ final class ResetPasswordCommandTest extends TestCase
     private const string TEST_EMAIL = 'john@example.com';
     private const string TEST_NAME = 'John Doe';
 
-    public function testPasswordCanBeReset(): void
+    #[Test]
+    public function passwordCanBeReset(): void
     {
         User::factory()->create([
             'name' => self::TEST_NAME,
@@ -51,7 +53,8 @@ final class ResetPasswordCommandTest extends TestCase
         $this->assertTrue(Hash::check('new-password123', $user->password));
     }
 
-    public function testResetPasswordFailsForNonExistentUser(): void
+    #[Test]
+    public function resetPasswordFailsForNonExistentUser(): void
     {
         $command = $this->artisan('user:reset-password');
         $this->assertInstanceOf(PendingCommand::class, $command);
@@ -63,7 +66,8 @@ final class ResetPasswordCommandTest extends TestCase
             ->run();
     }
 
-    public function testResetPasswordFailsWhenPasswordsDoNotMatch(): void
+    #[Test]
+    public function resetPasswordFailsWhenPasswordsDoNotMatch(): void
     {
         User::factory()->create([
             'email' => self::TEST_EMAIL,
@@ -80,7 +84,8 @@ final class ResetPasswordCommandTest extends TestCase
             ->run();
     }
 
-    public function testResetPasswordFailsWhenPasswordIsTooShort(): void
+    #[Test]
+    public function resetPasswordFailsWhenPasswordIsTooShort(): void
     {
         User::factory()->create([
             'email' => self::TEST_EMAIL,
@@ -102,7 +107,8 @@ final class ResetPasswordCommandTest extends TestCase
      * als der Reset im Web. Elf Zeichen genügen Laravels Vorgabe, nicht aber
      * der hier gesetzten.
      */
-    public function testResetPasswordFollowsTheDefaultPasswordRule(): void
+    #[Test]
+    public function resetPasswordFollowsTheDefaultPasswordRule(): void
     {
         Password::defaults(static fn (): Password => Password::min(12));
         User::factory()->create([
@@ -125,7 +131,8 @@ final class ResetPasswordCommandTest extends TestCase
      * Ein versehentliches Enter soll als fehlendes Passwort gemeldet werden,
      * nicht als falscher Typ oder zu kurz.
      */
-    public function testResetPasswordReportsAnEmptyPasswordAsMissing(): void
+    #[Test]
+    public function resetPasswordReportsAnEmptyPasswordAsMissing(): void
     {
         User::factory()->create([
             'email' => self::TEST_EMAIL,
@@ -150,7 +157,8 @@ final class ResetPasswordCommandTest extends TestCase
      * Passwort-Anmeldung abgeschaltet hat: Der Reset-Link erreicht solche Konten
      * nicht mehr.
      */
-    public function testResetPasswordTurnsPasswordLoginBackOn(): void
+    #[Test]
+    public function resetPasswordTurnsPasswordLoginBackOn(): void
     {
         User::factory()->create([
             'name' => self::TEST_NAME,
@@ -179,7 +187,8 @@ final class ResetPasswordCommandTest extends TestCase
      * Passwort bekommen können, ohne dass dabei still eine Sicherheitseinstellung
      * fällt.
      */
-    public function testResetPasswordCanLeavePasswordLoginTurnedOff(): void
+    #[Test]
+    public function resetPasswordCanLeavePasswordLoginTurnedOff(): void
     {
         $user = User::factory()->create([
             'name' => self::TEST_NAME,
@@ -215,7 +224,8 @@ final class ResetPasswordCommandTest extends TestCase
      * `expectsConfirmation` setzt die Antwort und käme daran vorbei, deshalb
      * läuft dieser Fall über einen echten Eingabestrom.
      */
-    public function testPressingEnterLeavesPasswordLoginTurnedOff(): void
+    #[Test]
+    public function pressingEnterLeavesPasswordLoginTurnedOff(): void
     {
         $user = User::factory()->create([
             'name' => self::TEST_NAME,
@@ -236,7 +246,8 @@ final class ResetPasswordCommandTest extends TestCase
         $this->assertNotNull($user->password_login_disabled_at);
     }
 
-    public function testResetPasswordStaysQuietWhenPasswordLoginWasNeverOff(): void
+    #[Test]
+    public function resetPasswordStaysQuietWhenPasswordLoginWasNeverOff(): void
     {
         User::factory()->create([
             'name' => self::TEST_NAME,
@@ -261,7 +272,8 @@ final class ResetPasswordCommandTest extends TestCase
      * Passwort hineingelassen werden, das der Admin danach durchgibt — die Frage
      * muss den Stand von jetzt sehen, nicht den vom Beginn des Dialogs.
      */
-    public function testTheQuestionFollowsTheCurrentSwitchNotTheLoadedInstance(): void
+    #[Test]
+    public function theQuestionFollowsTheCurrentSwitchNotTheLoadedInstance(): void
     {
         $user = User::factory()->create([
             'name' => self::TEST_NAME,
@@ -296,7 +308,8 @@ final class ResetPasswordCommandTest extends TestCase
         $this->assertTrue($user->fresh()?->isPasswordLoginDisabled());
     }
 
-    public function testTitleIsUnderlined(): void
+    #[Test]
+    public function titleIsUnderlined(): void
     {
         // Unter `de`, weil deutsche Titel Umlaute tragen können: An ihnen zählte
         // `strlen` Bytes statt Zeichen, und die Linie geriete zu lang.

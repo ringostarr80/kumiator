@@ -10,13 +10,15 @@ use GdImage;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\File;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 final class ProfilePhotoOptimizerTest extends TestCase
 {
     private string $temporaryDirectory;
 
-    public function testOptimizeProducesA256x256AvifFile(): void
+    #[Test]
+    public function optimizeProducesA256x256AvifFile(): void
     {
         $photo = UploadedFile::fake()->image('photo.jpg', 800, 600);
 
@@ -37,7 +39,8 @@ final class ProfilePhotoOptimizerTest extends TestCase
     /**
      * EXIF liest der Optimizer nur aus JPEGs, ein PNG bleibt ungedreht.
      */
-    public function testOptimizeAcceptsPngInput(): void
+    #[Test]
+    public function optimizeAcceptsPngInput(): void
     {
         $photo = $this->pngFile($this->fourQuadrantImage());
 
@@ -57,8 +60,9 @@ final class ProfilePhotoOptimizerTest extends TestCase
      * @param positive-int $width
      * @param positive-int $height
      */
+    #[Test]
     #[DataProvider('nonSquareProvider')]
-    public function testNonSquarePhotoIsCroppedToItsCentre(int $width, int $height): void
+    public function nonSquarePhotoIsCroppedToItsCentre(int $width, int $height): void
     {
         $photo = $this->pngFile($this->threeStripeImage($width, $height));
 
@@ -70,7 +74,8 @@ final class ProfilePhotoOptimizerTest extends TestCase
     /**
      * Ein freigestelltes Foto soll nicht vor schwarzem Hintergrund im Profil stehen.
      */
-    public function testTransparencyIsPreserved(): void
+    #[Test]
+    public function transparencyIsPreserved(): void
     {
         $image = imagecreatetruecolor(200, 200);
         $this->assertInstanceOf(GdImage::class, $image);
@@ -93,7 +98,8 @@ final class ProfilePhotoOptimizerTest extends TestCase
         $this->assertSame('red', $this->dominantColorAt($thumbnail, 192, 128));
     }
 
-    public function testOptimizeRejectsAFileThatIsNotAnImage(): void
+    #[Test]
+    public function optimizeRejectsAFileThatIsNotAnImage(): void
     {
         $photo = UploadedFile::fake()->create('broken.jpg', 1);
 
@@ -110,7 +116,8 @@ final class ProfilePhotoOptimizerTest extends TestCase
      * tatsächlich anfordert. Beide Kanten liegen über einem Pixel, denn es
      * zählt die Fläche, nicht eine einzelne Kante.
      */
-    public function testOptimizeRejectsImagesDeclaringMoreThanTheMaximumPixels(): void
+    #[Test]
+    public function optimizeRejectsImagesDeclaringMoreThanTheMaximumPixels(): void
     {
         $photo = $this->pngDeclaringDimensions(5_000, 5_001);
 
@@ -128,7 +135,8 @@ final class ProfilePhotoOptimizerTest extends TestCase
      * Grenze als „mehr als" statt „mindestens" fest — sonst fielen legitime
      * Fotos exakt an der Grenze durch.
      */
-    public function testOptimizeLetsImagesExactlyAtTheMaximumPixelsPassTheGuard(): void
+    #[Test]
+    public function optimizeLetsImagesExactlyAtTheMaximumPixelsPassTheGuard(): void
     {
         $photo = $this->pngDeclaringDimensions(25_000_000, 1);
 
@@ -142,7 +150,8 @@ final class ProfilePhotoOptimizerTest extends TestCase
      * Ein JPEG ganz ohne EXIF-Block (z. B. von Software exportiert) muss als
      * ungedreht behandelt werden — die Quadranten landen unverändert.
      */
-    public function testJpegWithoutExifDataIsTreatedAsUnrotated(): void
+    #[Test]
+    public function jpegWithoutExifDataIsTreatedAsUnrotated(): void
     {
         $photo = $this->fourQuadrantJpeg(orientation: null);
 
@@ -160,7 +169,8 @@ final class ProfilePhotoOptimizerTest extends TestCase
      * der Optimizer behandelt es als ungedreht und liefert trotzdem ein
      * gültiges Thumbnail.
      */
-    public function testCorruptExifDataDoesNotBreakOptimization(): void
+    #[Test]
+    public function corruptExifDataDoesNotBreakOptimization(): void
     {
         $photo = $this->corruptExifJpeg();
 
@@ -186,8 +196,9 @@ final class ProfilePhotoOptimizerTest extends TestCase
      * @param array{0: string, 1: string, 2: string, 3: string} $expectedQuadrants
      *        Erwartete Farben im Thumbnail: [oben-links, oben-rechts, unten-links, unten-rechts].
      */
+    #[Test]
     #[DataProvider('orientationProvider')]
-    public function testExifOrientationIsCorrected(int $orientation, array $expectedQuadrants): void
+    public function exifOrientationIsCorrected(int $orientation, array $expectedQuadrants): void
     {
         $photo = $this->fourQuadrantJpeg($orientation);
 

@@ -14,6 +14,7 @@ use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\PendingCommand;
+use PHPUnit\Framework\Attributes\Test;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
@@ -23,7 +24,8 @@ final class RevokeCommandTest extends TestCase
 
     private const string TEST_EMAIL = 'john@example.com';
 
-    public function testRoleCanBeRevokedFromUser(): void
+    #[Test]
+    public function roleCanBeRevokedFromUser(): void
     {
         // Eine Rolle, die das Konto nicht hat, darf nicht zur Auswahl stehen.
         Role::findOrCreate('editor');
@@ -57,7 +59,8 @@ final class RevokeCommandTest extends TestCase
         $this->assertCount(0, $this->roleActivities($user, ActivityEvent::ROLE_ATTACHED));
     }
 
-    public function testRevokeRoleFailsForNonExistentUser(): void
+    #[Test]
+    public function revokeRoleFailsForNonExistentUser(): void
     {
         $command = $this->artisan('role:revoke');
         $this->assertInstanceOf(PendingCommand::class, $command);
@@ -69,7 +72,8 @@ final class RevokeCommandTest extends TestCase
             ->run();
     }
 
-    public function testRevokeRoleFailsForUserWithoutRoles(): void
+    #[Test]
+    public function revokeRoleFailsForUserWithoutRoles(): void
     {
         $user = $this->userWithRoles();
 
@@ -86,7 +90,8 @@ final class RevokeCommandTest extends TestCase
             ->run();
     }
 
-    public function testLastRoleCannotBeRevoked(): void
+    #[Test]
+    public function lastRoleCannotBeRevoked(): void
     {
         $user = $this->userWithRoles(RoleName::MEMBER);
 
@@ -109,7 +114,8 @@ final class RevokeCommandTest extends TestCase
         $this->assertCount(0, $this->roleActivities($user, ActivityEvent::ROLE_DETACHED));
     }
 
-    public function testRoleRevokedMeanwhileCountsTowardsLastRole(): void
+    #[Test]
+    public function roleRevokedMeanwhileCountsTowardsLastRole(): void
     {
         $user = $this->userWithRoles(RoleName::ADMIN, RoleName::MEMBER);
         $this->revokeAfterFirstRoleRead($user, RoleName::MEMBER);
@@ -138,7 +144,8 @@ final class RevokeCommandTest extends TestCase
         $this->assertCount(1, $this->roleActivities($user, ActivityEvent::ROLE_DETACHED));
     }
 
-    public function testRoleRevokedMeanwhileIsNotRevokedTwice(): void
+    #[Test]
+    public function roleRevokedMeanwhileIsNotRevokedTwice(): void
     {
         $user = $this->userWithRoles(RoleName::ADMIN, RoleName::MEMBER);
         $this->revokeAfterFirstRoleRead($user, RoleName::ADMIN);
@@ -173,7 +180,8 @@ final class RevokeCommandTest extends TestCase
         $this->assertCount(1, $this->roleActivities($user, ActivityEvent::ROLE_DETACHED));
     }
 
-    public function testTitleIsUnderlined(): void
+    #[Test]
+    public function titleIsUnderlined(): void
     {
         // Unter `de`, weil deutsche Titel Umlaute tragen können: An ihnen zählte
         // `strlen` Bytes statt Zeichen, und die Linie geriete zu lang.

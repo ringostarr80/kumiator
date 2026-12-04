@@ -31,6 +31,7 @@ use Illuminate\Validation\ValidationException;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
@@ -38,7 +39,8 @@ final class ProfileInformationTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function testCurrentProfileInformationIsAvailable(): void
+    #[Test]
+    public function currentProfileInformationIsAvailable(): void
     {
         $this->actingAs($user = User::factory()->create());
 
@@ -50,7 +52,8 @@ final class ProfileInformationTest extends TestCase
         $this->assertEquals($user->email, $componentState['email']);
     }
 
-    public function testProfileShowsAllRolesSortedByName(): void
+    #[Test]
+    public function profileShowsAllRolesSortedByName(): void
     {
         $user = User::factory()->create();
         $user->assignRole(
@@ -64,7 +67,8 @@ final class ProfileInformationTest extends TestCase
             ->assertSeeText($expected);
     }
 
-    public function testProfileShowsSingleRoleWithSingularLabel(): void
+    #[Test]
+    public function profileShowsSingleRoleWithSingularLabel(): void
     {
         $user = User::factory()->create();
         $user->assignRole(Role::findOrCreate(RoleName::MEMBER->value));
@@ -75,7 +79,8 @@ final class ProfileInformationTest extends TestCase
             ->assertDontSeeText(trans_choice('app.role', 2) . ':');
     }
 
-    public function testProfileInformationCanBeUpdated(): void
+    #[Test]
+    public function profileInformationCanBeUpdated(): void
     {
         Notification::fake();
         $this->actingAs($user = User::factory()->create([
@@ -102,7 +107,8 @@ final class ProfileInformationTest extends TestCase
         $this->assertNotNull($refreshedUser->email_verified_at);
     }
 
-    public function testProfileNameCanBeUpdatedWithoutChangingEmail(): void
+    #[Test]
+    public function profileNameCanBeUpdatedWithoutChangingEmail(): void
     {
         $this->actingAs($user = User::factory()->create());
 
@@ -119,7 +125,8 @@ final class ProfileInformationTest extends TestCase
         $this->assertNotNull($refreshedUser->email_verified_at);
     }
 
-    public function testOwnEmailInDifferentCaseIsNotTreatedAsChange(): void
+    #[Test]
+    public function ownEmailInDifferentCaseIsNotTreatedAsChange(): void
     {
         Notification::fake();
         $this->actingAs($user = User::factory()->create(['email' => 'john@example.com']));
@@ -145,8 +152,9 @@ final class ProfileInformationTest extends TestCase
      * Die Datenbank fängt nichts davon ab: SQLite begrenzt `VARCHAR(255)` nicht,
      * und eine leere Adresse würde zum Ziel eines Wechsels.
      */
+    #[Test]
     #[DataProvider('invalidProfileInputProvider')]
-    public function testInvalidProfileInputIsRejected(string $field, string $value): void
+    public function invalidProfileInputIsRejected(string $field, string $value): void
     {
         Notification::fake();
         $this->actingAs($user = User::factory()->create());
@@ -168,7 +176,8 @@ final class ProfileInformationTest extends TestCase
         Notification::assertNothingSent();
     }
 
-    public function testStoredNameRejectedByTheNameRuleDoesNotBlockOtherChanges(): void
+    #[Test]
+    public function storedNameRejectedByTheNameRuleDoesNotBlockOtherChanges(): void
     {
         Notification::fake();
         $this->actingAs($user = User::factory()->create(['name' => "Max\tMuster"]));
@@ -186,7 +195,8 @@ final class ProfileInformationTest extends TestCase
         $this->assertSame('neu@example.com', $refreshedUser->pending_email);
     }
 
-    public function testEmailChangeWithoutCurrentPasswordIsRejected(): void
+    #[Test]
+    public function emailChangeWithoutCurrentPasswordIsRejected(): void
     {
         Notification::fake();
         $this->actingAs($user = User::factory()->create(['email' => 'original@example.com']));
@@ -204,7 +214,8 @@ final class ProfileInformationTest extends TestCase
         Notification::assertNothingSent();
     }
 
-    public function testEmailChangeWithWrongCurrentPasswordIsRejected(): void
+    #[Test]
+    public function emailChangeWithWrongCurrentPasswordIsRejected(): void
     {
         Notification::fake();
         $this->actingAs($user = User::factory()->create(['email' => 'original@example.com']));
@@ -226,7 +237,8 @@ final class ProfileInformationTest extends TestCase
         Notification::assertNothingSent();
     }
 
-    public function testCurrentPasswordIsClearedFromStateAfterEmailChangeRequest(): void
+    #[Test]
+    public function currentPasswordIsClearedFromStateAfterEmailChangeRequest(): void
     {
         Notification::fake();
         $this->actingAs($user = User::factory()->create());
@@ -247,7 +259,8 @@ final class ProfileInformationTest extends TestCase
         $this->assertSame('neu@example.com', $user->fresh()?->pending_email);
     }
 
-    public function testHttpRouteRequiresCurrentPasswordForEmailChange(): void
+    #[Test]
+    public function httpRouteRequiresCurrentPasswordForEmailChange(): void
     {
         Notification::fake();
         $this->actingAs($user = User::factory()->create(['email' => 'original@example.com']));
@@ -263,7 +276,8 @@ final class ProfileInformationTest extends TestCase
         Notification::assertNothingSent();
     }
 
-    public function testHttpRouteAcceptsEmailChangeWithCorrectCurrentPassword(): void
+    #[Test]
+    public function httpRouteAcceptsEmailChangeWithCorrectCurrentPassword(): void
     {
         Notification::fake();
         $this->actingAs($user = User::factory()->create(['email' => 'original@example.com']));
@@ -283,7 +297,8 @@ final class ProfileInformationTest extends TestCase
      * JSON-Clients, der es nicht ändern will, direkt. Eine bloße Namensänderung
      * darf daran nicht scheitern.
      */
-    public function testHttpRouteAcceptsNameChangeWithEmptyPasswordAndPhoto(): void
+    #[Test]
+    public function httpRouteAcceptsNameChangeWithEmptyPasswordAndPhoto(): void
     {
         $this->actingAs($user = User::factory()->create());
 
@@ -301,7 +316,8 @@ final class ProfileInformationTest extends TestCase
      * Sonst erführe jedes Mitglied im Profil, ob eine Adresse zu einem Konto
      * gehört.
      */
-    public function testEmailOfAnotherAccountIsNotRevealed(): void
+    #[Test]
+    public function emailOfAnotherAccountIsNotRevealed(): void
     {
         Notification::fake();
         $holder = User::factory()->create();
@@ -329,8 +345,9 @@ final class ProfileInformationTest extends TestCase
      *
      * @param Closure(): string $address
      */
+    #[Test]
     #[DataProvider('targetAddressStateProvider')]
-    public function testEveryEmailChangeRequestWaitsOutTheTimebox(Closure $address, int $requests): void
+    public function everyEmailChangeRequestWaitsOutTheTimebox(Closure $address, int $requests): void
     {
         Notification::fake();
         $email = $address();
@@ -343,7 +360,8 @@ final class ProfileInformationTest extends TestCase
         Sleep::assertSleptTimes($requests);
     }
 
-    public function testNameChangeWithoutNewEmailDoesNotWait(): void
+    #[Test]
+    public function nameChangeWithoutNewEmailDoesNotWait(): void
     {
         $this->actingAs($user = User::factory()->create());
 
@@ -355,7 +373,8 @@ final class ProfileInformationTest extends TestCase
         Sleep::assertNeverSlept();
     }
 
-    public function testEmailChangeRequestsAreLimitedPerHour(): void
+    #[Test]
+    public function emailChangeRequestsAreLimitedPerHour(): void
     {
         Notification::fake();
         $this->actingAs($user = User::factory()->create());
@@ -379,7 +398,8 @@ final class ProfileInformationTest extends TestCase
      * Sonst sperrten die Anträge eines Mitglieds den E-Mail-Wechsel für den
      * ganzen Verein.
      */
-    public function testEmailChangeLimitAppliesPerAccount(): void
+    #[Test]
+    public function emailChangeLimitAppliesPerAccount(): void
     {
         Notification::fake();
         $this->actingAs($user = User::factory()->create());
@@ -393,7 +413,8 @@ final class ProfileInformationTest extends TestCase
         $this->requestEmailChange($otherUser, 'anders@example.com')->assertHasNoErrors();
     }
 
-    public function testConcurrentEmailChangeRequestsStayWithinTheHourlyLimit(): void
+    #[Test]
+    public function concurrentEmailChangeRequestsStayWithinTheHourlyLimit(): void
     {
         Notification::fake();
         // Der `array`-Store der Tests zählt nicht atomar hoch, der
@@ -440,7 +461,8 @@ final class ProfileInformationTest extends TestCase
         Notification::assertSentOnDemandTimes(VerifyEmailChangeNotification::class, 5);
     }
 
-    public function testProfileUpdateRollsBackAllWritesWhenEmailRequestFails(): void
+    #[Test]
+    public function profileUpdateRollsBackAllWritesWhenEmailRequestFails(): void
     {
         Storage::fake('public');
         Notification::fake();
@@ -487,7 +509,8 @@ final class ProfileInformationTest extends TestCase
         Notification::assertNothingSent();
     }
 
-    public function testFailedEmailRequestKeepsTheExistingPhotoFileAndRemovesTheNewOne(): void
+    #[Test]
+    public function failedEmailRequestKeepsTheExistingPhotoFileAndRemovesTheNewOne(): void
     {
         // Profilfotos liegen auf der `public`-Disk; gezielt diese isolieren, damit
         // das Verzeichnis-Assert unten nur die Dateien dieses Tests sieht.
@@ -551,7 +574,8 @@ final class ProfileInformationTest extends TestCase
      * Foto fehlt kommentarlos und der Infra-Fehler erreicht kein Monitoring.
      * Erwartet: harter Fehlschlag ohne jeden Teil-Commit.
      */
-    public function testFailedPhotoStorageAbortsTheWholeUpdate(): void
+    #[Test]
+    public function failedPhotoStorageAbortsTheWholeUpdate(): void
     {
         $this->actingAs($user = User::factory()->create([
             'name' => 'Original',
@@ -597,7 +621,8 @@ final class ProfileInformationTest extends TestCase
         );
     }
 
-    public function testProfilePhotoCanBeUpdated(): void
+    #[Test]
+    public function profilePhotoCanBeUpdated(): void
     {
         Storage::fake('public');
 
@@ -651,7 +676,8 @@ final class ProfileInformationTest extends TestCase
      * bewiese nichts, denn der Upload-Pfad könnte auch ganz ohne Zwischendatei ausgekommen sein.
      * Das eigene Verzeichnis hält zusätzlich fest, dass die injizierte Instanz zum Zug kam.
      */
-    public function testProfilePhotoUploadLeavesNoTempFileBehind(): void
+    #[Test]
+    public function profilePhotoUploadLeavesNoTempFileBehind(): void
     {
         Storage::fake('public');
 
@@ -698,7 +724,8 @@ final class ProfileInformationTest extends TestCase
         }
     }
 
-    public function testReplacingProfilePhotoLogsBothPaths(): void
+    #[Test]
+    public function replacingProfilePhotoLogsBothPaths(): void
     {
         Storage::fake('public');
 
@@ -739,7 +766,8 @@ final class ProfileInformationTest extends TestCase
         Storage::disk('public')->assertExists($secondPath);
     }
 
-    public function testProfilePhotoCanBeRemoved(): void
+    #[Test]
+    public function profilePhotoCanBeRemoved(): void
     {
         Storage::fake('public');
 
@@ -778,7 +806,8 @@ final class ProfileInformationTest extends TestCase
         $this->assertSame($previousPath, $properties['previous_profile_photo_path'] ?? null);
     }
 
-    public function testRemovingNonexistentProfilePhotoDoesNotLog(): void
+    #[Test]
+    public function removingNonexistentProfilePhotoDoesNotLog(): void
     {
         Storage::fake('public');
 
@@ -800,7 +829,8 @@ final class ProfileInformationTest extends TestCase
         );
     }
 
-    public function testProfilePhotoUploadLimitIsDisplayed(): void
+    #[Test]
+    public function profilePhotoUploadLimitIsDisplayed(): void
     {
         // 1 MB liegt unter dem PHP-Limit der Testumgebung — die App-Config
         // ist damit das bindende Limit und der Server-Hinweis bleibt aus.
@@ -813,7 +843,8 @@ final class ProfileInformationTest extends TestCase
         $component->assertDontSee(__('app.profile_photo_limited_by_server'));
     }
 
-    public function testProfilePhotoUploadLimitShowsServerHintWhenConstrainedByServer(): void
+    #[Test]
+    public function profilePhotoUploadLimitShowsServerHintWhenConstrainedByServer(): void
     {
         // 1 GB liegt garantiert über den PHP-/Livewire-Limits — eine
         // Server-Einstellung ist dann das bindende Limit.
@@ -825,7 +856,8 @@ final class ProfileInformationTest extends TestCase
             ->assertSee(__('app.profile_photo_limited_by_server'));
     }
 
-    public function testProfilePhotoExceedingTheEffectiveLimitIsRejected(): void
+    #[Test]
+    public function profilePhotoExceedingTheEffectiveLimitIsRejected(): void
     {
         Storage::fake('public');
         config(['jetstream.profile_photo_max_kilobytes' => 1_024]);
@@ -842,7 +874,8 @@ final class ProfileInformationTest extends TestCase
         $this->assertNull($user->fresh()?->profile_photo_path);
     }
 
-    public function testHugePixelImageIsRejectedWithFieldErrorInsteadOfServerError(): void
+    #[Test]
+    public function hugePixelImageIsRejectedWithFieldErrorInsteadOfServerError(): void
     {
         Storage::fake('public');
 
@@ -863,7 +896,8 @@ final class ProfileInformationTest extends TestCase
         $this->assertNull($user->fresh()?->profile_photo_path);
     }
 
-    public function testInfrastructureUploadFailureShowsTheEffectiveLimitInTheErrorMessage(): void
+    #[Test]
+    public function infrastructureUploadFailureShowsTheEffectiveLimitInTheErrorMessage(): void
     {
         // 1 MB liegt unter dem PHP-Limit der Testumgebung — damit ist das
         // effektive Limit deterministisch 1 MB.
@@ -880,7 +914,8 @@ final class ProfileInformationTest extends TestCase
         $component->assertSee(__('app.profile_photo_upload_failed', ['size' => '1 MB']));
     }
 
-    public function testJsonUploadErrorIsPassedThroughUnchanged(): void
+    #[Test]
+    public function jsonUploadErrorIsPassedThroughUnchanged(): void
     {
         config(['jetstream.profile_photo_max_kilobytes' => 1_024]);
 
@@ -900,7 +935,8 @@ final class ProfileInformationTest extends TestCase
         $component->assertDontSee(__('app.profile_photo_upload_failed', ['size' => '1 MB']));
     }
 
-    public function testLivewireTemporaryUploadLimitMatchesProfilePhotoConfig(): void
+    #[Test]
+    public function livewireTemporaryUploadLimitMatchesProfilePhotoConfig(): void
     {
         // Der JetstreamServiceProvider gleicht Livewires globales Temp-Upload-
         // Limit beim Booten an die Profilfoto-Config (Default 8192 KB) an.
@@ -910,8 +946,9 @@ final class ProfileInformationTest extends TestCase
         );
     }
 
+    #[Test]
     #[DataProvider('acceptedProfilePhotoExtensionProvider')]
-    public function testEachConfiguredExtensionIsAccepted(string $filename): void
+    public function eachConfiguredExtensionIsAccepted(string $filename): void
     {
         Storage::fake('public');
 
@@ -927,7 +964,8 @@ final class ProfileInformationTest extends TestCase
         $this->assertIsString($user->fresh()?->profile_photo_path);
     }
 
-    public function testUnacceptedExtensionIsRejected(): void
+    #[Test]
+    public function unacceptedExtensionIsRejected(): void
     {
         Storage::fake('public');
 
@@ -944,7 +982,8 @@ final class ProfileInformationTest extends TestCase
         $this->assertNull($user->fresh()?->profile_photo_path);
     }
 
-    public function testClientSideAcceptAttributeMatchesConfiguredExtensions(): void
+    #[Test]
+    public function clientSideAcceptAttributeMatchesConfiguredExtensions(): void
     {
         // Bewusst andere Reihenfolge / mit Tippfehler-Variationen, um zu prüfen,
         // dass der Resolver normalisiert und die View die normalisierte Liste rendert.

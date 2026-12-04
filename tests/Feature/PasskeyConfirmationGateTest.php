@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Livewire\Livewire;
+use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\Serializer\SerializerInterface;
 use Tests\Support\VirtualAuthenticator;
 use Tests\TestCase;
@@ -41,7 +42,8 @@ final class PasskeyConfirmationGateTest extends TestCase
     private const string PASSWORD_URL = '/user/password';
     private const string PROFILE_URL = '/user/profile';
 
-    public function testTheCorrectPasswordNoLongerConfirmsOnceTheSwitchIsSet(): void
+    #[Test]
+    public function theCorrectPasswordNoLongerConfirmsOnceTheSwitchIsSet(): void
     {
         $user = User::factory()->create(['password_login_disabled_at' => now()]);
 
@@ -54,7 +56,8 @@ final class PasskeyConfirmationGateTest extends TestCase
         $this->assertNull(session('auth.password_confirmed_at'));
     }
 
-    public function testTheRejectedPasswordConfirmationNamesItsReason(): void
+    #[Test]
+    public function theRejectedPasswordConfirmationNamesItsReason(): void
     {
         $user = User::factory()->create(['password_login_disabled_at' => now()]);
 
@@ -78,7 +81,8 @@ final class PasskeyConfirmationGateTest extends TestCase
      * und das Raten verlöre seinen eigenen Grund an genau den Konten, an denen er
      * zählt.
      */
-    public function testAWrongPasswordAtTheConfirmationIsAuditedAsAMismatch(): void
+    #[Test]
+    public function aWrongPasswordAtTheConfirmationIsAuditedAsAMismatch(): void
     {
         $user = User::factory()->create(['password_login_disabled_at' => now()]);
 
@@ -100,7 +104,8 @@ final class PasskeyConfirmationGateTest extends TestCase
      * bräche die Sperre dort, stünde die Passkey-Verwaltung dem Passwort weiter
      * offen.
      */
-    public function testTheLivewireDialogAlsoRefusesThePassword(): void
+    #[Test]
+    public function theLivewireDialogAlsoRefusesThePassword(): void
     {
         $user = User::factory()->create(['password_login_disabled_at' => now()]);
         PasskeyCredential::factory()->for($user)->create();
@@ -118,7 +123,8 @@ final class PasskeyConfirmationGateTest extends TestCase
      * Regression: Konten mit offenem Passwort-Login behalten den Passwort-Weg. Die
      * Sperre darf nicht auf den Normalfall durchschlagen.
      */
-    public function testAnAccountWithoutTheSwitchStillConfirmsWithItsPassword(): void
+    #[Test]
+    public function anAccountWithoutTheSwitchStillConfirmsWithItsPassword(): void
     {
         $user = User::factory()->create();
 
@@ -133,7 +139,8 @@ final class PasskeyConfirmationGateTest extends TestCase
      * Assertion nach und kommt damit an die Verwaltung, die `password.confirm`
      * schützt.
      */
-    public function testAPasskeyConfirmationOpensThePasskeyManagement(): void
+    #[Test]
+    public function aPasskeyConfirmationOpensThePasskeyManagement(): void
     {
         $user = User::factory()->create(['password_login_disabled_at' => now()]);
         $authenticator = VirtualAuthenticator::create();
@@ -166,7 +173,8 @@ final class PasskeyConfirmationGateTest extends TestCase
      * sie selbst hinter `password.confirm`, käme ein Konto ohne nutzbares Passwort
      * nie an sie heran.
      */
-    public function testTheConfirmationEndpointsAreReachableWithoutAConfirmedSession(): void
+    #[Test]
+    public function theConfirmationEndpointsAreReachableWithoutAConfirmedSession(): void
     {
         $user = User::factory()->create(['password_login_disabled_at' => now()]);
         PasskeyCredential::factory()->for($user)->create();
@@ -179,7 +187,8 @@ final class PasskeyConfirmationGateTest extends TestCase
      * Sitzung bisher das Passwort verlangten: Ohne nutzbares Passwort war die
      * eigene Adresse nicht mehr erreichbar.
      */
-    public function testAPasskeyConfirmedSessionAuthorizesTheEmailChange(): void
+    #[Test]
+    public function aPasskeyConfirmedSessionAuthorizesTheEmailChange(): void
     {
         Notification::fake();
 
@@ -204,7 +213,8 @@ final class PasskeyConfirmationGateTest extends TestCase
      * Passwort unveränderlich: Der Link zum Zurücksetzen wird an diesen Konten
      * nicht mehr verschickt.
      */
-    public function testAPasskeyConfirmedSessionAuthorizesThePasswordChange(): void
+    #[Test]
+    public function aPasskeyConfirmedSessionAuthorizesThePasswordChange(): void
     {
         $user = User::factory()->create(['password_login_disabled_at' => now()]);
 
@@ -227,7 +237,8 @@ final class PasskeyConfirmationGateTest extends TestCase
      * Eine gekaperte Sitzung ohne Passkey kommt an die Kontoadresse so wenig
      * heran wie zuvor mit dem abgephishten Passwort.
      */
-    public function testTheEmailChangeStaysClosedWithoutAConfirmation(): void
+    #[Test]
+    public function theEmailChangeStaysClosedWithoutAConfirmation(): void
     {
         Notification::fake();
 
@@ -245,7 +256,8 @@ final class PasskeyConfirmationGateTest extends TestCase
         Notification::assertNothingSent();
     }
 
-    public function testThePasswordChangeStaysClosedWithoutAConfirmation(): void
+    #[Test]
+    public function thePasswordChangeStaysClosedWithoutAConfirmation(): void
     {
         $user = User::factory()->create(['password_login_disabled_at' => now()]);
 
@@ -264,7 +276,8 @@ final class PasskeyConfirmationGateTest extends TestCase
      * Einen Wert nur aus Leerzeichen sieht keine Regel an, die nicht implicit
      * ist. Gälte er nicht als leer, bestünde er die Kette ungeprüft.
      */
-    public function testWhitespaceDoesNotOpenTheEmailChangeWithoutAConfirmation(): void
+    #[Test]
+    public function whitespaceDoesNotOpenTheEmailChangeWithoutAConfirmation(): void
     {
         Notification::fake();
 
@@ -283,7 +296,8 @@ final class PasskeyConfirmationGateTest extends TestCase
         Notification::assertNothingSent();
     }
 
-    public function testWhitespaceDoesNotOpenThePasswordChangeWithoutAConfirmation(): void
+    #[Test]
+    public function whitespaceDoesNotOpenThePasswordChangeWithoutAConfirmation(): void
     {
         $user = User::factory()->create(['password_login_disabled_at' => now()]);
 
@@ -307,7 +321,8 @@ final class PasskeyConfirmationGateTest extends TestCase
      * abgephishtes Passwort ins Audit-Log. Ohne Bestätigung bleibt der Weg zu,
      * mit Passwort so gut wie ohne.
      */
-    public function testASubmittedPasswordDoesNotBlockTheConfirmedChange(): void
+    #[Test]
+    public function aSubmittedPasswordDoesNotBlockTheConfirmedChange(): void
     {
         $user = User::factory()->create(['password_login_disabled_at' => now()]);
 
@@ -329,7 +344,8 @@ final class PasskeyConfirmationGateTest extends TestCase
     }
 
     /** Der Livewire-Pfad ruft die Action direkt auf, an den Routen vorbei. */
-    public function testTheLivewireProfileFormAlsoAcceptsAPasskeyConfirmedSession(): void
+    #[Test]
+    public function theLivewireProfileFormAlsoAcceptsAPasskeyConfirmedSession(): void
     {
         Notification::fake();
 
@@ -356,7 +372,8 @@ final class PasskeyConfirmationGateTest extends TestCase
      * Änderungen auf dieser Seite. Die beiden Formulare mit eigenem
      * Passwortfeld hielten dieses Versprechen zuletzt nicht.
      */
-    public function testTheProfilePageReplacesBothPasswordFieldsWithThePasskeyWay(): void
+    #[Test]
+    public function theProfilePageReplacesBothPasswordFieldsWithThePasskeyWay(): void
     {
         $user = User::factory()->create(['password_login_disabled_at' => now()]);
         PasskeyCredential::factory()->for($user)->create();
@@ -373,7 +390,8 @@ final class PasskeyConfirmationGateTest extends TestCase
     }
 
     /** Regression: Konten mit offenem Passwort-Login behalten ihre Passwortfelder. */
-    public function testTheProfilePageKeepsBothPasswordFieldsWithoutTheSwitch(): void
+    #[Test]
+    public function theProfilePageKeepsBothPasswordFieldsWithoutTheSwitch(): void
     {
         $user = User::factory()->create();
 
@@ -391,7 +409,8 @@ final class PasskeyConfirmationGateTest extends TestCase
      * `@js()`-Aufruf unausgewertet stehen und ergäbe erst im Browser einen
      * Syntaxfehler — serverseitig sieht die Seite dann unauffällig aus.
      */
-    public function testTheComparisonEmailReachesAlpineAsAValue(): void
+    #[Test]
+    public function theComparisonEmailReachesAlpineAsAValue(): void
     {
         $user = User::factory()->create(['email' => 'original@example.com']);
 
@@ -407,7 +426,8 @@ final class PasskeyConfirmationGateTest extends TestCase
      * E-Mail-Änderung am Passkey-Dialog vorbei und endete an einer Meldung, die
      * eine Bestätigung verlangt, die die Seite in dem Moment nicht anbietet.
      */
-    public function testEnterOnTheProfileFormLandsInThePasskeyDialog(): void
+    #[Test]
+    public function enterOnTheProfileFormLandsInThePasskeyDialog(): void
     {
         $user = User::factory()->create(['password_login_disabled_at' => now()]);
         PasskeyCredential::factory()->for($user)->create();
@@ -425,7 +445,8 @@ final class PasskeyConfirmationGateTest extends TestCase
      * fehlenden Knopf, dass es hier nichts zu bestätigen gibt — mit sichtbarem
      * Passwortfeld bleibt Enter das gewohnte Absenden.
      */
-    public function testEnterKeepsSubmittingWhereThePasswordLoginIsOpen(): void
+    #[Test]
+    public function enterKeepsSubmittingWhereThePasswordLoginIsOpen(): void
     {
         $user = User::factory()->create();
 
@@ -441,7 +462,8 @@ final class PasskeyConfirmationGateTest extends TestCase
      * sein, dessen abgefangener Klick nur den Dialog öffnet: So nimmt Enter
      * denselben Weg wie der Mausklick, statt zu verhallen.
      */
-    public function testEnterOnThePasswordFormLandsInThePasskeyDialog(): void
+    #[Test]
+    public function enterOnThePasswordFormLandsInThePasskeyDialog(): void
     {
         $user = User::factory()->create(['password_login_disabled_at' => now()]);
         PasskeyCredential::factory()->for($user)->create();

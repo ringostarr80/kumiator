@@ -12,6 +12,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use ReflectionClass;
 use ReflectionMethod;
 use ReflectionNamedType;
@@ -50,8 +51,9 @@ final class MorphMapTest extends TestCase
     /**
      * @param class-string $class
      */
+    #[Test]
     #[DataProvider('polymorphicallyTargetedModelsProvider')]
-    public function testEveryPolymorphicallyTargetedModelIsRegisteredInMorphMap(string $class): void
+    public function everyPolymorphicallyTargetedModelIsRegisteredInMorphMap(string $class): void
     {
         $morphMap = Relation::morphMap();
         $alias = array_search($class, $morphMap, true);
@@ -87,7 +89,8 @@ final class MorphMapTest extends TestCase
      * Mutation, die bei einem Failure innerhalb der Schleife auf dem
      * letzten Wert stehen bliebe.
      */
-    public function testEveryMorphAliasHasTranslationInBothLocales(): void
+    #[Test]
+    public function everyMorphAliasHasTranslationInBothLocales(): void
     {
         $aliases = array_keys(Relation::morphMap());
 
@@ -126,7 +129,8 @@ final class MorphMapTest extends TestCase
      * damit eine Entscheidung (Spalte ergänzen oder einen Anzeigenamen-Vertrag
      * einführen), statt das UI stillschweigend leere Zellen rendern zu lassen.
      */
-    public function testEveryMorphMapModelHasNameColumn(): void
+    #[Test]
+    public function everyMorphMapModelHasNameColumn(): void
     {
         $morphMap = Relation::morphMap();
 

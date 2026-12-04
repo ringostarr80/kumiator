@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Log;
 use Monolog\Handler\TestHandler;
 use Monolog\Level;
 use Monolog\Logger as MonologLogger;
+use PHPUnit\Framework\Attributes\Test;
 use Spatie\Permission\Events\PermissionAttachedEvent;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -23,7 +24,8 @@ final class PermissionChangeActivityLogTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function testAttachingPermissionToRoleCreatesActivityLogEntry(): void
+    #[Test]
+    public function attachingPermissionToRoleCreatesActivityLogEntry(): void
     {
         $admin = Role::findByName(RoleName::ADMIN->value);
         $permission = Permission::findOrCreate('test.permission');
@@ -46,7 +48,8 @@ final class PermissionChangeActivityLogTest extends TestCase
         $this->assertContains('test.permission', $properties['permissions']);
     }
 
-    public function testAttachingPermissionDirectlyToUserCreatesActivityLogEntry(): void
+    #[Test]
+    public function attachingPermissionDirectlyToUserCreatesActivityLogEntry(): void
     {
         $user = User::factory()->create();
         $permission = Permission::findOrCreate('test.permission');
@@ -69,7 +72,8 @@ final class PermissionChangeActivityLogTest extends TestCase
         $this->assertContains('test.permission', $properties['permissions']);
     }
 
-    public function testRevokingPermissionFromRoleCreatesActivityLogEntry(): void
+    #[Test]
+    public function revokingPermissionFromRoleCreatesActivityLogEntry(): void
     {
         $admin = Role::findByName(RoleName::ADMIN->value);
         $permission = Permission::findOrCreate('test.permission');
@@ -101,7 +105,8 @@ final class PermissionChangeActivityLogTest extends TestCase
      * doppelte Listener-Registrierung (Auto-Discovery + explizites
      * `Event::listen()`).
      */
-    public function testAttachingMultiplePermissionsAtOnceLogsSingleEntryWithAllNames(): void
+    #[Test]
+    public function attachingMultiplePermissionsAtOnceLogsSingleEntryWithAllNames(): void
     {
         $admin = Role::findByName(RoleName::ADMIN->value);
         $first = Permission::findOrCreate('test.first');
@@ -125,7 +130,8 @@ final class PermissionChangeActivityLogTest extends TestCase
         );
     }
 
-    public function testAttachingPermissionAsAuthenticatedActorRecordsCauser(): void
+    #[Test]
+    public function attachingPermissionAsAuthenticatedActorRecordsCauser(): void
     {
         $actor = User::factory()->create();
         $admin = Role::findByName(RoleName::ADMIN->value);
@@ -154,7 +160,8 @@ final class PermissionChangeActivityLogTest extends TestCase
      * `PermissionDetachedEvent`. Ein Sync loggt damit symmetrisch beide Seiten
      * des Δ: den Entzug der alten und die Zuweisung der neuen Permission.
      */
-    public function testSyncPermissionsLogsBothDetachAndAttach(): void
+    #[Test]
+    public function syncPermissionsLogsBothDetachAndAttach(): void
     {
         $admin = Role::findByName(RoleName::ADMIN->value);
         $oldPermission = Permission::findOrCreate('test.old');
@@ -194,7 +201,8 @@ final class PermissionChangeActivityLogTest extends TestCase
      * aufgerufen, darf **kein** Activity-Log-Eintrag entstehen — sonst
      * hätten wir leere `permissions: []`-Einträge ohne fachlichen Wert.
      */
-    public function testListenerSkipsLoggingWhenNoPermissionsProvided(): void
+    #[Test]
+    public function listenerSkipsLoggingWhenNoPermissionsProvided(): void
     {
         $user = User::factory()->create();
         Activity::query()->delete();
@@ -211,7 +219,8 @@ final class PermissionChangeActivityLogTest extends TestCase
      * `resolvePermissionNames()` zusammenführen und im Activity-Log einen
      * einzigen Eintrag mit allen Permission-Namen erzeugen.
      */
-    public function testListenerHandlesMixedPermissionObjectsAndIds(): void
+    #[Test]
+    public function listenerHandlesMixedPermissionObjectsAndIds(): void
     {
         $user = User::factory()->create();
         $first = Permission::findOrCreate('test.first');
@@ -243,7 +252,8 @@ final class PermissionChangeActivityLogTest extends TestCase
      * Vorfall nicht übersehen — der Activity-Log-Eintrag bleibt für die
      * übrigen Permissions trotzdem bestehen.
      */
-    public function testListenerLogsWarningForUnknownPermissionIds(): void
+    #[Test]
+    public function listenerLogsWarningForUnknownPermissionIds(): void
     {
         $user = User::factory()->create();
         $permission = Permission::findOrCreate('test.permission');
@@ -295,7 +305,8 @@ final class PermissionChangeActivityLogTest extends TestCase
      * (`permission_attached` / `permission_detached`), die Description ist
      * die übersetzte Beschreibung für die Activity-Log-UI.
      */
-    public function testActivityDescriptionUsesTranslatedText(): void
+    #[Test]
+    public function activityDescriptionUsesTranslatedText(): void
     {
         $admin = Role::findByName(RoleName::ADMIN->value);
         $permission = Permission::findOrCreate('test.permission');

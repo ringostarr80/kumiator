@@ -7,6 +7,7 @@ namespace Tests\Unit\Database;
 use App\Database\UnicodeSqliteConnector;
 use App\Enums\SqliteFunction;
 use Pdo\Sqlite;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 final class UnicodeSqliteConnectorTest extends TestCase
@@ -16,7 +17,8 @@ final class UnicodeSqliteConnectorTest extends TestCase
      * Prozess, meist in einem anderen Test, und nur dem ordnet die Coverage den
      * Connector zu. Infection ließe die Suchtests für dessen Mutanten deshalb aus.
      */
-    public function testTheConnectionLowersUmlauts(): void
+    #[Test]
+    public function theConnectionLowersUmlauts(): void
     {
         $pdo = (new UnicodeSqliteConnector())->connect(['database' => ':memory:']);
 
@@ -29,7 +31,8 @@ final class UnicodeSqliteConnectorTest extends TestCase
     /**
      * Ohne das Flag wertet SQLite auch einen Aufruf mit konstantem Argument für jede Zeile neu aus.
      */
-    public function testTheFunctionIsDeterministic(): void
+    #[Test]
+    public function theFunctionIsDeterministic(): void
     {
         $pdo = (new UnicodeSqliteConnector())->connect(['database' => ':memory:']);
 

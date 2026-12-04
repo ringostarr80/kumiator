@@ -6,6 +6,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 final class WebAuthnUserHandleExposureTest extends TestCase
@@ -18,7 +19,8 @@ final class WebAuthnUserHandleExposureTest extends TestCase
      * Profilseiten-HTML — und damit in Browser-Cache, Screenshots und allem,
      * was DOM-Inhalte einsammelt.
      */
-    public function testTheProfilePageDoesNotCarryTheHandle(): void
+    #[Test]
+    public function theProfilePageDoesNotCarryTheHandle(): void
     {
         $user = User::factory()->create();
 

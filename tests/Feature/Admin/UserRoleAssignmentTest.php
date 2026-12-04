@@ -17,6 +17,7 @@ use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\ConfirmsPassword;
 use Tests\TestCase;
 
@@ -29,7 +30,8 @@ final class UserRoleAssignmentTest extends TestCase
     use ConfirmsPassword;
     use RefreshDatabase;
 
-    public function testAssigningARoleIsLoggedWithAdminAsCauser(): void
+    #[Test]
+    public function assigningARoleIsLoggedWithAdminAsCauser(): void
     {
         $member = $this->member();
         $admin = $this->admin();
@@ -46,7 +48,8 @@ final class UserRoleAssignmentTest extends TestCase
         );
     }
 
-    public function testRevokingARoleIsLoggedWithAdminAsCauser(): void
+    #[Test]
+    public function revokingARoleIsLoggedWithAdminAsCauser(): void
     {
         $member = $this->member(RoleName::ADMIN);
         $admin = $this->admin();
@@ -66,7 +69,8 @@ final class UserRoleAssignmentTest extends TestCase
     /**
      * Ein zweiter Admin war schneller. Der Dialog zeigte noch den alten Stand.
      */
-    public function testRoleAssignedMeanwhileOnlyShowsHint(): void
+    #[Test]
+    public function roleAssignedMeanwhileOnlyShowsHint(): void
     {
         $member = $this->member();
         $dialog = $this->dialogFor($this->admin(), $member);
@@ -83,7 +87,8 @@ final class UserRoleAssignmentTest extends TestCase
         $this->assertSame([], $this->loggedRoleChanges($member));
     }
 
-    public function testRoleRevokedMeanwhileOnlyShowsHint(): void
+    #[Test]
+    public function roleRevokedMeanwhileOnlyShowsHint(): void
     {
         $member = $this->member(RoleName::ADMIN);
         $dialog = $this->dialogFor($this->admin(), $member);
@@ -100,7 +105,8 @@ final class UserRoleAssignmentTest extends TestCase
     /**
      * Laut ADR-0007 hat jedes Konto mindestens eine Rolle.
      */
-    public function testLastRoleStays(): void
+    #[Test]
+    public function lastRoleStays(): void
     {
         $member = $this->member();
 
@@ -112,7 +118,8 @@ final class UserRoleAssignmentTest extends TestCase
         $this->assertSame([], $this->loggedRoleChanges($member));
     }
 
-    public function testDialogOffersTheChangeTheAccountAllows(): void
+    #[Test]
+    public function dialogOffersTheChangeTheAccountAllows(): void
     {
         $member = $this->member();
 
@@ -124,7 +131,8 @@ final class UserRoleAssignmentTest extends TestCase
         $this->assertStringNotContainsString('wire:click="assignRole(\'' . RoleName::MEMBER->value . '\')"', $html);
     }
 
-    public function testDialogFollowsTheChange(): void
+    #[Test]
+    public function dialogFollowsTheChange(): void
     {
         $member = $this->member();
 
@@ -138,7 +146,8 @@ final class UserRoleAssignmentTest extends TestCase
     /**
      * Eine gekaperte Sitzung soll keine Rechte ausweiten können, ohne das Passwort zu kennen.
      */
-    public function testRoleChangeRequiresConfirmedPassword(): void
+    #[Test]
+    public function roleChangeRequiresConfirmedPassword(): void
     {
         $member = $this->member();
 
@@ -158,7 +167,8 @@ final class UserRoleAssignmentTest extends TestCase
      * darin abgelaufen sein. Der Dialog schließt sich deshalb mit einem Hinweis, und der nächste Klick auf
      * „Rollen ändern“ fragt wieder ab.
      */
-    public function testAgedConfirmationNoLongerReachesTheRoleChange(): void
+    #[Test]
+    public function agedConfirmationNoLongerReachesTheRoleChange(): void
     {
         $member = $this->member();
         $this->confirmPassword(600);
@@ -176,7 +186,8 @@ final class UserRoleAssignmentTest extends TestCase
     /**
      * Eine gekaperte Sitzung könnte sonst die übrigen Admins aussperren.
      */
-    public function testAgedConfirmationNoLongerReachesTheRoleRevocation(): void
+    #[Test]
+    public function agedConfirmationNoLongerReachesTheRoleRevocation(): void
     {
         $member = $this->member(RoleName::ADMIN);
         $this->confirmPassword(600);
@@ -195,7 +206,8 @@ final class UserRoleAssignmentTest extends TestCase
      * Beide Enden des Wegs brauchen dieselbe Frist. Sonst bliebe der Passwortdialog aus, und die Änderung
      * würde abgewiesen, ohne dass das Passwort abgefragt wurde.
      */
-    public function testAgedConfirmationReopensThePasswordDialog(): void
+    #[Test]
+    public function agedConfirmationReopensThePasswordDialog(): void
     {
         $member = $this->member();
         $this->confirmPassword(600);
@@ -207,7 +219,8 @@ final class UserRoleAssignmentTest extends TestCase
             ->assertDispatched('confirming-password');
     }
 
-    public function testRolesButtonIsShownForOtherAccountsOnly(): void
+    #[Test]
+    public function rolesButtonIsShownForOtherAccountsOnly(): void
     {
         $member = $this->member();
         $admin = $this->admin();
@@ -226,7 +239,8 @@ final class UserRoleAssignmentTest extends TestCase
      * Die Prüfung für den Knopf läuft ohne das Konto. Mit dem Konto schriebe jede Zeile eine Ablehnung ins
      * Audit-Log. Das Recht zum Freischalten hält die Spalte offen, der Knopf hängt trotzdem an seinem Recht.
      */
-    public function testRolesButtonIsHiddenAndUnloggedWithoutPermission(): void
+    #[Test]
+    public function rolesButtonIsHiddenAndUnloggedWithoutPermission(): void
     {
         $this->member();
         $approver = $this->viewer();
@@ -246,7 +260,8 @@ final class UserRoleAssignmentTest extends TestCase
      * Ohne Knopf bleibt der Aufruf über einen manipulierten Wire-Request. Die Ablehnung kommt mit dem
      * Konto ins Audit-Log.
      */
-    public function testOpeningDialogWithoutPermissionIsForbiddenAndLogged(): void
+    #[Test]
+    public function openingDialogWithoutPermissionIsForbiddenAndLogged(): void
     {
         $member = $this->member();
         $viewer = $this->viewer();
@@ -259,7 +274,8 @@ final class UserRoleAssignmentTest extends TestCase
         $this->assertDeniedOnce($viewer, $member);
     }
 
-    public function testRoleChangeWithoutPermissionIsForbiddenAndLogged(): void
+    #[Test]
+    public function roleChangeWithoutPermissionIsForbiddenAndLogged(): void
     {
         $member = $this->member();
         $viewer = $this->viewer();
@@ -278,7 +294,8 @@ final class UserRoleAssignmentTest extends TestCase
     /**
      * Sonst könnte sich der letzte Admin selbst aussperren, und im Web gäbe sich jemand selbst eine Rolle.
      */
-    public function testOwnAccountDialogIsForbiddenAndLogged(): void
+    #[Test]
+    public function ownAccountDialogIsForbiddenAndLogged(): void
     {
         $admin = $this->admin();
 
@@ -290,7 +307,8 @@ final class UserRoleAssignmentTest extends TestCase
         $this->assertDeniedOnce($admin, $admin);
     }
 
-    public function testOwnAccountRoleChangeIsForbiddenAndLogged(): void
+    #[Test]
+    public function ownAccountRoleChangeIsForbiddenAndLogged(): void
     {
         $admin = $this->admin();
         $this->confirmPassword();
@@ -305,7 +323,8 @@ final class UserRoleAssignmentTest extends TestCase
         $this->assertDeniedOnce($admin, $admin);
     }
 
-    public function testAccountDeletedMeanwhileIsNotChanged(): void
+    #[Test]
+    public function accountDeletedMeanwhileIsNotChanged(): void
     {
         $member = $this->member();
         $dialog = $this->dialogFor($this->admin(), $member);

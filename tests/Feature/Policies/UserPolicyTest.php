@@ -14,13 +14,15 @@ use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 final class UserPolicyTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function testViewAnyRequiresPermission(): void
+    #[Test]
+    public function viewAnyRequiresPermission(): void
     {
         $this->seed(RoleSeeder::class);
 
@@ -28,7 +30,8 @@ final class UserPolicyTest extends TestCase
         $this->assertTrue(Gate::forUser($this->member())->denies('viewAny', User::class));
     }
 
-    public function testApproveRequiresPermission(): void
+    #[Test]
+    public function approveRequiresPermission(): void
     {
         $this->seed(RoleSeeder::class);
         $other = User::factory()->unapproved()->create();
@@ -37,8 +40,9 @@ final class UserPolicyTest extends TestCase
         $this->assertTrue(Gate::forUser($this->member())->denies('approve', $other));
     }
 
+    #[Test]
     #[DataProvider('ownAccountProtectedAbilities')]
-    public function testAbilityOnOtherAccountRequiresPermission(string $ability): void
+    public function abilityOnOtherAccountRequiresPermission(string $ability): void
     {
         $this->seed(RoleSeeder::class);
         $other = User::factory()->create();
@@ -47,8 +51,9 @@ final class UserPolicyTest extends TestCase
         $this->assertTrue(Gate::forUser($this->member())->denies($ability, $other));
     }
 
+    #[Test]
     #[DataProvider('ownAccountProtectedAbilities')]
-    public function testAbilityOnOwnAccountIsDeniedDespitePermission(string $ability): void
+    public function abilityOnOwnAccountIsDeniedDespitePermission(string $ability): void
     {
         $this->seed(RoleSeeder::class);
         $admin = $this->admin();
@@ -60,7 +65,8 @@ final class UserPolicyTest extends TestCase
      * Die Liste fragt ohne Konto, ob sie den Rollendialog anbietet. Mit dem Konto schriebe ihre eigene Zeile
      * bei jeder Darstellung eine Ablehnung ins Audit-Log.
      */
-    public function testAssignRolesWithoutAccountRequiresOnlyPermissionAndIsNotLogged(): void
+    #[Test]
+    public function assignRolesWithoutAccountRequiresOnlyPermissionAndIsNotLogged(): void
     {
         $this->seed(RoleSeeder::class);
 
@@ -69,7 +75,8 @@ final class UserPolicyTest extends TestCase
         $this->assertSame([], $this->authorizationDenials());
     }
 
-    public function testDeleteWithoutAccountRequiresOnlyPermissionAndIsNotLogged(): void
+    #[Test]
+    public function deleteWithoutAccountRequiresOnlyPermissionAndIsNotLogged(): void
     {
         $this->seed(RoleSeeder::class);
 
@@ -82,12 +89,14 @@ final class UserPolicyTest extends TestCase
      * Ohne gelaufenen Seeder fehlen die Rechte in der Datenbank. Die Navigation fragt `viewAny` auf
      * jeder Seite ab, eine Exception legte also die ganze Oberfläche lahm.
      */
-    public function testMissingPermissionDeniesInsteadOfThrowing(): void
+    #[Test]
+    public function missingPermissionDeniesInsteadOfThrowing(): void
     {
         $this->assertTrue(Gate::forUser(User::factory()->create())->denies('viewAny', User::class));
     }
 
-    public function testDenialOnAccountIsLogged(): void
+    #[Test]
+    public function denialOnAccountIsLogged(): void
     {
         $this->seed(RoleSeeder::class);
         $member = $this->member();
@@ -107,7 +116,8 @@ final class UserPolicyTest extends TestCase
      * Die Navigation blendet den Eintrag per `@can('viewAny', User::class)` aus. Das ist kein
      * Zugriffsversuch und darf das Log nicht bei jedem Seitenaufruf füllen.
      */
-    public function testDeniedViewAnyIsNotLogged(): void
+    #[Test]
+    public function deniedViewAnyIsNotLogged(): void
     {
         $this->seed(RoleSeeder::class);
 

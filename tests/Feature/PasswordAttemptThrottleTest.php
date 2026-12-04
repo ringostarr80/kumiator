@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use Livewire\Livewire;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\InsertsSessions;
 use Tests\TestCase;
 
@@ -38,7 +39,8 @@ final class PasswordAttemptThrottleTest extends TestCase
     private const int ALLOWED_ATTEMPTS = 5;
 
     /** Die Bestätigung im Dialog bleibt Jetstreams; das Projekt ändert nur, wann er aufgeht. */
-    public function testTheConfirmationDialogRejectsEvenTheCorrectPasswordAfterTheLimit(): void
+    #[Test]
+    public function theConfirmationDialogRejectsEvenTheCorrectPasswordAfterTheLimit(): void
     {
         $this->actingAs(User::factory()->create());
         $component = Livewire::test(TwoFactorAuthenticationForm::class);
@@ -57,7 +59,8 @@ final class PasswordAttemptThrottleTest extends TestCase
     }
 
     /** Sonst meldete fünfmal Enter auf das leere Feld den Eigentümer überall ab. */
-    public function testEmptyConfirmationsInTheDialogDoNotCount(): void
+    #[Test]
+    public function emptyConfirmationsInTheDialogDoNotCount(): void
     {
         $this->actingAs(User::factory()->create());
         $component = Livewire::test(TwoFactorAuthenticationForm::class)
@@ -76,7 +79,8 @@ final class PasswordAttemptThrottleTest extends TestCase
     }
 
     /** Kein Passwort kann nur aus Leerzeichen bestehen, ein Vergleich damit rät nichts. */
-    public function testWhitespaceConfirmationsInTheDialogDoNotCount(): void
+    #[Test]
+    public function whitespaceConfirmationsInTheDialogDoNotCount(): void
     {
         $this->actingAs(User::factory()->create());
         $component = Livewire::test(TwoFactorAuthenticationForm::class)
@@ -95,7 +99,8 @@ final class PasswordAttemptThrottleTest extends TestCase
         $this->assertNotNull(session('auth.password_confirmed_at'));
     }
 
-    public function testTheConfirmationPageNamesTheLockInsteadOfAWrongPassword(): void
+    #[Test]
+    public function theConfirmationPageNamesTheLockInsteadOfAWrongPassword(): void
     {
         $this->actingAs(User::factory()->create());
         $this->exhaustAttemptsOnTheConfirmationPage();
@@ -114,7 +119,8 @@ final class PasswordAttemptThrottleTest extends TestCase
      * Bliebe die ratende Sitzung angemeldet, wartete sie das Fenster ab und riete
      * weiter.
      */
-    public function testTheLockLogsTheGuessingSessionOut(): void
+    #[Test]
+    public function theLockLogsTheGuessingSessionOut(): void
     {
         $this->logIn(User::factory()->create());
 
@@ -125,7 +131,8 @@ final class PasswordAttemptThrottleTest extends TestCase
     }
 
     /** Mit dem Cookie holte sich der Angreifer sonst gleich die nächste Sitzung. */
-    public function testTheLockVoidsEveryRecallerCookie(): void
+    #[Test]
+    public function theLockVoidsEveryRecallerCookie(): void
     {
         $this->actingAs($user = User::factory()->create(['remember_token' => $stolen = Str::random(60)]));
 
@@ -140,7 +147,8 @@ final class PasswordAttemptThrottleTest extends TestCase
      * Der neue Token ist keine Bearbeitung des Kontos, Laravels eigene Rotation
      * beim Logout lässt den Zeitstempel ebenso stehen.
      */
-    public function testTheLockLeavesTheLastChangeOfTheAccountAlone(): void
+    #[Test]
+    public function theLockLeavesTheLastChangeOfTheAccountAlone(): void
     {
         $lastChange = '2026-01-01 12:00:00';
         $this->actingAs($user = User::factory()->create(['updated_at' => $lastChange]));
@@ -151,7 +159,8 @@ final class PasswordAttemptThrottleTest extends TestCase
     }
 
     /** Entwertet ist er schon, der Browser schickte ihn sonst aber weiter mit. */
-    public function testTheLockClearsTheRecallerCookieOfTheGuessingBrowser(): void
+    #[Test]
+    public function theLockClearsTheRecallerCookieOfTheGuessingBrowser(): void
     {
         $guard = Auth::guard('web');
         $this->assertInstanceOf(SessionGuard::class, $guard);
@@ -169,7 +178,8 @@ final class PasswordAttemptThrottleTest extends TestCase
      * Im Dialog ist der Default-Guard Sanctums `RequestGuard`: Livewire zieht
      * `auth:sanctum` der Profilseite auf seinen Update-Request nach.
      */
-    public function testTheLockInTheDialogClearsTheRecallerCookieAsWell(): void
+    #[Test]
+    public function theLockInTheDialogClearsTheRecallerCookieAsWell(): void
     {
         $guard = Auth::guard('web');
         $this->assertInstanceOf(SessionGuard::class, $guard);
@@ -188,7 +198,8 @@ final class PasswordAttemptThrottleTest extends TestCase
      * Ein Angreifer kann mehrere Sitzungen halten, und nichts unterscheidet die
      * ratende von der des Eigentümers.
      */
-    public function testTheLockEndsEveryOtherSessionOfTheAccount(): void
+    #[Test]
+    public function theLockEndsEveryOtherSessionOfTheAccount(): void
     {
         Config::set('session.driver', 'database');
         $this->actingAs($user = User::factory()->create());
@@ -201,7 +212,8 @@ final class PasswordAttemptThrottleTest extends TestCase
         $this->assertSame(1, DB::table('sessions')->where('id', 'other-account')->count());
     }
 
-    public function testTheLockIsRecordedInTheAuditLog(): void
+    #[Test]
+    public function theLockIsRecordedInTheAuditLog(): void
     {
         $this->actingAs($user = User::factory()->create());
 
@@ -222,7 +234,8 @@ final class PasswordAttemptThrottleTest extends TestCase
      * jedem anderen endet eine Sitzung erst mit ihrem eigenen Versuch über der
      * Grenze.
      */
-    public function testAnAttemptAboveTheLimitFromANewSessionLogsItOutAsWell(): void
+    #[Test]
+    public function anAttemptAboveTheLimitFromANewSessionLogsItOutAsWell(): void
     {
         $user = User::factory()->create();
         $this->logIn($user);
@@ -237,7 +250,8 @@ final class PasswordAttemptThrottleTest extends TestCase
         $this->assertGuest('web');
     }
 
-    public function testThePasswordChangeRejectsEvenTheCorrectPasswordAfterTheLimit(): void
+    #[Test]
+    public function thePasswordChangeRejectsEvenTheCorrectPasswordAfterTheLimit(): void
     {
         $this->actingAs($user = User::factory()->create());
 
@@ -259,7 +273,8 @@ final class PasswordAttemptThrottleTest extends TestCase
      * Getrennte Zähler vervielfachten die Versuche um die Zahl der Wege; der
      * Dialog und das Formular zählen deshalb gemeinsam.
      */
-    public function testFailedConfirmationsAlsoLockTheEmailChange(): void
+    #[Test]
+    public function failedConfirmationsAlsoLockTheEmailChange(): void
     {
         Notification::fake();
         $this->actingAs($user = User::factory()->create(['email' => 'original@example.com']));
@@ -277,7 +292,8 @@ final class PasswordAttemptThrottleTest extends TestCase
         $this->assertNull($user->fresh()?->pending_email);
     }
 
-    public function testTheLivewirePasswordFormSharesTheLock(): void
+    #[Test]
+    public function theLivewirePasswordFormSharesTheLock(): void
     {
         $this->actingAs(User::factory()->create());
         $this->exhaustAttemptsOnTheConfirmationPage();
@@ -293,7 +309,8 @@ final class PasswordAttemptThrottleTest extends TestCase
      * Sitzung nicht frisch bestätigt ist — ein Treffer belegt dort ein
      * abgephishtes Passwort und verdient dieselbe Grenze.
      */
-    public function testGuessesAtAnAccountWithoutPasswordLoginCountAsWell(): void
+    #[Test]
+    public function guessesAtAnAccountWithoutPasswordLoginCountAsWell(): void
     {
         $this->actingAs(User::factory()->create(['password_login_disabled_at' => now()]));
 
@@ -313,7 +330,8 @@ final class PasswordAttemptThrottleTest extends TestCase
      * Wer das Passwort nennt, rät nicht. Sonst sperrte sich der Eigentümer aus,
      * während er an den Regeln für das neue Passwort scheitert.
      */
-    public function testCorrectPasswordsDoNotCountWhenTheNewOneIsRejected(): void
+    #[Test]
+    public function correctPasswordsDoNotCountWhenTheNewOneIsRejected(): void
     {
         $this->actingAs($user = User::factory()->create());
         $mistypedConfirmation = ['password_confirmation' => 'mistyped'] + $this->passwordChange(self::PASSWORD);
@@ -330,7 +348,8 @@ final class PasswordAttemptThrottleTest extends TestCase
         $this->assertTrue(Hash::check('brand-new-password', (string) $user->fresh()?->password));
     }
 
-    public function testCorrectConfirmationsDoNotCount(): void
+    #[Test]
+    public function correctConfirmationsDoNotCount(): void
     {
         $this->actingAs(User::factory()->create());
 
@@ -344,7 +363,8 @@ final class PasswordAttemptThrottleTest extends TestCase
      * Zurückgebucht, nicht zurückgesetzt: Ein Treffer des Eigentümers löschte
      * sonst die Fehlversuche einer ratenden Sitzung daneben.
      */
-    public function testAHitDoesNotForgiveEarlierFailures(): void
+    #[Test]
+    public function aHitDoesNotForgiveEarlierFailures(): void
     {
         $this->actingAs(User::factory()->create());
 
@@ -363,7 +383,8 @@ final class PasswordAttemptThrottleTest extends TestCase
     }
 
     /** Ein Treffer bleibt ein Treffer, auch wo das Passwort nicht mehr anmeldet. */
-    public function testCorrectPasswordsAtAnAccountWithoutPasswordLoginDoNotCountEither(): void
+    #[Test]
+    public function correctPasswordsAtAnAccountWithoutPasswordLoginDoNotCountEither(): void
     {
         $this->actingAs(User::factory()->create(['password_login_disabled_at' => now()]));
 
@@ -376,7 +397,8 @@ final class PasswordAttemptThrottleTest extends TestCase
         }
     }
 
-    public function testTheLockOnlyAffectsTheGuessedAccount(): void
+    #[Test]
+    public function theLockOnlyAffectsTheGuessedAccount(): void
     {
         $this->actingAs(User::factory()->create());
         $this->exhaustAttemptsOnTheConfirmationPage();
@@ -389,7 +411,8 @@ final class PasswordAttemptThrottleTest extends TestCase
     }
 
     /** Sonst bliebe das Konto nach fünf Fehlern auch für den Eigentümer ohne Passwortprüfung. */
-    public function testTheLockEndsWithTheWindow(): void
+    #[Test]
+    public function theLockEndsWithTheWindow(): void
     {
         $this->actingAs($user = User::factory()->create());
         $this->lockTheAccountOnTheConfirmationPage();

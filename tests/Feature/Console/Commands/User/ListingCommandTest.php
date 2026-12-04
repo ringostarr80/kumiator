@@ -9,6 +9,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Testing\PendingCommand;
+use PHPUnit\Framework\Attributes\Test;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
@@ -20,7 +21,8 @@ final class ListingCommandTest extends TestCase
     private const string DATETIME_FORMAT = 'd.m.Y H:i';
     private const string DELETED_USER_NAME = 'Deleted User';
 
-    public function testUsersAreListed(): void
+    #[Test]
+    public function usersAreListed(): void
     {
         $role = Role::findOrCreate(RoleName::ADMIN->value);
         $user = User::factory()->create([
@@ -58,7 +60,8 @@ final class ListingCommandTest extends TestCase
             ->run();
     }
 
-    public function testUserWithoutRoleShowsDash(): void
+    #[Test]
+    public function userWithoutRoleShowsDash(): void
     {
         $user = User::factory()->create(['name' => 'Jane Doe']);
 
@@ -90,7 +93,8 @@ final class ListingCommandTest extends TestCase
             ->run();
     }
 
-    public function testUserWithSeveralRolesShowsAllSortedByName(): void
+    #[Test]
+    public function userWithSeveralRolesShowsAllSortedByName(): void
     {
         // `member` zuerst angelegt und zugewiesen, damit die Reihenfolge aus der
         // Datenbank nicht zufällig schon die sortierte ist.
@@ -127,7 +131,8 @@ final class ListingCommandTest extends TestCase
             ->run();
     }
 
-    public function testUnverifiedUserShowsCross(): void
+    #[Test]
+    public function unverifiedUserShowsCross(): void
     {
         $user = User::factory()->unverified()->create(['name' => 'Unverified User']);
 
@@ -159,7 +164,8 @@ final class ListingCommandTest extends TestCase
             ->run();
     }
 
-    public function testUnapprovedUserShowsCross(): void
+    #[Test]
+    public function unapprovedUserShowsCross(): void
     {
         $user = User::factory()->unapproved()->create(['name' => 'Unapproved User']);
 
@@ -191,7 +197,8 @@ final class ListingCommandTest extends TestCase
             ->run();
     }
 
-    public function testNoUsersShowsInfoMessage(): void
+    #[Test]
+    public function noUsersShowsInfoMessage(): void
     {
         $command = $this->artisan('user:list');
         $this->assertInstanceOf(PendingCommand::class, $command);
@@ -203,7 +210,8 @@ final class ListingCommandTest extends TestCase
             ->run();
     }
 
-    public function testSoftDeletedUsersAreHiddenByDefault(): void
+    #[Test]
+    public function softDeletedUsersAreHiddenByDefault(): void
     {
         User::factory()->create(['name' => self::ACTIVE_USER_NAME]);
         $deleted = User::factory()->create(['name' => self::DELETED_USER_NAME]);
@@ -219,7 +227,8 @@ final class ListingCommandTest extends TestCase
             ->run();
     }
 
-    public function testWithTrashedFlagShowsActiveAndDeletedUsers(): void
+    #[Test]
+    public function withTrashedFlagShowsActiveAndDeletedUsers(): void
     {
         $active = User::factory()->create(['name' => self::ACTIVE_USER_NAME]);
         $deleted = User::factory()->create(['name' => self::DELETED_USER_NAME]);
@@ -266,7 +275,8 @@ final class ListingCommandTest extends TestCase
             ->run();
     }
 
-    public function testOnlyTrashedFlagShowsOnlyDeletedUsers(): void
+    #[Test]
+    public function onlyTrashedFlagShowsOnlyDeletedUsers(): void
     {
         User::factory()->create(['name' => self::ACTIVE_USER_NAME]);
         $deleted = User::factory()->create(['name' => self::DELETED_USER_NAME]);
@@ -310,7 +320,8 @@ final class ListingCommandTest extends TestCase
      * oder Formatter-Tags darin verfälschten die Liste, nach der der Admin
      * Konten freigibt.
      */
-    public function testUserDataCannotControlTheTerminal(): void
+    #[Test]
+    public function userDataCannotControlTheTerminal(): void
     {
         User::factory()->create([
             'name' => "\u{2066}<href=https://evil.test>Opfer</>\e[2K\u{202E}",

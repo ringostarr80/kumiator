@@ -11,6 +11,7 @@ use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
@@ -27,7 +28,8 @@ final class PasswordConfirmationModalTest extends TestCase
      * Titel und Einleitungstext versprächen sonst einen Nachweis, den dort
      * niemand mehr führen kann.
      */
-    public function testTheDialogNamesTheWayOutWhenNeitherMethodIsLeft(): void
+    #[Test]
+    public function theDialogNamesTheWayOutWhenNeitherMethodIsLeft(): void
     {
         $user = User::factory()->create(['password_login_disabled_at' => now()]);
 
@@ -43,7 +45,8 @@ final class PasswordConfirmationModalTest extends TestCase
      * Solange ein Passkey bleibt, führt der Dialog weiter zur Bestätigung — aber
      * nicht mehr über das Passwort, und so darf auch der Titel es nicht nennen.
      */
-    public function testTheDialogKeepsItsUsualTextWhileAPasskeyRemains(): void
+    #[Test]
+    public function theDialogKeepsItsUsualTextWhileAPasskeyRemains(): void
     {
         $user = User::factory()->create(['password_login_disabled_at' => now()]);
         PasskeyCredential::factory()->for($user)->create();
@@ -60,7 +63,8 @@ final class PasswordConfirmationModalTest extends TestCase
      * Steht der Passkey-Knopf neben dem Passwortfeld, darf der Text nicht allein
      * das Passwort verlangen — er widerspräche dem Knopf direkt darunter.
      */
-    public function testTheDialogAsksForProofInsteadOfThePasswordWhenBothWaysAreOffered(): void
+    #[Test]
+    public function theDialogAsksForProofInsteadOfThePasswordWhenBothWaysAreOffered(): void
     {
         $user = User::factory()->create();
         PasskeyCredential::factory()->for($user)->create();
@@ -76,7 +80,8 @@ final class PasswordConfirmationModalTest extends TestCase
     }
 
     /** Ist das Passwort der einzige Weg, dürfen Titel und Text es weiter beim Namen nennen. */
-    public function testTheDialogStillAsksForThePasswordWhileItIsTheOnlyWay(): void
+    #[Test]
+    public function theDialogStillAsksForThePasswordWhileItIsTheOnlyWay(): void
     {
         $user = User::factory()->create();
 
@@ -93,7 +98,8 @@ final class PasswordConfirmationModalTest extends TestCase
      * Einbettungen stellen dieselbe Frage an dasselbe Konto. Beantwortet sie
      * jede für sich, wächst die Zahl der Abfragen mit der Zahl der Formulare.
      */
-    public function testTheProfilePageAsksOnceWhetherAPasskeyExists(): void
+    #[Test]
+    public function theProfilePageAsksOnceWhetherAPasskeyExists(): void
     {
         $user = User::factory()->create(['password_login_disabled_at' => now()]);
         PasskeyCredential::factory()->for($user)->create();

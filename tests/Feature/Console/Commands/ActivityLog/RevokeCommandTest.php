@@ -9,6 +9,7 @@ use App\Models\User;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\PendingCommand;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 final class RevokeCommandTest extends TestCase
@@ -18,7 +19,8 @@ final class RevokeCommandTest extends TestCase
     private const string TEST_EMAIL = 'auditor@example.com';
     private const string TEST_NAME = 'Aud Itor';
 
-    public function testRevokeRemovesViewPermission(): void
+    #[Test]
+    public function revokeRemovesViewPermission(): void
     {
         $user = User::factory()->create([
             'name' => self::TEST_NAME,
@@ -38,7 +40,8 @@ final class RevokeCommandTest extends TestCase
         $this->assertFalse($user->fresh()?->hasDirectPermission('activity-log.view'));
     }
 
-    public function testRevokeWritesPermissionDetachedAuditEntry(): void
+    #[Test]
+    public function revokeWritesPermissionDetachedAuditEntry(): void
     {
         $user = User::factory()->create([
             'name' => self::TEST_NAME,
@@ -70,7 +73,8 @@ final class RevokeCommandTest extends TestCase
         $this->assertSame(['activity-log.view'], $properties['permissions'] ?? null);
     }
 
-    public function testRevokingFromUserWithoutGrantIsANoOpWithHint(): void
+    #[Test]
+    public function revokingFromUserWithoutGrantIsANoOpWithHint(): void
     {
         User::factory()->create([
             'name' => self::TEST_NAME,
@@ -98,7 +102,8 @@ final class RevokeCommandTest extends TestCase
         );
     }
 
-    public function testRevokeForNonExistentUserFails(): void
+    #[Test]
+    public function revokeForNonExistentUserFails(): void
     {
         $command = $this->artisan('activity-log:revoke');
         $this->assertInstanceOf(PendingCommand::class, $command);

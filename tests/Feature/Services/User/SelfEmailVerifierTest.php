@@ -11,6 +11,7 @@ use App\Services\User\Exceptions\SelfEmailVerificationFailedException;
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
@@ -25,7 +26,8 @@ final class SelfEmailVerifierTest extends TestCase
 
     private SelfEmailVerifierContract $service;
 
-    public function testVerifySetsEmailVerifiedAtAndDispatchesVerifiedEvent(): void
+    #[Test]
+    public function verifySetsEmailVerifiedAtAndDispatchesVerifiedEvent(): void
     {
         Event::fake([Verified::class]);
         $user = User::factory()->unverified()->create();
@@ -46,7 +48,8 @@ final class SelfEmailVerifierTest extends TestCase
         );
     }
 
-    public function testVerifyWithUnknownUserIdThrowsAndWritesAnonymousFailureAudit(): void
+    #[Test]
+    public function verifyWithUnknownUserIdThrowsAndWritesAnonymousFailureAudit(): void
     {
         Activity::query()->delete();
 
@@ -72,7 +75,8 @@ final class SelfEmailVerifierTest extends TestCase
         $this->assertSame(999_999, $properties['attempted_user_id'] ?? null);
     }
 
-    public function testVerifyWithHashMismatchThrowsAndAuditCarriesPerformedOnUser(): void
+    #[Test]
+    public function verifyWithHashMismatchThrowsAndAuditCarriesPerformedOnUser(): void
     {
         $user = User::factory()->unverified()->create();
         $userId = $user->id;
@@ -106,9 +110,10 @@ final class SelfEmailVerifierTest extends TestCase
      * `Auth::user()` — ohne `causedByAnonymous()` würde Spatie's
      * `CauserResolver` diesen User als Default-Causer eintragen. Dieser
      * Test fixiert die Anonymisierung der Failure-Audits gegen genau diesen
-     * Fall (Symmetrie zu {@see UserEmailVerifierTest::testVerifyStaysAnonymousEvenWhenAuthUserIsSet}).
+     * Fall.
      */
-    public function testFailureAuditStaysAnonymousEvenWhenAuthUserIsSet(): void
+    #[Test]
+    public function failureAuditStaysAnonymousEvenWhenAuthUserIsSet(): void
     {
         $someone = User::factory()->create();
         $this->actingAs($someone);

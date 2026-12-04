@@ -11,6 +11,7 @@ use App\Repositories\PasskeyCredentialRepository;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use ParagonIE\ConstantTime\Base64UrlSafe;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 final class PasskeyCredentialRepositoryTest extends TestCase
@@ -19,7 +20,8 @@ final class PasskeyCredentialRepositoryTest extends TestCase
 
     private PasskeyCredentialRepository $repository;
 
-    public function testFindByUuidOrFailReturnsModelForKnownUuid(): void
+    #[Test]
+    public function findByUuidOrFailReturnsModelForKnownUuid(): void
     {
         $model = PasskeyCredential::factory()->create();
 
@@ -28,21 +30,24 @@ final class PasskeyCredentialRepositoryTest extends TestCase
         $this->assertSame($model->id, $result->id);
     }
 
-    public function testFindByUuidOrFailThrowsForUnknownUuid(): void
+    #[Test]
+    public function findByUuidOrFailThrowsForUnknownUuid(): void
     {
         $this->expectException(ModelNotFoundException::class);
 
         $this->repository->findByUuidOrFail('00000000-0000-0000-0000-000000000000');
     }
 
-    public function testFindByCredentialIdReturnsNullForUnknownId(): void
+    #[Test]
+    public function findByCredentialIdReturnsNullForUnknownId(): void
     {
         $result = $this->repository->findByCredentialId('unknown-id');
 
         $this->assertNull($result);
     }
 
-    public function testFindByCredentialIdReturnsModelForKnownId(): void
+    #[Test]
+    public function findByCredentialIdReturnsModelForKnownId(): void
     {
         $passkey = PasskeyCredential::factory()->create();
 
@@ -58,7 +63,8 @@ final class PasskeyCredentialRepositoryTest extends TestCase
      * Faltete die Spalte sie zusammen, scheiterte der zweite am Unique-Index, und
      * der Lookup bei der Anmeldung fände womöglich den falschen.
      */
-    public function testFindByCredentialIdTellsApartIdsThatDifferOnlyInCase(): void
+    #[Test]
+    public function findByCredentialIdTellsApartIdsThatDifferOnlyInCase(): void
     {
         $lower = PasskeyCredential::factory()->create(['credential_id' => 'abc-credential']);
         $upper = PasskeyCredential::factory()->create(['credential_id' => 'ABC-credential']);
@@ -67,7 +73,8 @@ final class PasskeyCredentialRepositoryTest extends TestCase
         $this->assertSame($upper->id, $this->repository->findByCredentialId('ABC-credential')?->id);
     }
 
-    public function testFindAllForUserReturnsOnlyUserCredentials(): void
+    #[Test]
+    public function findAllForUserReturnsOnlyUserCredentials(): void
     {
         $user = User::factory()->create();
         $other = User::factory()->create();
@@ -80,7 +87,8 @@ final class PasskeyCredentialRepositoryTest extends TestCase
         $this->assertCount(2, $result);
     }
 
-    public function testFindAllForUserReturnsNewestFirst(): void
+    #[Test]
+    public function findAllForUserReturnsNewestFirst(): void
     {
         $user = User::factory()->create();
         $old = PasskeyCredential::factory()->for($user)->create(['created_at' => now()->subDay()]);
@@ -93,7 +101,8 @@ final class PasskeyCredentialRepositoryTest extends TestCase
         $this->assertSame($old->id, $result->get(1)?->id);
     }
 
-    public function testSaveNewCredentialPersistsRecord(): void
+    #[Test]
+    public function saveNewCredentialPersistsRecord(): void
     {
         $user = User::factory()->create();
         $data = $this->buildNewCredentialData();
@@ -112,7 +121,8 @@ final class PasskeyCredentialRepositoryTest extends TestCase
         $this->assertDatabaseHas('passkey_credentials', ['user_id' => $user->id]);
     }
 
-    public function testSaveNewCredentialStoresSerializedJson(): void
+    #[Test]
+    public function saveNewCredentialStoresSerializedJson(): void
     {
         $user = User::factory()->create();
         $data = $this->buildNewCredentialData();
@@ -131,7 +141,8 @@ final class PasskeyCredentialRepositoryTest extends TestCase
      * Passkeys beim Speichern. SQLite setzt die Länge nicht durch, die Probe gilt
      * MariaDB und PostgreSQL.
      */
-    public function testSaveNewCredentialKeepsTheLongestIdTheLibraryAccepts(): void
+    #[Test]
+    public function saveNewCredentialKeepsTheLongestIdTheLibraryAccepts(): void
     {
         $credentialId = Base64UrlSafe::encodeUnpadded(random_bytes(1_023));
 
@@ -144,7 +155,8 @@ final class PasskeyCredentialRepositoryTest extends TestCase
         $this->assertSame($credentialId, $this->repository->findByCredentialId($credentialId)?->credential_id);
     }
 
-    public function testUpdateAfterAuthenticationUpdatesCounter(): void
+    #[Test]
+    public function updateAfterAuthenticationUpdatesCounter(): void
     {
         $user = User::factory()->create();
         $data = $this->buildNewCredentialData();
@@ -158,7 +170,8 @@ final class PasskeyCredentialRepositoryTest extends TestCase
         $this->assertNotNull($model->last_used_at);
     }
 
-    public function testUpdateAfterAuthenticationUpdatesSerializedJson(): void
+    #[Test]
+    public function updateAfterAuthenticationUpdatesSerializedJson(): void
     {
         $user = User::factory()->create();
         $data = $this->buildNewCredentialData();
@@ -171,7 +184,8 @@ final class PasskeyCredentialRepositoryTest extends TestCase
         $this->assertSame($updatedJson, $this->repository->getSerializedCredentialSource($model));
     }
 
-    public function testUpdateAfterAuthenticationSetsLastUsedAtToCurrentTime(): void
+    #[Test]
+    public function updateAfterAuthenticationSetsLastUsedAtToCurrentTime(): void
     {
         $user = User::factory()->create();
         $data = $this->buildNewCredentialData();
@@ -191,7 +205,8 @@ final class PasskeyCredentialRepositoryTest extends TestCase
         );
     }
 
-    public function testUpdateAfterAuthenticationDoesNotChangeBackupEligible(): void
+    #[Test]
+    public function updateAfterAuthenticationDoesNotChangeBackupEligible(): void
     {
         $user = User::factory()->create();
         $data = $this->buildNewCredentialData(backupEligible: true);
@@ -207,7 +222,8 @@ final class PasskeyCredentialRepositoryTest extends TestCase
         $this->assertTrue($model->backup_eligible);
     }
 
-    public function testUpdateAfterAuthenticationUpdatesBackupState(): void
+    #[Test]
+    public function updateAfterAuthenticationUpdatesBackupState(): void
     {
         $user = User::factory()->create();
         $data = $this->buildNewCredentialData(backupState: false);
@@ -221,7 +237,8 @@ final class PasskeyCredentialRepositoryTest extends TestCase
         $this->assertTrue($model->backup_state);
     }
 
-    public function testGetSerializedCredentialSourceReturnsStoredJson(): void
+    #[Test]
+    public function getSerializedCredentialSourceReturnsStoredJson(): void
     {
         $user = User::factory()->create();
         $data = $this->buildNewCredentialData();
@@ -232,7 +249,8 @@ final class PasskeyCredentialRepositoryTest extends TestCase
         $this->assertSame($data->serializedCredentialSource, $result);
     }
 
-    public function testDeleteRemovesModel(): void
+    #[Test]
+    public function deleteRemovesModel(): void
     {
         $model = PasskeyCredential::factory()->create();
 
@@ -241,7 +259,8 @@ final class PasskeyCredentialRepositoryTest extends TestCase
         $this->assertModelMissing($model);
     }
 
-    public function testCountForUserCountsOnlyThePasskeysOfThatUser(): void
+    #[Test]
+    public function countForUserCountsOnlyThePasskeysOfThatUser(): void
     {
         $user = User::factory()->create();
         PasskeyCredential::factory()->for($user)->count(2)->create();

@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Tests\Unit;
 
 use App\Services\Upload\UploadLimitResolver;
+use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Tests\TestCase;
 
 final class UploadLimitResolverTest extends TestCase
 {
-    public function testApplicationConfigWinsWhenItIsTheSmallestLimit(): void
+    #[Test]
+    public function applicationConfigWinsWhenItIsTheSmallestLimit(): void
     {
         // 1 KB liegt garantiert unter den PHP- und Livewire-Limits.
         config(['jetstream.profile_photo_max_kilobytes' => 1]);
@@ -22,7 +24,8 @@ final class UploadLimitResolverTest extends TestCase
         $this->assertSame(1, $limit->kilobytes());
     }
 
-    public function testLivewireTemporaryUploadLimitWinsWhenItIsTheSmallest(): void
+    #[Test]
+    public function livewireTemporaryUploadLimitWinsWhenItIsTheSmallest(): void
     {
         config(['jetstream.profile_photo_max_kilobytes' => 1_048_576]); // 1 GB
         config(['livewire.temporary_file_upload.rules' => ['required', 'file', 'max:5']]);
@@ -33,7 +36,8 @@ final class UploadLimitResolverTest extends TestCase
         $this->assertTrue($limit->constrainedByServer);
     }
 
-    public function testPhpIniLimitWinsWhenAppAndLivewireLimitsAreLarger(): void
+    #[Test]
+    public function phpIniLimitWinsWhenAppAndLivewireLimitsAreLarger(): void
     {
         config(['jetstream.profile_photo_max_kilobytes' => 1_048_576]); // 1 GB
         // Keine `max:`-Regel → Livewire-Schicht fällt aus der Minimum-Bildung.
@@ -49,7 +53,8 @@ final class UploadLimitResolverTest extends TestCase
      * Mit `max:0` lehnt Livewire jeden Upload ab. Das Formular soll dann kein Limit versprechen,
      * das nicht gilt.
      */
-    public function testLivewireLimitOfZeroIsPassedOn(): void
+    #[Test]
+    public function livewireLimitOfZeroIsPassedOn(): void
     {
         config(['jetstream.profile_photo_max_kilobytes' => 1_048_576]); // 1 GB
         config(['livewire.temporary_file_upload.rules' => ['required', 'file', 'max:0']]);
@@ -60,7 +65,8 @@ final class UploadLimitResolverTest extends TestCase
         $this->assertTrue($limit->constrainedByServer);
     }
 
-    public function testLivewireDefaultLimitAppliesWhenRulesAreNotConfigured(): void
+    #[Test]
+    public function livewireDefaultLimitAppliesWhenRulesAreNotConfigured(): void
     {
         config(['jetstream.profile_photo_max_kilobytes' => 1_048_576]); // 1 GB
         config(['livewire.temporary_file_upload.rules' => null]);
@@ -73,7 +79,8 @@ final class UploadLimitResolverTest extends TestCase
         $this->assertLessThanOrEqual(12_288 * 1_024, $limit->bytes);
     }
 
-    public function testAcceptedExtensionsAreReturnedFromConfig(): void
+    #[Test]
+    public function acceptedExtensionsAreReturnedFromConfig(): void
     {
         config(['jetstream.profile_photo_accepted_extensions' => ['jpg', 'png', 'webp']]);
 
@@ -83,7 +90,8 @@ final class UploadLimitResolverTest extends TestCase
         );
     }
 
-    public function testAcceptedExtensionsAreNormalisedAndDeduplicated(): void
+    #[Test]
+    public function acceptedExtensionsAreNormalisedAndDeduplicated(): void
     {
         // Mischmasch aus Whitespace, führendem Punkt, Großschreibung, Duplikat
         // und Müll-Einträgen — alles soll defensiv bereinigt werden. Die Müll-

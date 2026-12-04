@@ -8,6 +8,7 @@ use App\Enums\ActivityEvent;
 use App\Models\Activity;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
@@ -20,7 +21,8 @@ final class AuditHashSignatureTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function testAFailedLoginDoesNotSignTheVerificationLink(): void
+    #[Test]
+    public function aFailedLoginDoesNotSignTheVerificationLink(): void
     {
         $user = User::factory()->unverified()->create();
         $url = route('verification.verify', ['id' => $user->id, 'hash' => sha1($user->email)]);

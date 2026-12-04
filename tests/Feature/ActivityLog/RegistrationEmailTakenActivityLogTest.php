@@ -9,6 +9,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Laravel\Jetstream\Jetstream;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
@@ -23,7 +24,8 @@ final class RegistrationEmailTakenActivityLogTest extends TestCase
     private const string CLIENT_IP = '203.0.113.7';
     private const string USER_AGENT = 'Mozilla/5.0 (TestAgent)';
 
-    public function testNoticeToTheOwnerIsLogged(): void
+    #[Test]
+    public function noticeToTheOwnerIsLogged(): void
     {
         Notification::fake();
         $owner = User::factory()->create();
@@ -47,7 +49,8 @@ final class RegistrationEmailTakenActivityLogTest extends TestCase
         $this->assertSame(self::USER_AGENT, $properties['user_agent'] ?? null);
     }
 
-    public function testLinkToSetThePasswordIsLogged(): void
+    #[Test]
+    public function linkToSetThePasswordIsLogged(): void
     {
         Notification::fake();
         $owner = User::factory()->unverified()->create();
@@ -57,7 +60,8 @@ final class RegistrationEmailTakenActivityLogTest extends TestCase
         $this->assertSame(1, $this->loggedAttemptsFor($owner));
     }
 
-    public function testThrottledAttemptLeavesNoEntry(): void
+    #[Test]
+    public function throttledAttemptLeavesNoEntry(): void
     {
         Notification::fake();
         $owner = User::factory()->create();
@@ -68,7 +72,8 @@ final class RegistrationEmailTakenActivityLogTest extends TestCase
         $this->assertSame(1, $this->loggedAttemptsFor($owner));
     }
 
-    public function testDepartedAccountLeavesNoEntry(): void
+    #[Test]
+    public function departedAccountLeavesNoEntry(): void
     {
         Notification::fake();
         $owner = User::factory()->create();

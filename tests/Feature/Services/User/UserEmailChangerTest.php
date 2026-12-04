@@ -25,6 +25,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\RateLimiter;
+use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
 use Tests\Support\SeedsPendingEmailChange;
 use Tests\TestCase;
@@ -57,7 +58,8 @@ final class UserEmailChangerTest extends TestCase
     // `use (&$var)` by reference erlaubt).
     private bool $raceTargetInjected = false;
 
-    public function testRequestChangePersistsPendingFieldsAndSendsBothMails(): void
+    #[Test]
+    public function requestChangePersistsPendingFieldsAndSendsBothMails(): void
     {
         Notification::fake();
         $user = User::factory()->create([
@@ -106,7 +108,8 @@ final class UserEmailChangerTest extends TestCase
      * darum zum Antragszeitpunkt als String eingefroren werden
      * (`Notification::route('mail', $user->email)`) — genau wie die Confirm-Mail.
      */
-    public function testRequestChangeFreezesOldEmailForWarningMailInsteadOfRoutingViaModel(): void
+    #[Test]
+    public function requestChangeFreezesOldEmailForWarningMailInsteadOfRoutingViaModel(): void
     {
         Notification::fake();
         $user = User::factory()->create(['email' => self::OLD_EMAIL]);
@@ -121,7 +124,8 @@ final class UserEmailChangerTest extends TestCase
         Notification::assertNotSentTo($user, EmailChangeRequestedNotification::class);
     }
 
-    public function testRequestChangeToTakenEmailNotifiesTheHolderInsteadOfSendingTheLink(): void
+    #[Test]
+    public function requestChangeToTakenEmailNotifiesTheHolderInsteadOfSendingTheLink(): void
     {
         Notification::fake();
         $holder = User::factory()->create(['email' => self::TAKEN_EMAIL]);
@@ -135,7 +139,8 @@ final class UserEmailChangerTest extends TestCase
         $this->assertWarningMailSentToOldEmail();
     }
 
-    public function testRequestChangeTellsTheHolderAtMostOncePerHour(): void
+    #[Test]
+    public function requestChangeTellsTheHolderAtMostOncePerHour(): void
     {
         Notification::fake();
         $holder = User::factory()->create(['email' => self::TAKEN_EMAIL]);
@@ -158,7 +163,8 @@ final class UserEmailChangerTest extends TestCase
      * Sonst schaltete ein Hinweis an einen Inhaber die Hinweise an alle anderen
      * eine Stunde lang stumm.
      */
-    public function testHolderNoticeLimitAppliesPerHolder(): void
+    #[Test]
+    public function holderNoticeLimitAppliesPerHolder(): void
     {
         Notification::fake();
         $holder = User::factory()->create(['email' => self::TAKEN_EMAIL]);
@@ -172,7 +178,8 @@ final class UserEmailChangerTest extends TestCase
         Notification::assertSentTo($otherHolder, EmailChangeTargetTakenNotification::class);
     }
 
-    public function testConcurrentRequestsTellTheHolderOnlyOnce(): void
+    #[Test]
+    public function concurrentRequestsTellTheHolderOnlyOnce(): void
     {
         Notification::fake();
         // Der `array`-Store der Tests zählt nicht atomar hoch, der
@@ -207,7 +214,8 @@ final class UserEmailChangerTest extends TestCase
         Notification::assertSentToTimes($holder, EmailChangeTargetTakenNotification::class, 1);
     }
 
-    public function testRequestChangeToEmailOfDepartedAccountSendsNothingThere(): void
+    #[Test]
+    public function requestChangeToEmailOfDepartedAccountSendsNothingThere(): void
     {
         Notification::fake();
         $holder = User::factory()->create(['email' => self::TAKEN_EMAIL]);
@@ -226,7 +234,8 @@ final class UserEmailChangerTest extends TestCase
      * die Suche nur über die Normalform, sonst ginge der Confirm-Link mit dem
      * Namen des Antragstellers an den Inhaber.
      */
-    public function testRequestChangeFindsTheHolderOfANonNormalizedAddress(): void
+    #[Test]
+    public function requestChangeFindsTheHolderOfANonNormalizedAddress(): void
     {
         Notification::fake();
         $holder = User::factory()->create(['email' => 'müller@example.com']);
@@ -238,7 +247,8 @@ final class UserEmailChangerTest extends TestCase
         Notification::assertNotSentTo(new AnonymousNotifiable(), VerifyEmailChangeNotification::class);
     }
 
-    public function testRequestChangeWritesEmailChangeRequestedAuditWithPendingEmailHash(): void
+    #[Test]
+    public function requestChangeWritesEmailChangeRequestedAuditWithPendingEmailHash(): void
     {
         Notification::fake();
         $user = User::factory()->create(['email' => self::OLD_EMAIL]);
@@ -264,7 +274,8 @@ final class UserEmailChangerTest extends TestCase
         $this->assertArrayNotHasKey('pending_email_cancel_token_hash', $properties);
     }
 
-    public function testRequestChangeIssuesActionScopedTokensPerMail(): void
+    #[Test]
+    public function requestChangeIssuesActionScopedTokensPerMail(): void
     {
         Notification::fake();
         $user = User::factory()->create(['email' => self::OLD_EMAIL]);
@@ -307,7 +318,8 @@ final class UserEmailChangerTest extends TestCase
         $this->assertNotSame($plainConfirmToken, $this->capturedToken);
     }
 
-    public function testRequestChangeOverwritesPreviousPendingTokenInvalidation(): void
+    #[Test]
+    public function requestChangeOverwritesPreviousPendingTokenInvalidation(): void
     {
         Notification::fake();
         $user = User::factory()->create();
@@ -335,7 +347,8 @@ final class UserEmailChangerTest extends TestCase
      * eigenschaftsloser Erfolgs-Eintrag — welcher der beiden Anträge
      * durchging, wäre forensisch nicht mehr entscheidbar.
      */
-    public function testRequestChangeAuditsSupersededPendingRequest(): void
+    #[Test]
+    public function requestChangeAuditsSupersededPendingRequest(): void
     {
         Notification::fake();
         $user = User::factory()->create(['email' => self::OLD_EMAIL]);
@@ -368,7 +381,8 @@ final class UserEmailChangerTest extends TestCase
         $this->assertArrayNotHasKey('pending_email', $properties);
     }
 
-    public function testRequestChangeWithoutPendingRequestWritesNoSupersededAudit(): void
+    #[Test]
+    public function requestChangeWithoutPendingRequestWritesNoSupersededAudit(): void
     {
         Notification::fake();
         $user = User::factory()->create(['email' => self::OLD_EMAIL]);
@@ -382,7 +396,8 @@ final class UserEmailChangerTest extends TestCase
         );
     }
 
-    public function testRequestChangeRollsBackPendingFieldsWhenAuditInsertFails(): void
+    #[Test]
+    public function requestChangeRollsBackPendingFieldsWhenAuditInsertFails(): void
     {
         Notification::fake();
         $user = User::factory()->create(['email' => self::OLD_EMAIL]);
@@ -410,7 +425,8 @@ final class UserEmailChangerTest extends TestCase
         Notification::assertNothingSent();
     }
 
-    public function testConfirmChangeSwapsEmailAndWritesAudit(): void
+    #[Test]
+    public function confirmChangeSwapsEmailAndWritesAudit(): void
     {
         Notification::fake();
         $user = User::factory()->create([
@@ -451,7 +467,8 @@ final class UserEmailChangerTest extends TestCase
         $this->assertSame([], $properties);
     }
 
-    public function testConfirmChangeRollsBackEmailSwapWhenAuditInsertFails(): void
+    #[Test]
+    public function confirmChangeRollsBackEmailSwapWhenAuditInsertFails(): void
     {
         Notification::fake();
         $user = User::factory()->create([
@@ -480,7 +497,8 @@ final class UserEmailChangerTest extends TestCase
         $this->assertSame(0, Activity::query()->where('event', 'email_changed')->count());
     }
 
-    public function testConfirmChangeWithUnknownTokenThrowsAndWritesNoAudit(): void
+    #[Test]
+    public function confirmChangeWithUnknownTokenThrowsAndWritesNoAudit(): void
     {
         Notification::fake();
         Activity::query()->delete();
@@ -494,7 +512,8 @@ final class UserEmailChangerTest extends TestCase
         }
     }
 
-    public function testConfirmChangeWithExpiredTokenThrowsAndClearsPendingFields(): void
+    #[Test]
+    public function confirmChangeWithExpiredTokenThrowsAndClearsPendingFields(): void
     {
         Notification::fake();
         $user = User::factory()->create(['email' => self::OLD_EMAIL]);
@@ -537,7 +556,8 @@ final class UserEmailChangerTest extends TestCase
         $this->assertArrayNotHasKey('pending_email', $properties);
     }
 
-    public function testConfirmChangeForTrashedUserThrowsTargetNotEligibleAndWritesRejectedAudit(): void
+    #[Test]
+    public function confirmChangeForTrashedUserThrowsTargetNotEligibleAndWritesRejectedAudit(): void
     {
         Notification::fake();
         $user = User::factory()->create();
@@ -573,7 +593,8 @@ final class UserEmailChangerTest extends TestCase
         );
     }
 
-    public function testConfirmChangeWithConflictThrowsAndClearsPendingFields(): void
+    #[Test]
+    public function confirmChangeWithConflictThrowsAndClearsPendingFields(): void
     {
         Notification::fake();
         User::factory()->create(['email' => self::TAKEN_EMAIL]);
@@ -610,7 +631,8 @@ final class UserEmailChangerTest extends TestCase
         $this->assertArrayNotHasKey('pending_email', $properties);
     }
 
-    public function testConfirmChangeTreatsTrashedHolderOfTargetEmailAsConflict(): void
+    #[Test]
+    public function confirmChangeTreatsTrashedHolderOfTargetEmailAsConflict(): void
     {
         Notification::fake();
         // Auch ein soft-gelöschter Halter blockiert den Tausch: er kann per
@@ -652,7 +674,8 @@ final class UserEmailChangerTest extends TestCase
         $this->assertSame(AuditEmailHasher::hash(self::TAKEN_EMAIL), $properties['pending_email_hash'] ?? null);
     }
 
-    public function testConfirmChangeTranslatesConcurrentUniqueViolationToConflict(): void
+    #[Test]
+    public function confirmChangeTranslatesConcurrentUniqueViolationToConflict(): void
     {
         Notification::fake();
         $user = User::factory()->create(['email' => self::OLD_EMAIL]);
@@ -703,7 +726,8 @@ final class UserEmailChangerTest extends TestCase
         $this->assertArrayNotHasKey('pending_email', $properties);
     }
 
-    public function testCancelChangeClearsPendingAndWritesAnonymousAudit(): void
+    #[Test]
+    public function cancelChangeClearsPendingAndWritesAnonymousAudit(): void
     {
         Notification::fake();
         $user = User::factory()->create();
@@ -733,7 +757,8 @@ final class UserEmailChangerTest extends TestCase
         $this->assertArrayNotHasKey('pending_email', $properties);
     }
 
-    public function testCancelChangeRollsBackPendingClearWhenAuditInsertFails(): void
+    #[Test]
+    public function cancelChangeRollsBackPendingClearWhenAuditInsertFails(): void
     {
         Notification::fake();
         $user = User::factory()->create();
@@ -758,7 +783,8 @@ final class UserEmailChangerTest extends TestCase
         $this->assertSame(0, Activity::query()->where('event', 'email_change_cancelled')->count());
     }
 
-    public function testCancelChangeWithUnknownTokenIsNoOp(): void
+    #[Test]
+    public function cancelChangeWithUnknownTokenIsNoOp(): void
     {
         Activity::query()->delete();
 
@@ -767,7 +793,8 @@ final class UserEmailChangerTest extends TestCase
         $this->assertSame(0, Activity::query()->count());
     }
 
-    public function testConfirmChangeRejectsCancelTokenAndWritesRejectedAudit(): void
+    #[Test]
+    public function confirmChangeRejectsCancelTokenAndWritesRejectedAudit(): void
     {
         Notification::fake();
         $user = User::factory()->create(['email' => self::OLD_EMAIL]);
@@ -808,7 +835,8 @@ final class UserEmailChangerTest extends TestCase
         $this->assertSame(0, Activity::query()->where('event', 'email_change_cancelled')->count());
     }
 
-    public function testCancelChangeIgnoresConfirmToken(): void
+    #[Test]
+    public function cancelChangeIgnoresConfirmToken(): void
     {
         Notification::fake();
         $user = User::factory()->create();
@@ -823,7 +851,8 @@ final class UserEmailChangerTest extends TestCase
         $this->assertSame(0, Activity::query()->count());
     }
 
-    public function testCancelExpiredClearsOnlyExpiredEntriesAndWritesAudit(): void
+    #[Test]
+    public function cancelExpiredClearsOnlyExpiredEntriesAndWritesAudit(): void
     {
         Notification::fake();
 

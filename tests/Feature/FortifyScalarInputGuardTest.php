@@ -7,6 +7,7 @@ namespace Tests\Feature;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Password;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
@@ -27,7 +28,8 @@ final class FortifyScalarInputGuardTest extends TestCase
     private const string PROFILE_INFORMATION_URL_PATH = '/user/profile-information';
     private const string PASSWORD_URL_PATH = '/user/password';
 
-    public function testRegisterRejectsArrayEmailInsteadOfCrashing(): void
+    #[Test]
+    public function registerRejectsArrayEmailInsteadOfCrashing(): void
     {
         $response = $this->postJson(self::REGISTER_URL_PATH, ['email' => ['case@example.com']]);
 
@@ -36,7 +38,8 @@ final class FortifyScalarInputGuardTest extends TestCase
     }
 
     /** Die Drossel des Logins liest die Adresse noch vor dem Guard. */
-    public function testLoginRejectsArrayEmailInsteadOfCrashing(): void
+    #[Test]
+    public function loginRejectsArrayEmailInsteadOfCrashing(): void
     {
         $response = $this->postJson(self::LOGIN_URL_PATH, ['email' => ['case@example.com'], 'password' => 'password']);
 
@@ -44,7 +47,8 @@ final class FortifyScalarInputGuardTest extends TestCase
         $response->assertJsonValidationErrors(['email' => __('validation.string', ['attribute' => 'email'])]);
     }
 
-    public function testResetPasswordRejectsArrayEmailInsteadOfCrashing(): void
+    #[Test]
+    public function resetPasswordRejectsArrayEmailInsteadOfCrashing(): void
     {
         $response = $this->postJson(self::RESET_PASSWORD_URL_PATH, [
             'token' => 'invented-token',
@@ -55,7 +59,8 @@ final class FortifyScalarInputGuardTest extends TestCase
         $response->assertStatus(422);
     }
 
-    public function testResetPasswordRejectsArrayTokenInsteadOfCrashing(): void
+    #[Test]
+    public function resetPasswordRejectsArrayTokenInsteadOfCrashing(): void
     {
         $user = User::factory()->create();
         // Nur mit gültiger Token-Zeile erreicht der Token den Hash-Vergleich;
@@ -71,7 +76,8 @@ final class FortifyScalarInputGuardTest extends TestCase
         $response->assertStatus(422);
     }
 
-    public function testConfirmPasswordRejectsArrayPasswordInsteadOfCrashing(): void
+    #[Test]
+    public function confirmPasswordRejectsArrayPasswordInsteadOfCrashing(): void
     {
         $user = User::factory()->create();
 
@@ -81,7 +87,8 @@ final class FortifyScalarInputGuardTest extends TestCase
         $response->assertStatus(422);
     }
 
-    public function testProfileInformationRejectsArrayEmailInsteadOfCrashing(): void
+    #[Test]
+    public function profileInformationRejectsArrayEmailInsteadOfCrashing(): void
     {
         $user = User::factory()->create();
 
@@ -91,7 +98,8 @@ final class FortifyScalarInputGuardTest extends TestCase
         $response->assertStatus(422);
     }
 
-    public function testPasswordUpdateRejectsArrayCurrentPasswordInsteadOfCrashing(): void
+    #[Test]
+    public function passwordUpdateRejectsArrayCurrentPasswordInsteadOfCrashing(): void
     {
         $user = User::factory()->create();
 
@@ -108,7 +116,8 @@ final class FortifyScalarInputGuardTest extends TestCase
      * Ohne Passwort-Login prüft eine eigene Regelkette das Feld. Auch dort muss
      * `bail` das Array vor dem Hash-Vergleich abfangen.
      */
-    public function testPasswordUpdateRejectsArrayCurrentPasswordWithoutPasswordLogin(): void
+    #[Test]
+    public function passwordUpdateRejectsArrayCurrentPasswordWithoutPasswordLogin(): void
     {
         $user = User::factory()->create(['password_login_disabled_at' => now()]);
 
@@ -121,7 +130,8 @@ final class FortifyScalarInputGuardTest extends TestCase
         $response->assertStatus(422);
     }
 
-    public function testProfileInformationRejectsArrayCurrentPasswordInsteadOfCrashing(): void
+    #[Test]
+    public function profileInformationRejectsArrayCurrentPasswordInsteadOfCrashing(): void
     {
         $user = User::factory()->create();
 

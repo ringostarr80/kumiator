@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\RateLimiter;
 use Laravel\Jetstream\Features;
 use Livewire\Livewire;
+use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\Serializer\SerializerInterface;
 use Tests\Support\ConfirmsPassword;
 use Tests\Support\VirtualAuthenticator;
@@ -25,7 +26,8 @@ final class DeleteAccountTest extends TestCase
     private const string CONFIRM_OPTIONS_URL = '/user/passkeys/confirm/options';
     private const string CONFIRM_URL = '/user/passkeys/confirm';
 
-    public function testUserAccountsCanBeDeleted(): void
+    #[Test]
+    public function userAccountsCanBeDeleted(): void
     {
         $this->skipWithoutAccountDeletion();
 
@@ -47,7 +49,8 @@ final class DeleteAccountTest extends TestCase
      * Fortifys Logout folgt `fortify.redirects.logout`. Die Löschung endet
      * ebenfalls mit der Abmeldung und nimmt dasselbe Ziel.
      */
-    public function testDeletionRedirectsToTheConfiguredLogoutTarget(): void
+    #[Test]
+    public function deletionRedirectsToTheConfiguredLogoutTarget(): void
     {
         $this->skipWithoutAccountDeletion();
 
@@ -61,7 +64,8 @@ final class DeleteAccountTest extends TestCase
             ->assertRedirect('/abgemeldet');
     }
 
-    public function testCorrectPasswordMustBeProvidedBeforeAccountCanBeDeleted(): void
+    #[Test]
+    public function correctPasswordMustBeProvidedBeforeAccountCanBeDeleted(): void
     {
         $this->skipWithoutAccountDeletion();
 
@@ -80,7 +84,8 @@ final class DeleteAccountTest extends TestCase
      * die Kontolöschung ist ein Hard-Delete und damit die folgenreichste
      * Aktion, die hinter dieser Hürde steht.
      */
-    public function testAccountCannotBeDeletedWithThePasswordWhenPasswordLoginIsDisabled(): void
+    #[Test]
+    public function accountCannotBeDeletedWithThePasswordWhenPasswordLoginIsDisabled(): void
     {
         $this->skipWithoutAccountDeletion();
 
@@ -100,7 +105,8 @@ final class DeleteAccountTest extends TestCase
      * Die Bestätigung ist die einzige Hürde vor der Löschung — ein Aufruf, der
      * den Dialog übergeht, darf sie nicht überspringen können.
      */
-    public function testAccountCannotBeDeletedWithoutAConfirmedSession(): void
+    #[Test]
+    public function accountCannotBeDeletedWithoutAConfirmedSession(): void
     {
         $this->skipWithoutAccountDeletion();
 
@@ -118,7 +124,8 @@ final class DeleteAccountTest extends TestCase
      * Nachweis aus diesem Vorgang — nicht die Bestätigung von vor Stunden, mit
      * der die übrigen Profilbereiche auskommen.
      */
-    public function testAnAgedConfirmationNoLongerReachesTheDeletion(): void
+    #[Test]
+    public function anAgedConfirmationNoLongerReachesTheDeletion(): void
     {
         $this->skipWithoutAccountDeletion();
 
@@ -137,7 +144,8 @@ final class DeleteAccountTest extends TestCase
      * `deleteUser()`, bliebe der Dialog aus und der Nutzer liefe in ein 403,
      * ohne dass ihm jemand die Bestätigung angeboten hätte.
      */
-    public function testAnAgedConfirmationReopensTheDialog(): void
+    #[Test]
+    public function anAgedConfirmationReopensTheDialog(): void
     {
         $this->skipWithoutAccountDeletion();
 
@@ -154,7 +162,8 @@ final class DeleteAccountTest extends TestCase
      * Innerhalb der Frist bleibt der Dialog aus — sonst verlangte jeder Klick
      * in diesem Bereich eine erneute Bestätigung.
      */
-    public function testAFreshConfirmationPassesTheDialog(): void
+    #[Test]
+    public function aFreshConfirmationPassesTheDialog(): void
     {
         $this->skipWithoutAccountDeletion();
 
@@ -171,7 +180,8 @@ final class DeleteAccountTest extends TestCase
      * Der Warndialog geht erst nach dem Nachweis auf — sonst stünde die letzte
      * Rückfrage vor der Hürde statt hinter ihr.
      */
-    public function testTheWarningDialogOpensOnlyAfterTheConfirmation(): void
+    #[Test]
+    public function theWarningDialogOpensOnlyAfterTheConfirmation(): void
     {
         $this->skipWithoutAccountDeletion();
 
@@ -190,7 +200,8 @@ final class DeleteAccountTest extends TestCase
      * Assertion nach und kommt damit an die Löschung — sonst bliebe ihm der
      * Weg zum eigenen „Recht auf Vergessen" über die Oberfläche versperrt.
      */
-    public function testAPasskeyConfirmationOpensTheAccountDeletion(): void
+    #[Test]
+    public function aPasskeyConfirmationOpensTheAccountDeletion(): void
     {
         $this->skipWithoutAccountDeletion();
 
@@ -224,7 +235,8 @@ final class DeleteAccountTest extends TestCase
      * muss deshalb selbst abweisen, wenn niemand angemeldet ist — sonst liefe die
      * Löschung gegen ein Konto, das es nicht gibt.
      */
-    public function testDeletingAbortsWhenNobodyIsAuthenticated(): void
+    #[Test]
+    public function deletingAbortsWhenNobodyIsAuthenticated(): void
     {
         $this->skipWithoutAccountDeletion();
 
@@ -241,7 +253,8 @@ final class DeleteAccountTest extends TestCase
      * still Jetstreams Formular — und das prüft das Passwort selbst am
      * Bestätigungspfad vorbei.
      */
-    public function testTheProfilePageAliasResolvesToThisForm(): void
+    #[Test]
+    public function theProfilePageAliasResolvesToThisForm(): void
     {
         $this->assertInstanceOf(DeleteUserForm::class, Livewire::new('profile.delete-user-form'));
     }

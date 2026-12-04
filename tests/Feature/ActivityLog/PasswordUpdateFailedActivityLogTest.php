@@ -10,6 +10,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
@@ -24,7 +25,8 @@ final class PasswordUpdateFailedActivityLogTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function testWrongCurrentPasswordIsLogged(): void
+    #[Test]
+    public function wrongCurrentPasswordIsLogged(): void
     {
         $user = User::factory()->create(['password' => Hash::make('correct-old-password')]);
         $this->actingAs($user);
@@ -58,7 +60,8 @@ final class PasswordUpdateFailedActivityLogTest extends TestCase
         $this->assertSame('current_password_mismatch', $properties['failure_reason'] ?? null);
     }
 
-    public function testWrongCurrentPasswordCombinedWithWeakNewPasswordStillLogsCurrentPasswordMismatch(): void
+    #[Test]
+    public function wrongCurrentPasswordCombinedWithWeakNewPasswordStillLogsCurrentPasswordMismatch(): void
     {
         $user = User::factory()->create(['password' => Hash::make('correct-old-password')]);
         $this->actingAs($user);
@@ -85,7 +88,8 @@ final class PasswordUpdateFailedActivityLogTest extends TestCase
         $this->assertSame('current_password_mismatch', $properties['failure_reason'] ?? null);
     }
 
-    public function testWeakNewPasswordWithoutCurrentPasswordMismatchIsNotLogged(): void
+    #[Test]
+    public function weakNewPasswordWithoutCurrentPasswordMismatchIsNotLogged(): void
     {
         $user = User::factory()->create(['password' => Hash::make('correct-old-password')]);
         $this->actingAs($user);
@@ -114,7 +118,8 @@ final class PasswordUpdateFailedActivityLogTest extends TestCase
         );
     }
 
-    public function testMissingCurrentPasswordIsNotLogged(): void
+    #[Test]
+    public function missingCurrentPasswordIsNotLogged(): void
     {
         $user = User::factory()->create(['password' => Hash::make('correct-old-password')]);
         $this->actingAs($user);
@@ -142,7 +147,8 @@ final class PasswordUpdateFailedActivityLogTest extends TestCase
         );
     }
 
-    public function testSuccessfulPasswordUpdateDoesNotLogFailureEntry(): void
+    #[Test]
+    public function successfulPasswordUpdateDoesNotLogFailureEntry(): void
     {
         $user = User::factory()->create(['password' => Hash::make('correct-old-password')]);
         $this->actingAs($user);

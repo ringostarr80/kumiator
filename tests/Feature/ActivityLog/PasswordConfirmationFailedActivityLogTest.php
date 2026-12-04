@@ -12,6 +12,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Schema;
 use Livewire\Livewire;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
@@ -30,7 +31,8 @@ final class PasswordConfirmationFailedActivityLogTest extends TestCase
 
     private const string CONFIRM_PASSWORD_URL_PATH = '/user/confirm-password';
 
-    public function testWebFormPathLogsOnWrongPassword(): void
+    #[Test]
+    public function webFormPathLogsOnWrongPassword(): void
     {
         $user = User::factory()->create();
         Activity::query()->delete();
@@ -55,7 +57,8 @@ final class PasswordConfirmationFailedActivityLogTest extends TestCase
         $this->assertNull($activity->subject_type);
     }
 
-    public function testWebFormPathDoesNotLogOnCorrectPassword(): void
+    #[Test]
+    public function webFormPathDoesNotLogOnCorrectPassword(): void
     {
         $user = User::factory()->create();
         Activity::query()->delete();
@@ -75,7 +78,8 @@ final class PasswordConfirmationFailedActivityLogTest extends TestCase
         );
     }
 
-    public function testWebFormPathDoesNotLogWhenNoPasswordWasSubmitted(): void
+    #[Test]
+    public function webFormPathDoesNotLogWhenNoPasswordWasSubmitted(): void
     {
         $user = User::factory()->create();
         Activity::query()->delete();
@@ -100,7 +104,8 @@ final class PasswordConfirmationFailedActivityLogTest extends TestCase
      * `TrimStrings` lässt das Passwortfeld aus, Leerzeichen kommen also
      * unverändert an.
      */
-    public function testWebFormPathDoesNotLogWhenThePasswordIsOnlyWhitespace(): void
+    #[Test]
+    public function webFormPathDoesNotLogWhenThePasswordIsOnlyWhitespace(): void
     {
         $user = User::factory()->create();
         Activity::query()->delete();
@@ -118,7 +123,8 @@ final class PasswordConfirmationFailedActivityLogTest extends TestCase
         );
     }
 
-    public function testLivewirePathLogsOnWrongPassword(): void
+    #[Test]
+    public function livewirePathLogsOnWrongPassword(): void
     {
         $user = User::factory()->create();
         $this->actingAs($user);
@@ -146,7 +152,8 @@ final class PasswordConfirmationFailedActivityLogTest extends TestCase
      * Ein Druck auf „Bestätigen“ ohne Eingabe vergleicht so wenig wie der
      * direkte POST ohne Passwort.
      */
-    public function testLivewirePathDoesNotLogWhenTheFieldIsEmpty(): void
+    #[Test]
+    public function livewirePathDoesNotLogWhenTheFieldIsEmpty(): void
     {
         $this->actingAs(User::factory()->create());
         Activity::query()->delete();
@@ -165,7 +172,8 @@ final class PasswordConfirmationFailedActivityLogTest extends TestCase
         );
     }
 
-    public function testLivewirePathDoesNotLogOnCorrectPassword(): void
+    #[Test]
+    public function livewirePathDoesNotLogOnCorrectPassword(): void
     {
         $user = User::factory()->create();
         $this->actingAs($user);
@@ -190,7 +198,8 @@ final class PasswordConfirmationFailedActivityLogTest extends TestCase
      * Audit-Senke deshalb von allein. Ohne diese Absicherung hinge allein die
      * Abweisung daran und antwortete mit 500 statt mit dem Validierungsfehler.
      */
-    public function testTheMismatchSurvivesAFailingAuditWrite(): void
+    #[Test]
+    public function theMismatchSurvivesAFailingAuditWrite(): void
     {
         Exceptions::fake();
 
@@ -208,7 +217,8 @@ final class PasswordConfirmationFailedActivityLogTest extends TestCase
     }
 
     /** Derselbe Schutz für den zweiten Ausgang, der einen Eintrag schreibt. */
-    public function testTheRejectionOfADisabledAccountSurvivesAFailingAuditWrite(): void
+    #[Test]
+    public function theRejectionOfADisabledAccountSurvivesAFailingAuditWrite(): void
     {
         Exceptions::fake();
 

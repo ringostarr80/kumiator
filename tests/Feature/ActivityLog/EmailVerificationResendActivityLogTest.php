@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Notifications\VerifyEmailNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
@@ -22,7 +23,8 @@ final class EmailVerificationResendActivityLogTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function testResendByUnverifiedUserIsLoggedAndNotificationSent(): void
+    #[Test]
+    public function resendByUnverifiedUserIsLoggedAndNotificationSent(): void
     {
         Notification::fake();
 
@@ -54,7 +56,8 @@ final class EmailVerificationResendActivityLogTest extends TestCase
         $this->assertSame([], $activity->properties?->toArray() ?? []);
     }
 
-    public function testResendByAlreadyVerifiedUserIsNotLogged(): void
+    #[Test]
+    public function resendByAlreadyVerifiedUserIsNotLogged(): void
     {
         Notification::fake();
 
@@ -74,7 +77,8 @@ final class EmailVerificationResendActivityLogTest extends TestCase
         );
     }
 
-    public function testGuestCannotResendAndNothingIsLogged(): void
+    #[Test]
+    public function guestCannotResendAndNothingIsLogged(): void
     {
         Notification::fake();
         Activity::query()->delete();

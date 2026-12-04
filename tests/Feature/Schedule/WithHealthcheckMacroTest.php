@@ -10,6 +10,7 @@ use Illuminate\Http\Client\Request as HttpRequest;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schedule;
+use PHPUnit\Framework\Attributes\Test;
 use ReflectionClass;
 use Tests\TestCase;
 
@@ -22,19 +23,22 @@ use Tests\TestCase;
  */
 final class WithHealthcheckMacroTest extends TestCase
 {
-    public function testMacroIsRegisteredOnScheduledEvent(): void
+    #[Test]
+    public function macroIsRegisteredOnScheduledEvent(): void
     {
         $this->assertTrue(Event::hasMacro('withHealthcheck'));
     }
 
-    public function testMacroReturnsEventForChaining(): void
+    #[Test]
+    public function macroReturnsEventForChaining(): void
     {
         $event = Schedule::command('inspire')->withHealthcheck('any_slug');
 
         $this->assertInstanceOf(Event::class, $event);
     }
 
-    public function testBeforeHookPingsStartPhase(): void
+    #[Test]
+    public function beforeHookPingsStartPhase(): void
     {
         Http::fake();
         Config::set('healthchecks.base_url', 'https://hc-ping.example');

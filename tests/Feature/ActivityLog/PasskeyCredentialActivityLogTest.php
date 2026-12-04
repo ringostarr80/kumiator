@@ -8,6 +8,7 @@ use App\Models\Activity;
 use App\Models\PasskeyCredential;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 final class PasskeyCredentialActivityLogTest extends TestCase
@@ -23,7 +24,8 @@ final class PasskeyCredentialActivityLogTest extends TestCase
         'backup_state',
     ];
 
-    public function testCreatingPasskeyCredentialCreatesActivityLogEntry(): void
+    #[Test]
+    public function creatingPasskeyCredentialCreatesActivityLogEntry(): void
     {
         $credential = PasskeyCredential::factory()->create(['name' => 'iPhone']);
 
@@ -46,7 +48,8 @@ final class PasskeyCredentialActivityLogTest extends TestCase
         $this->assertArrayNotHasKey('name', $changes['attributes']);
     }
 
-    public function testRenamingPasskeyCredentialCreatesActivityLogEntry(): void
+    #[Test]
+    public function renamingPasskeyCredentialCreatesActivityLogEntry(): void
     {
         $credential = PasskeyCredential::factory()->create(['name' => 'Alt']);
         $credential->updateOrFail(['name' => 'Neu']);
@@ -82,7 +85,8 @@ final class PasskeyCredentialActivityLogTest extends TestCase
      * persistiert werden — geprüft über den kompletten Lifecycle und den
      * gesamten serialisierten Eintrag, nicht nur über den Diff.
      */
-    public function testActivityLogNeverContainsUserChosenCredentialName(): void
+    #[Test]
+    public function activityLogNeverContainsUserChosenCredentialName(): void
     {
         $credential = PasskeyCredential::factory()->create(['name' => 'iPhone von Erika']);
         $credential->updateOrFail(['name' => 'MacBook von Erika']);
@@ -104,7 +108,8 @@ final class PasskeyCredentialActivityLogTest extends TestCase
         }
     }
 
-    public function testDeletingPasskeyCredentialCreatesActivityLogEntry(): void
+    #[Test]
+    public function deletingPasskeyCredentialCreatesActivityLogEntry(): void
     {
         $credential = PasskeyCredential::factory()->create(['name' => 'Bye']);
         $subjectId = $credential->getKey();
@@ -121,7 +126,8 @@ final class PasskeyCredentialActivityLogTest extends TestCase
         $this->assertSame(__('app.activity_passkey_removed'), $activity->description);
     }
 
-    public function testActivityLogNeverContainsSecretFields(): void
+    #[Test]
+    public function activityLogNeverContainsSecretFields(): void
     {
         $credential = PasskeyCredential::factory()->create(['name' => 'TestKey']);
 
@@ -155,7 +161,8 @@ final class PasskeyCredentialActivityLogTest extends TestCase
      * sonst nichts. So kann nichts mehr versehentlich „mitgeschrieben"
      * werden, was den Login-Trail aufweicht.
      */
-    public function testUpdatingSecretAndLastUsedFieldsProducesNoTraitLogEntry(): void
+    #[Test]
+    public function updatingSecretAndLastUsedFieldsProducesNoTraitLogEntry(): void
     {
         $credential = PasskeyCredential::factory()->create([
             'name' => 'MixedUpdate',
@@ -187,7 +194,8 @@ final class PasskeyCredentialActivityLogTest extends TestCase
      * (`dontLogEmptyChanges()`). Andernfalls würde jeder Passkey-Login einen leeren Activity-
      * Eintrag produzieren — Rauschen ohne fachlichen Wert.
      */
-    public function testUpdateWithOnlySecretFieldsProducesNoLogEntry(): void
+    #[Test]
+    public function updateWithOnlySecretFieldsProducesNoLogEntry(): void
     {
         $credential = PasskeyCredential::factory()->create([
             'name' => 'OnlySecretUpdate',
@@ -220,7 +228,8 @@ final class PasskeyCredentialActivityLogTest extends TestCase
      * Description und dem Owner als Causer? Diese Methode ist die einzige
      * legitime Quelle des Login-Logs (siehe `PasskeyAuthenticationService`).
      */
-    public function testRecordSuccessfulLoginActivityWritesDedicatedEntry(): void
+    #[Test]
+    public function recordSuccessfulLoginActivityWritesDedicatedEntry(): void
     {
         $owner = User::factory()->create();
         $credential = PasskeyCredential::factory()->for($owner)->create(['name' => 'LoginKey']);
@@ -249,7 +258,8 @@ final class PasskeyCredentialActivityLogTest extends TestCase
      * damit `$this->user` deterministisch `null` zurückgibt — ohne den
      * Foreign-Key der DB anzufassen.
      */
-    public function testRecordSuccessfulLoginActivityNoopsWhenOwnerMissing(): void
+    #[Test]
+    public function recordSuccessfulLoginActivityNoopsWhenOwnerMissing(): void
     {
         $credential = PasskeyCredential::factory()->create();
         $credential->setRelation('user', null);

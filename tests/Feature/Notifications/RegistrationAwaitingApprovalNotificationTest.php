@@ -6,11 +6,13 @@ namespace Tests\Feature\Notifications;
 
 use App\Models\User;
 use App\Notifications\RegistrationAwaitingApprovalNotification;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 final class RegistrationAwaitingApprovalNotificationTest extends TestCase
 {
-    public function testMailLeadsToTheAccountsAwaitingApproval(): void
+    #[Test]
+    public function mailLeadsToTheAccountsAwaitingApproval(): void
     {
         $admin = User::factory()->make(['name' => 'Ada']);
 

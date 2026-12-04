@@ -13,6 +13,7 @@ use Illuminate\Notifications\SendQueuedNotifications;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Queue;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
@@ -30,7 +31,8 @@ final class UserApproverTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function testApproveSetsApprovedAtAndWritesUserApprovedAuditEntry(): void
+    #[Test]
+    public function approveSetsApprovedAtAndWritesUserApprovedAuditEntry(): void
     {
         $user = User::factory()->unapproved()->create();
         Activity::query()->delete();
@@ -56,7 +58,8 @@ final class UserApproverTest extends TestCase
      * `user_renamed` durchrutschen — die `mapUpdatedEventName()`-Heuristik muss
      * `approved_at` im Diff erkennen und `user_approved` schreiben.
      */
-    public function testApproveDoesNotProduceRenamedEvent(): void
+    #[Test]
+    public function approveDoesNotProduceRenamedEvent(): void
     {
         $user = User::factory()->unapproved()->create();
         Activity::query()->delete();
@@ -77,7 +80,8 @@ final class UserApproverTest extends TestCase
      * Ohne Mail erführe das Mitglied erst bei einem eigenen Anmeldeversuch,
      * dass es freigeschaltet ist.
      */
-    public function testApproveTellsTheMemberByMail(): void
+    #[Test]
+    public function approveTellsTheMemberByMail(): void
     {
         Notification::fake();
         $user = User::factory()->unapproved()->create();
@@ -90,7 +94,8 @@ final class UserApproverTest extends TestCase
     /**
      * Die Sprache, die der Admin gewählt hat, sagt nichts über die des Mitglieds.
      */
-    public function testApprovalMailUsesTheAppLocaleInsteadOfTheAdminsLanguage(): void
+    #[Test]
+    public function approvalMailUsesTheAppLocaleInsteadOfTheAdminsLanguage(): void
     {
         config(['app.default_locale' => 'en']);
         Notification::fake();
@@ -113,7 +118,8 @@ final class UserApproverTest extends TestCase
      * Beim Deploy fehlt der Key, bis der Config-Cache neu gebaut ist. Wäre die Freischaltung dann schon
      * gespeichert, meldete jeder weitere Versuch „schon freigeschaltet“, und die Mail ginge nie raus.
      */
-    public function testUnresolvableLocaleLeavesTheAccountUnapproved(): void
+    #[Test]
+    public function unresolvableLocaleLeavesTheAccountUnapproved(): void
     {
         config(['app.default_locale' => null]);
         Notification::fake();
@@ -133,7 +139,8 @@ final class UserApproverTest extends TestCase
      * Eine zweite Freischaltung überschriebe den Zeitpunkt der ersten, stünde
      * ein zweites Mal im Audit-Log und schickte die Mail noch einmal.
      */
-    public function testApproveOfApprovedAccountChangesNothing(): void
+    #[Test]
+    public function approveOfApprovedAccountChangesNothing(): void
     {
         Notification::fake();
         $user = User::factory()->create();
@@ -152,7 +159,8 @@ final class UserApproverTest extends TestCase
      * So sieht es aus, wenn zwei Admins gleichzeitig freischalten: Beide haben
      * das Konto geladen, bevor einer von ihnen fertig war.
      */
-    public function testApproveOnStaleStateChangesNothing(): void
+    #[Test]
+    public function approveOnStaleStateChangesNothing(): void
     {
         Notification::fake();
         $user = User::factory()->unapproved()->create();
@@ -172,7 +180,8 @@ final class UserApproverTest extends TestCase
      * Die Freischaltung soll nicht davon abhängen, ob der Mailserver gerade
      * antwortet.
      */
-    public function testApprovalMailIsQueued(): void
+    #[Test]
+    public function approvalMailIsQueued(): void
     {
         Queue::fake();
         $user = User::factory()->unapproved()->create();

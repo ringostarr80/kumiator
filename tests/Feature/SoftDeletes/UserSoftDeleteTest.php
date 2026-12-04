@@ -34,6 +34,7 @@ use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Testing\PendingCommand;
+use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -48,7 +49,8 @@ final class UserSoftDeleteTest extends TestCase
     private const string EMAIL_TAKEN = 'taken@example.com';
     private const string PENDING_EMAIL = 'pending@example.com';
 
-    public function testSoftDeletedUserIsExcludedFromDefaultQueries(): void
+    #[Test]
+    public function softDeletedUserIsExcludedFromDefaultQueries(): void
     {
         $user = User::factory()->create();
         $user->deleteOrFail();
@@ -66,7 +68,8 @@ final class UserSoftDeleteTest extends TestCase
      * später auf `->withTrashed()` umbauen, wäre der Login-Schutz still und
      * heimlich gebrochen — dieser Test schlägt dann an.
      */
-    public function testSoftDeletedUserIsUnreachableViaPasskeyCredentialRelation(): void
+    #[Test]
+    public function softDeletedUserIsUnreachableViaPasskeyCredentialRelation(): void
     {
         $user = User::factory()->create();
         $credential = PasskeyCredential::factory()->for($user)->create();
@@ -78,7 +81,8 @@ final class UserSoftDeleteTest extends TestCase
         $this->assertNull($fresh->user);
     }
 
-    public function testSoftDeletedUserCannotLogIn(): void
+    #[Test]
+    public function softDeletedUserCannotLogIn(): void
     {
         $user = User::factory()->create(['email' => 'deleted@example.com']);
         $user->deleteOrFail();
@@ -105,7 +109,8 @@ final class UserSoftDeleteTest extends TestCase
      * Die Registrierung antwortet trotzdem wie für eine freie Adresse, und die
      * ausgetretene Person bekommt keine Mail.
      */
-    public function testSoftDeletedEmailCannotBeReusedForNewRegistration(): void
+    #[Test]
+    public function softDeletedEmailCannotBeReusedForNewRegistration(): void
     {
         Notification::fake();
 
@@ -123,7 +128,8 @@ final class UserSoftDeleteTest extends TestCase
         Notification::assertNothingSent();
     }
 
-    public function testSoftDeletedUserCanBeRestored(): void
+    #[Test]
+    public function softDeletedUserCanBeRestored(): void
     {
         $user = User::factory()->create();
         $user->deleteOrFail();
@@ -136,7 +142,8 @@ final class UserSoftDeleteTest extends TestCase
         $this->assertFalse($restored->trashed());
     }
 
-    public function testSelfDeleteHardDeletesUserIncludingPasskeysAndSessions(): void
+    #[Test]
+    public function selfDeleteHardDeletesUserIncludingPasskeysAndSessions(): void
     {
         config(['session.driver' => 'database']);
 
@@ -191,7 +198,8 @@ final class UserSoftDeleteTest extends TestCase
      * festgehalten, was am Ende in der Tabelle stehen darf: nichts außer dem
      * anonymen Audit-Eintrag des Vorgangs selbst.
      */
-    public function testHardDeleteWritesNoActivityEntriesForRemovedPasskeys(): void
+    #[Test]
+    public function hardDeleteWritesNoActivityEntriesForRemovedPasskeys(): void
     {
         $user = User::factory()->create();
         $this->actingAs($user);
@@ -222,7 +230,8 @@ final class UserSoftDeleteTest extends TestCase
      * könnten bei ID-Wiederverwendung wieder aufleben — dieser Test schlägt
      * dann an.
      */
-    public function testSelfDeleteHardDeletesDirectPermissionPivots(): void
+    #[Test]
+    public function selfDeleteHardDeletesDirectPermissionPivots(): void
     {
         $user = User::factory()->create();
         Permission::findOrCreate('activity-log.view');
@@ -252,7 +261,8 @@ final class UserSoftDeleteTest extends TestCase
      * NICHT gelöscht werden — sonst wäre ein späteres `restore()` ein stiller
      * Privilegien-Verlust für den wiederhergestellten User.
      */
-    public function testSoftDeleteKeepsRoleAssignmentsForLaterRestore(): void
+    #[Test]
+    public function softDeleteKeepsRoleAssignmentsForLaterRestore(): void
     {
         $user = User::factory()->create();
         Role::findOrCreate(RoleName::MEMBER->value);
@@ -281,7 +291,8 @@ final class UserSoftDeleteTest extends TestCase
      * der Löschung), nicht den Mechanismus — er bliebe auch dann gültig, wenn der
      * Name künftig auf einem anderen Weg als über den Attribut-Diff ins Log geriete.
      */
-    public function testAdminDeletePathLeavesNoPasskeyNameInActivityLog(): void
+    #[Test]
+    public function adminDeletePathLeavesNoPasskeyNameInActivityLog(): void
     {
         $user = User::factory()->create();
         $this->actingAs($user);
@@ -305,7 +316,8 @@ final class UserSoftDeleteTest extends TestCase
      * einen entfernten Passkey hängt bewusst nicht daran — sonst bekäme ein
      * Konto, das gerade gelöscht wird, pro Passkey eine Mail.
      */
-    public function testSoftDeleteSendsNoNoticeForTheRemovedPasskeys(): void
+    #[Test]
+    public function softDeleteSendsNoNoticeForTheRemovedPasskeys(): void
     {
         Notification::fake();
         $user = User::factory()->create();
@@ -322,7 +334,8 @@ final class UserSoftDeleteTest extends TestCase
      * Einträge entstehen, hängt allein daran, dass die Passkeys einzeln über das
      * Model fallen und nicht per Query.
      */
-    public function testSoftDeleteRecordsEachRemovedPasskey(): void
+    #[Test]
+    public function softDeleteRecordsEachRemovedPasskey(): void
     {
         $user = User::factory()->create();
         $credentials = PasskeyCredential::factory()->for($user)->count(2)->create();
@@ -346,7 +359,8 @@ final class UserSoftDeleteTest extends TestCase
      * Einträge, die `forceDelete()` selbst auslösen würde (`event=deleted`,
      * `event=role_detached` durch `LogRoleChangeListener`).
      */
-    public function testSelfDeletePurgesActivityLogEntriesWithUserAsSubject(): void
+    #[Test]
+    public function selfDeletePurgesActivityLogEntriesWithUserAsSubject(): void
     {
         $user = User::factory()->create(['name' => 'Vor Löschung']);
         Role::findOrCreate(RoleName::MEMBER->value);
@@ -381,7 +395,8 @@ final class UserSoftDeleteTest extends TestCase
      * `causer_type`/`causer_id` fallen weg — die einzige Personenspur des Causers,
      * denn seine PII steht nie in `properties`.
      */
-    public function testSelfDeleteAnonymizesActivityLogEntriesWithUserAsCauser(): void
+    #[Test]
+    public function selfDeleteAnonymizesActivityLogEntriesWithUserAsCauser(): void
     {
         $actor = User::factory()->create();
         $other = User::factory()->create();
@@ -410,7 +425,8 @@ final class UserSoftDeleteTest extends TestCase
      * NICHT angefasst werden. Sonst wäre der Purge ein versehentliches
      * Massen-Löschen fremder Audit-Daten.
      */
-    public function testSelfDeleteLeavesActivityLogEntriesOfOtherUsersUntouched(): void
+    #[Test]
+    public function selfDeleteLeavesActivityLogEntriesOfOtherUsersUntouched(): void
     {
         $deleter = User::factory()->create();
         $bystander = User::factory()->create(['name' => 'Bystander']);
@@ -442,7 +458,8 @@ final class UserSoftDeleteTest extends TestCase
      * unterliefe die DSGVO-Löschung. Ohne Profilfoto greift der Early-Return im
      * Trait, weshalb die übrigen Lösch-Tests den Pfad nicht treffen.
      */
-    public function testSelfDeleteWithProfilePhotoDoesNotResurrectUser(): void
+    #[Test]
+    public function selfDeleteWithProfilePhotoDoesNotResurrectUser(): void
     {
         Config::set('jetstream.profile_photo_disk', $disk = 'public');
         Storage::fake($disk);
@@ -465,7 +482,8 @@ final class UserSoftDeleteTest extends TestCase
      * Das Foto ist personenbezogen (DSGVO Art. 17) und liegt außerhalb der
      * Datenbank: Weder Fremdschlüssel noch Transaktion räumen es mit ab.
      */
-    public function testSelfDeleteRemovesTheProfilePhoto(): void
+    #[Test]
+    public function selfDeleteRemovesTheProfilePhoto(): void
     {
         Config::set('jetstream.profile_photo_disk', $disk = 'public');
         Storage::fake($disk);
@@ -479,7 +497,8 @@ final class UserSoftDeleteTest extends TestCase
         Storage::disk($disk)->assertMissing($photoPath);
     }
 
-    public function testConsoleDeleteCommandSoftDeletesUserAndPurgesSessionsAndPasskeys(): void
+    #[Test]
+    public function consoleDeleteCommandSoftDeletesUserAndPurgesSessionsAndPasskeys(): void
     {
         config(['session.driver' => 'database']);
 
@@ -516,7 +535,8 @@ final class UserSoftDeleteTest extends TestCase
      * Passkey ist nicht mehr da, und den Link zum Zurücksetzen bekommen solche
      * Konten nicht geschickt.
      */
-    public function testSoftDeleteReopensPasswordLoginForALaterRestore(): void
+    #[Test]
+    public function softDeleteReopensPasswordLoginForALaterRestore(): void
     {
         $user = User::factory()->create(['password_login_disabled_at' => now()]);
         PasskeyCredential::factory()->for($user)->create();
@@ -535,7 +555,8 @@ final class UserSoftDeleteTest extends TestCase
      * Entschieden werden muss auf der gesperrten Zeile, sonst überlebt die
      * Abschaltung den Verlust aller Passkeys.
      */
-    public function testSoftDeleteReopensAPasswordLoginDisabledAfterTheUserWasLoaded(): void
+    #[Test]
+    public function softDeleteReopensAPasswordLoginDisabledAfterTheUserWasLoaded(): void
     {
         $user = User::factory()->create();
         PasskeyCredential::factory()->for($user)->create();
@@ -554,7 +575,8 @@ final class UserSoftDeleteTest extends TestCase
      * Die Spalte steht nicht in der `logOnly`-Allowlist des Users — ohne eigenen
      * Eintrag spränge der Passwort-Login spurlos wieder auf.
      */
-    public function testSoftDeleteRecordsTheReopenedPasswordLogin(): void
+    #[Test]
+    public function softDeleteRecordsTheReopenedPasswordLogin(): void
     {
         $user = User::factory()->create(['password_login_disabled_at' => now()]);
         PasskeyCredential::factory()->for($user)->create();
@@ -578,7 +600,8 @@ final class UserSoftDeleteTest extends TestCase
      * zurücknehmen: Nach dem Restore ließe genau das verdächtige Passwort wieder
      * hinein, ohne dass es je jemand neu gesetzt hat.
      */
-    public function testSoftDeleteInvalidatesThePasswordItReopensTheLoginFor(): void
+    #[Test]
+    public function softDeleteInvalidatesThePasswordItReopensTheLoginFor(): void
     {
         $user = User::factory()->create([
             'password' => 'verdaechtiges-passwort',
@@ -598,7 +621,8 @@ final class UserSoftDeleteTest extends TestCase
      * Schreibsperre auf die ganze Datenbank, und jede andere Transaktion, die
      * erst liest und dann schreibt, scheiterte in dieser Zeit sofort.
      */
-    public function testTheReplacementPasswordIsHashedOutsideTheTransaction(): void
+    #[Test]
+    public function theReplacementPasswordIsHashedOutsideTheTransaction(): void
     {
         $user = User::factory()->create();
         $outside = DB::transactionLevel();
@@ -622,7 +646,8 @@ final class UserSoftDeleteTest extends TestCase
      * wie das Löschen, gälte auch das Ersatzpasswort als verdächtig und würde in
      * der Transaktion ein zweites Mal ersetzt.
      */
-    public function testSoftDeleteHashesOnceWhenThePasswordLoginWasDisabledInTheSameSecond(): void
+    #[Test]
+    public function softDeleteHashesOnceWhenThePasswordLoginWasDisabledInTheSameSecond(): void
     {
         $this->travelTo(Carbon::parse('2026-01-01 10:00:00'));
         $user = User::factory()->create();
@@ -646,7 +671,8 @@ final class UserSoftDeleteTest extends TestCase
     }
 
     /** Ein Konto, das seinen Passwort-Login noch nutzt, hat keine Abschaltung zu verlieren. */
-    public function testSoftDeleteLeavesAnOpenSwitchAlone(): void
+    #[Test]
+    public function softDeleteLeavesAnOpenSwitchAlone(): void
     {
         $user = User::factory()->create();
         Activity::query()->delete();
@@ -665,7 +691,8 @@ final class UserSoftDeleteTest extends TestCase
      * einziges — und träfe auf ein Konto, dessen Passwort dieser Pfad gerade
      * verworfen hat.
      */
-    public function testSoftDeleteInvalidatesAnOpenPasswordResetLink(): void
+    #[Test]
+    public function softDeleteInvalidatesAnOpenPasswordResetLink(): void
     {
         $user = User::factory()->create();
 
@@ -694,7 +721,8 @@ final class UserSoftDeleteTest extends TestCase
      * gälte sonst wieder und gäbe mit der Adresse das Konto dem, der den
      * Bestätigungslink hat.
      */
-    public function testSoftDeleteCancelsAnOpenEmailChangeForALaterRestore(): void
+    #[Test]
+    public function softDeleteCancelsAnOpenEmailChangeForALaterRestore(): void
     {
         $user = User::factory()->create();
         $email = $user->email;
@@ -715,7 +743,8 @@ final class UserSoftDeleteTest extends TestCase
      * Wie bei jedem anderen Ende eines offenen Wechsels hält ein eigener Eintrag
      * fest, warum er endete. Sonst bliebe der Antrag im Log offen.
      */
-    public function testSoftDeleteRecordsTheCancelledEmailChange(): void
+    #[Test]
+    public function softDeleteRecordsTheCancelledEmailChange(): void
     {
         $user = User::factory()->create();
         $this->seedPendingChange($user, self::PENDING_EMAIL);
@@ -741,7 +770,8 @@ final class UserSoftDeleteTest extends TestCase
     }
 
     /** Ein Konto ohne offenen Wechsel bekäme sonst einen Abbruch-Eintrag ohne Adresse. */
-    public function testSoftDeleteWithoutAnOpenEmailChangeRecordsNoCancellation(): void
+    #[Test]
+    public function softDeleteWithoutAnOpenEmailChangeRecordsNoCancellation(): void
     {
         $user = User::factory()->create();
         Activity::query()->delete();
@@ -760,7 +790,8 @@ final class UserSoftDeleteTest extends TestCase
      * nach einem `restore()` sonst wieder an, ohne Passwort und ohne zweiten
      * Faktor.
      */
-    public function testSoftDeleteInvalidatesARememberMeCookieForALaterRestore(): void
+    #[Test]
+    public function softDeleteInvalidatesARememberMeCookieForALaterRestore(): void
     {
         $user = User::factory()->create(['remember_token' => Str::random(60)]);
 
@@ -789,7 +820,8 @@ final class UserSoftDeleteTest extends TestCase
      * der Weiterleitung nach dem Login nicht gefolgt ist: In ihr liegt dann nur,
      * was der Login hinterlegt hat.
      */
-    public function testSoftDeleteEndsAnOldSessionForALaterRestore(): void
+    #[Test]
+    public function softDeleteEndsAnOldSessionForALaterRestore(): void
     {
         $user = User::factory()->create();
 
@@ -817,7 +849,8 @@ final class UserSoftDeleteTest extends TestCase
      * Sein Passkey meldete nach dem Restore ohne Passwort an, und er läuft nicht
      * ab.
      */
-    public function testRestoreRemovesAPasskeyAStragglerAddedAfterTheSoftDelete(): void
+    #[Test]
+    public function restoreRemovesAPasskeyAStragglerAddedAfterTheSoftDelete(): void
     {
         $user = User::factory()->create();
         $straggler = User::query()->whereKey($user->getKey())->firstOrFail();
@@ -831,7 +864,8 @@ final class UserSoftDeleteTest extends TestCase
     }
 
     /** Das Passwort, das ein Nachzügler gesetzt hat, kennt er. */
-    public function testRestoreDiscardsAPasswordAStragglerSetAfterTheSoftDelete(): void
+    #[Test]
+    public function restoreDiscardsAPasswordAStragglerSetAfterTheSoftDelete(): void
     {
         $user = User::factory()->create();
         $straggler = User::query()->whereKey($user->getKey())->firstOrFail();
@@ -845,7 +879,8 @@ final class UserSoftDeleteTest extends TestCase
     }
 
     /** Mit der Adresse bekäme der Nachzügler den Link zum Zurücksetzen und damit das Konto. */
-    public function testRestoreCancelsAnEmailChangeAStragglerRequestedAfterTheSoftDelete(): void
+    #[Test]
+    public function restoreCancelsAnEmailChangeAStragglerRequestedAfterTheSoftDelete(): void
     {
         $user = User::factory()->create();
         $email = $user->email;
@@ -866,7 +901,8 @@ final class UserSoftDeleteTest extends TestCase
      * Ein Abbruch beim Restore heißt, dass während des Löschens noch jemand im
      * Konto geschrieben hat. Der eigene Grund hält das auseinander.
      */
-    public function testRestoreRecordsTheEmailChangeItCancels(): void
+    #[Test]
+    public function restoreRecordsTheEmailChangeItCancels(): void
     {
         $user = User::factory()->create();
         $straggler = User::query()->whereKey($user->getKey())->firstOrFail();
@@ -891,7 +927,8 @@ final class UserSoftDeleteTest extends TestCase
     }
 
     /** Die Abräumung nähme einem aktiven Konto Passwort und Passkeys. */
-    public function testRestoreRefusesAnActiveAccount(): void
+    #[Test]
+    public function restoreRefusesAnActiveAccount(): void
     {
         $user = User::factory()->create();
         PasskeyCredential::factory()->for($user)->create();
@@ -906,7 +943,8 @@ final class UserSoftDeleteTest extends TestCase
         $this->assertSame(1, PasskeyCredential::query()->where('user_id', $user->getKey())->count());
     }
 
-    public function testRestoreInvalidatesAPasswordResetLinkIssuedAfterTheSoftDelete(): void
+    #[Test]
+    public function restoreInvalidatesAPasswordResetLinkIssuedAfterTheSoftDelete(): void
     {
         $user = User::factory()->create();
         $straggler = User::query()->whereKey($user->getKey())->firstOrFail();
@@ -924,7 +962,8 @@ final class UserSoftDeleteTest extends TestCase
      * dieser Pfad gerade restlos entfernt hat (DSGVO Art. 17). Wer sich mit
      * derselben Adresse neu registriert, erbt zudem den offenen Link.
      */
-    public function testHardDeleteLeavesNoPasswordResetTokenBehind(): void
+    #[Test]
+    public function hardDeleteLeavesNoPasswordResetTokenBehind(): void
     {
         $user = User::factory()->create();
 
@@ -942,7 +981,8 @@ final class UserSoftDeleteTest extends TestCase
      * ausgeloggt, das Konto aber noch aktiv. Beide Deleter löschen Sessions
      * deshalb erst nach dem Commit.
      */
-    public function testSoftDeleteKeepsSessionWhenTransactionRollsBackOnSeparateConnection(): void
+    #[Test]
+    public function softDeleteKeepsSessionWhenTransactionRollsBackOnSeparateConnection(): void
     {
         $user = User::factory()->create();
         $this->prepareSeparateSessionStoreFor($user);
@@ -965,7 +1005,8 @@ final class UserSoftDeleteTest extends TestCase
         );
     }
 
-    public function testHardDeleteKeepsSessionWhenTransactionRollsBackOnSeparateConnection(): void
+    #[Test]
+    public function hardDeleteKeepsSessionWhenTransactionRollsBackOnSeparateConnection(): void
     {
         $user = User::factory()->create();
         $this->prepareSeparateSessionStoreFor($user);

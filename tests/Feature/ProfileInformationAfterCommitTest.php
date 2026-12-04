@@ -9,6 +9,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 final class ProfileInformationAfterCommitTest extends TestCase
@@ -28,7 +29,8 @@ final class ProfileInformationAfterCommitTest extends TestCase
      * Commit-Fenster gestört), darf der Rollback-`catch` die soeben committete
      * Foto-Datei NICHT löschen, sonst zeigt der persistierte Pfad ins Leere.
      */
-    public function testCommittedPhotoSurvivesAFailingAfterCommitNotificationDispatch(): void
+    #[Test]
+    public function committedPhotoSurvivesAFailingAfterCommitNotificationDispatch(): void
     {
         Storage::fake('public');
 

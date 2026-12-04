@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Testing\PendingCommand;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use ReflectionMethod;
 use RuntimeException;
 use Spatie\Permission\Models\Role;
@@ -42,7 +43,8 @@ final class EmailCaseInsensitivityTest extends TestCase
     private const string EMAIL_UMLAUT = 'müller@example.com';
     private const string EMAIL_UMLAUT_MIXED_CASE = 'MÜLLER@Example.com';
 
-    public function testLookupIgnoresCase(): void
+    #[Test]
+    public function lookupIgnoresCase(): void
     {
         $this->requireNocase();
 
@@ -53,7 +55,8 @@ final class EmailCaseInsensitivityTest extends TestCase
         );
     }
 
-    public function testUniqueIndexRejectsCaseOnlyDuplicate(): void
+    #[Test]
+    public function uniqueIndexRejectsCaseOnlyDuplicate(): void
     {
         User::factory()->create(['email' => self::EMAIL]);
 
@@ -62,7 +65,8 @@ final class EmailCaseInsensitivityTest extends TestCase
         User::factory()->create(['email' => self::EMAIL_MIXED_CASE]);
     }
 
-    public function testUniqueValidationRuleRejectsCaseOnlyDuplicate(): void
+    #[Test]
+    public function uniqueValidationRuleRejectsCaseOnlyDuplicate(): void
     {
         $this->requireNocase();
 
@@ -76,7 +80,8 @@ final class EmailCaseInsensitivityTest extends TestCase
         $this->assertTrue($validator->fails());
     }
 
-    public function testConsoleLookupFindsUserDespiteCaseDifference(): void
+    #[Test]
+    public function consoleLookupFindsUserDespiteCaseDifference(): void
     {
         $user = User::factory()->unapproved()->create(['email' => self::EMAIL]);
 
@@ -95,14 +100,16 @@ final class EmailCaseInsensitivityTest extends TestCase
         $this->assertNotNull($user->fresh()?->approved_at);
     }
 
-    public function testStoredEmailIsNormalizedToLowercase(): void
+    #[Test]
+    public function storedEmailIsNormalizedToLowercase(): void
     {
         $user = User::factory()->create(['email' => self::EMAIL_UMLAUT_MIXED_CASE]);
 
         $this->assertSame(self::EMAIL_UMLAUT, $user->fresh()?->email);
     }
 
-    public function testConsoleCreateStoresNormalizedEmail(): void
+    #[Test]
+    public function consoleCreateStoresNormalizedEmail(): void
     {
         Role::findOrCreate(RoleName::MEMBER->value);
 
@@ -116,7 +123,8 @@ final class EmailCaseInsensitivityTest extends TestCase
      * sucht danach nach `müller@…`. Wird die Adresse unnormalisiert gespeichert,
      * greift NOCASE bei `Ü` nicht — der Nutzer kommt dauerhaft nicht hinein.
      */
-    public function testLoginSucceedsForEmailWithNonAsciiUppercase(): void
+    #[Test]
+    public function loginSucceedsForEmailWithNonAsciiUppercase(): void
     {
         User::factory()->create(['email' => self::EMAIL_UMLAUT_MIXED_CASE]);
 
@@ -128,7 +136,8 @@ final class EmailCaseInsensitivityTest extends TestCase
         $this->assertAuthenticated();
     }
 
-    public function testUniqueIndexRejectsNonAsciiCaseOnlyDuplicate(): void
+    #[Test]
+    public function uniqueIndexRejectsNonAsciiCaseOnlyDuplicate(): void
     {
         User::factory()->create(['email' => self::EMAIL_UMLAUT]);
 
@@ -137,7 +146,8 @@ final class EmailCaseInsensitivityTest extends TestCase
         User::factory()->create(['email' => self::EMAIL_UMLAUT_MIXED_CASE]);
     }
 
-    public function testConsoleCreateRejectsNonAsciiCaseOnlyDuplicate(): void
+    #[Test]
+    public function consoleCreateRejectsNonAsciiCaseOnlyDuplicate(): void
     {
         Role::findOrCreate(RoleName::MEMBER->value);
         User::factory()->create(['email' => self::EMAIL_UMLAUT]);
@@ -147,7 +157,8 @@ final class EmailCaseInsensitivityTest extends TestCase
         $this->assertSame(1, User::query()->count());
     }
 
-    public function testConsoleLookupFindsUserDespiteNonAsciiCaseDifference(): void
+    #[Test]
+    public function consoleLookupFindsUserDespiteNonAsciiCaseDifference(): void
     {
         $user = User::factory()->unapproved()->create(['email' => self::EMAIL_UMLAUT]);
 
@@ -162,7 +173,8 @@ final class EmailCaseInsensitivityTest extends TestCase
         $this->assertNotNull($user->fresh()?->approved_at);
     }
 
-    public function testProfileEmailChangeStoresNormalizedPendingEmail(): void
+    #[Test]
+    public function profileEmailChangeStoresNormalizedPendingEmail(): void
     {
         Notification::fake();
         $this->actingAs($user = User::factory()->create(['email' => self::EMAIL]));
@@ -179,7 +191,8 @@ final class EmailCaseInsensitivityTest extends TestCase
         $this->assertSame(self::EMAIL_UMLAUT, $user->fresh()?->pending_email);
     }
 
-    public function testOwnEmailInDifferentNonAsciiCaseIsNotTreatedAsChange(): void
+    #[Test]
+    public function ownEmailInDifferentNonAsciiCaseIsNotTreatedAsChange(): void
     {
         Notification::fake();
         $this->actingAs($user = User::factory()->create(['email' => self::EMAIL_UMLAUT]));
@@ -193,7 +206,8 @@ final class EmailCaseInsensitivityTest extends TestCase
         Notification::assertNothingSent();
     }
 
-    public function testMigrationAbortsOnExistingCaseCollision(): void
+    #[Test]
+    public function migrationAbortsOnExistingCaseCollision(): void
     {
         $this->requireNocase();
 
@@ -242,8 +256,9 @@ final class EmailCaseInsensitivityTest extends TestCase
      * Datenbank Akzente oder `ß`, scheiterte das zweite Konto am Unique-Index, und
      * ein Lookup über die Adresse träfe womöglich das falsche Konto.
      */
+    #[Test]
     #[DataProvider('lookalikeAddressProvider')]
-    public function testLookalikeAddressesAreSeparateAccounts(string $first, string $second): void
+    public function lookalikeAddressesAreSeparateAccounts(string $first, string $second): void
     {
         $firstUser = User::factory()->create(['email' => $first]);
         $secondUser = User::factory()->create(['email' => $second]);

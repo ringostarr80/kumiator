@@ -10,6 +10,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Response;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\ConfirmsPassword;
 use Tests\TestCase;
 
@@ -25,8 +26,9 @@ final class TwoFactorFreshConfirmationTest extends TestCase
     use ConfirmsPassword;
     use RefreshDatabase;
 
+    #[Test]
     #[DataProvider('actions')]
-    public function testAnAgedConfirmationNoLongerReachesTheAction(string $action): void
+    public function anAgedConfirmationNoLongerReachesTheAction(string $action): void
     {
         $this->actingAs(User::factory()->create());
         $this->confirmPassword(600);
@@ -37,7 +39,8 @@ final class TwoFactorFreshConfirmationTest extends TestCase
     }
 
     /** Sonst liefe der Klick ohne Dialog in das 403 der Aktion. */
-    public function testAnAgedConfirmationReopensTheDialog(): void
+    #[Test]
+    public function anAgedConfirmationReopensTheDialog(): void
     {
         $this->actingAs(User::factory()->create());
         $this->confirmPassword(600);
@@ -48,8 +51,9 @@ final class TwoFactorFreshConfirmationTest extends TestCase
             ->assertDispatched('confirming-password');
     }
 
+    #[Test]
     #[DataProvider('routes')]
-    public function testTheRoutesRejectAnAgedConfirmation(string $method, string $path): void
+    public function theRoutesRejectAnAgedConfirmation(string $method, string $path): void
     {
         $this->actingAs(User::factory()->create())
             ->confirmPassword(600)

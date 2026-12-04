@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Views;
 
+use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\BladeViews;
 use Tests\TestCase;
 
@@ -18,7 +19,8 @@ use Tests\TestCase;
  */
 final class ConfirmsPasswordCarriesItsDialogTest extends TestCase
 {
-    public function testEveryViewWithATriggerCarriesTheDialog(): void
+    #[Test]
+    public function everyViewWithATriggerCarriesTheDialog(): void
     {
         $triggers = [];
         $dialogs = [];

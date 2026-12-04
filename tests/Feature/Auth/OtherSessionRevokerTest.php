@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Str;
+use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\HttpFoundation\Cookie as HttpCookie;
 use Tests\Support\FailsQueries;
 use Tests\Support\InsertsSessions;
@@ -36,7 +37,8 @@ final class OtherSessionRevokerTest extends TestCase
      * entginge dem Widerruf sonst. Die Zeile zieht auf die neue ID um, damit die
      * Sitzungsliste sie noch im selben Request zeigt.
      */
-    public function testItRemovesEveryOtherSessionAndMovesTheCurrentOneToANewId(): void
+    #[Test]
+    public function itRemovesEveryOtherSessionAndMovesTheCurrentOneToANewId(): void
     {
         Config::set('session.driver', 'database');
 
@@ -58,7 +60,8 @@ final class OtherSessionRevokerTest extends TestCase
      * Ohne Datenbank-Sitzungen gibt es die Tabelle womöglich gar nicht; der
      * Widerruf darf sie dann nicht anfassen.
      */
-    public function testItDiscardsTheCurrentSessionIdWithoutDatabaseSessions(): void
+    #[Test]
+    public function itDiscardsTheCurrentSessionIdWithoutDatabaseSessions(): void
     {
         Config::set('session.driver', 'array');
         Config::set('session.table', 'no_such_table');
@@ -77,7 +80,8 @@ final class OtherSessionRevokerTest extends TestCase
         $this->assertSame('', Session::getHandler()->read($previousSessionId));
     }
 
-    public function testItLeavesTheSessionsOfOtherAccountsAlone(): void
+    #[Test]
+    public function itLeavesTheSessionsOfOtherAccountsAlone(): void
     {
         Config::set('session.driver', 'database');
 
@@ -96,7 +100,8 @@ final class OtherSessionRevokerTest extends TestCase
      * wieder an — `retrieveByToken()` vergleicht ihn stur gegen die Spalte und
      * läuft dabei an jeder Login-Prüfung vorbei.
      */
-    public function testItReplacesTheRememberToken(): void
+    #[Test]
+    public function itReplacesTheRememberToken(): void
     {
         $user = User::factory()->create(['remember_token' => $stolen = Str::random(60)]);
 
@@ -111,7 +116,8 @@ final class OtherSessionRevokerTest extends TestCase
      * Der neue Token ist keine Bearbeitung des Kontos, Laravels eigene Rotation
      * beim Logout lässt den Zeitstempel ebenso stehen.
      */
-    public function testItLeavesTheLastChangeOfTheAccountAlone(): void
+    #[Test]
+    public function itLeavesTheLastChangeOfTheAccountAlone(): void
     {
         $lastChange = '2026-01-01 12:00:00';
         $user = User::factory()->create(['updated_at' => $lastChange]);
@@ -125,7 +131,8 @@ final class OtherSessionRevokerTest extends TestCase
      * Liegen die Sitzungen ausserhalb der Datenbank, bleibt der Recaller-Cookie
      * als Angriffsfläche — den entwertet der Dienst trotzdem.
      */
-    public function testItStillReplacesTheTokenWithoutDatabaseSessions(): void
+    #[Test]
+    public function itStillReplacesTheTokenWithoutDatabaseSessions(): void
     {
         Config::set('session.driver', 'array');
 
@@ -145,7 +152,8 @@ final class OtherSessionRevokerTest extends TestCase
      * sein — sonst hinge die einzige treiberunabhängige Schutzwirkung an einem
      * Schritt, der für sie nichts tut.
      */
-    public function testItReplacesTheTokenEvenWhenTheSessionDeleteFails(): void
+    #[Test]
+    public function itReplacesTheTokenEvenWhenTheSessionDeleteFails(): void
     {
         Config::set('session.driver', 'database');
         $this->failQueriesOn('sessions');
@@ -168,7 +176,8 @@ final class OtherSessionRevokerTest extends TestCase
      * Rotation, bleibt deshalb auch die Sitzung stehen — beides offen und ein
      * sichtbarer Fehler statt eines Widerrufs, der keiner war.
      */
-    public function testItLeavesTheSessionsAloneWhenTheTokenRotationFails(): void
+    #[Test]
+    public function itLeavesTheSessionsAloneWhenTheTokenRotationFails(): void
     {
         Config::set('session.driver', 'database');
 
@@ -197,7 +206,8 @@ final class OtherSessionRevokerTest extends TestCase
      * Sitzung abgemeldet, obwohl „Angemeldet bleiben" gewählt war. Maßstab ist
      * der Cookie, den der Guard bei einer Anmeldung selbst ausstellt.
      */
-    public function testItReissuesTheRecallerCookieOfTheCurrentDevice(): void
+    #[Test]
+    public function itReissuesTheRecallerCookieOfTheCurrentDevice(): void
     {
         $this->freezeTime();
 
@@ -226,7 +236,8 @@ final class OtherSessionRevokerTest extends TestCase
      * dieselbe Middleware auf seinen Update-Request nach; so kommt jede Aktion
      * eines Profil-Formulars beim Revoker an.
      */
-    public function testItReissuesTheRecallerCookieBehindTheSanctumGuard(): void
+    #[Test]
+    public function itReissuesTheRecallerCookieBehindTheSanctumGuard(): void
     {
         $user = User::factory()->create(['remember_token' => Str::random(60)]);
         $recallerName = $this->recallerName();
@@ -243,7 +254,8 @@ final class OtherSessionRevokerTest extends TestCase
      * Ohne Passwort-Login gibt es keine Anmeldung mehr, aus der ein
      * Recaller-Cookie stammen könnte — der vorhandene ist einer von damals.
      */
-    public function testItDoesNotReissueTheRecallerCookieWithoutPasswordLogin(): void
+    #[Test]
+    public function itDoesNotReissueTheRecallerCookieWithoutPasswordLogin(): void
     {
         $user = User::factory()->create([
             'remember_token' => Str::random(60),
@@ -257,7 +269,8 @@ final class OtherSessionRevokerTest extends TestCase
         $this->assertFalse(Cookie::hasQueued($recallerName));
     }
 
-    public function testItIssuesNoRecallerCookieToADeviceThatHasNone(): void
+    #[Test]
+    public function itIssuesNoRecallerCookieToADeviceThatHasNone(): void
     {
         $user = User::factory()->create();
 

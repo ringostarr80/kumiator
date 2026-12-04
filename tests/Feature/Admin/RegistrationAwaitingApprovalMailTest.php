@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Queue;
 use Laravel\Fortify\Contracts\ResetsUserPasswords;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 final class RegistrationAwaitingApprovalMailTest extends TestCase
@@ -28,7 +29,8 @@ final class RegistrationAwaitingApprovalMailTest extends TestCase
     /**
      * Wer die Rechte pro Person bekommen hat, schaltet genauso frei wie ein Admin.
      */
-    public function testSettingThePasswordNotifiesEveryoneWhoMayApprove(): void
+    #[Test]
+    public function settingThePasswordNotifiesEveryoneWhoMayApprove(): void
     {
         $this->seed(RoleSeeder::class);
         $admin = $this->withRole(RoleName::ADMIN);
@@ -47,7 +49,8 @@ final class RegistrationAwaitingApprovalMailTest extends TestCase
     /**
      * Ohne `users.view` endet der Link in der Mail im 403, ohne `users.approve` fehlt auf der Seite der Knopf.
      */
-    public function testEitherPermissionAloneTriggersNoMail(): void
+    #[Test]
+    public function eitherPermissionAloneTriggersNoMail(): void
     {
         $this->seed(RoleSeeder::class);
         $approver = $this->withRole(RoleName::MEMBER);
@@ -64,7 +67,8 @@ final class RegistrationAwaitingApprovalMailTest extends TestCase
     /**
      * Ein gelöschtes Konto kann nicht mehr freischalten, auch wenn es seine Rolle behält.
      */
-    public function testDeletedAdminIsNotNotified(): void
+    #[Test]
+    public function deletedAdminIsNotNotified(): void
     {
         $this->seed(RoleSeeder::class);
         $deleted = $this->withRole(RoleName::ADMIN);
@@ -76,7 +80,8 @@ final class RegistrationAwaitingApprovalMailTest extends TestCase
         Notification::assertSentTimes(RegistrationAwaitingApprovalNotification::class, 0);
     }
 
-    public function testConfirmationLinkNotifiesTheApprovers(): void
+    #[Test]
+    public function confirmationLinkNotifiesTheApprovers(): void
     {
         $this->seed(RoleSeeder::class);
         $admin = $this->withRole(RoleName::ADMIN);
@@ -91,7 +96,8 @@ final class RegistrationAwaitingApprovalMailTest extends TestCase
     /**
      * Ein Konto aus `user:create` ist schon freigeschaltet, wenn sein Inhaber die Adresse bestätigt.
      */
-    public function testApprovedAccountTriggersNoMail(): void
+    #[Test]
+    public function approvedAccountTriggersNoMail(): void
     {
         $this->seed(RoleSeeder::class);
         $this->withRole(RoleName::ADMIN);
@@ -107,7 +113,8 @@ final class RegistrationAwaitingApprovalMailTest extends TestCase
     /**
      * Wer später sein Passwort zurücksetzt, wartet vielleicht noch immer. Die Admins wissen es aber schon.
      */
-    public function testConfirmedAccountTriggersNoSecondMail(): void
+    #[Test]
+    public function confirmedAccountTriggersNoSecondMail(): void
     {
         $this->seed(RoleSeeder::class);
         $this->withRole(RoleName::ADMIN);
@@ -122,7 +129,8 @@ final class RegistrationAwaitingApprovalMailTest extends TestCase
     /**
      * Ein doppelt abgeschicktes Formular: Beide Requests laden das Konto, bevor der erste es bestätigt.
      */
-    public function testDoubleSubmittedPasswordSendsOneMail(): void
+    #[Test]
+    public function doubleSubmittedPasswordSendsOneMail(): void
     {
         $this->seed(RoleSeeder::class);
         $admin = $this->withRole(RoleName::ADMIN);
@@ -141,7 +149,8 @@ final class RegistrationAwaitingApprovalMailTest extends TestCase
     /**
      * Treffen zwei Aufrufe des Links gleichzeitig ein, kommen beide an der Prüfung im Controller vorbei.
      */
-    public function testSecondConfirmationSendsNoSecondMail(): void
+    #[Test]
+    public function secondConfirmationSendsNoSecondMail(): void
     {
         $this->seed(RoleSeeder::class);
         $admin = $this->withRole(RoleName::ADMIN);
@@ -155,7 +164,8 @@ final class RegistrationAwaitingApprovalMailTest extends TestCase
         Notification::assertSentToTimes($admin, RegistrationAwaitingApprovalNotification::class, 1);
     }
 
-    public function testNobodyWithThePermissionMeansNoMail(): void
+    #[Test]
+    public function nobodyWithThePermissionMeansNoMail(): void
     {
         $this->seed(RoleSeeder::class);
         $this->withRole(RoleName::MEMBER);
@@ -171,7 +181,8 @@ final class RegistrationAwaitingApprovalMailTest extends TestCase
     /**
      * Ohne gelaufenen Seeder fehlt das Recht in der Datenbank. Die Registrierung soll trotzdem abschließen.
      */
-    public function testMissingPermissionDoesNotBreakTheRegistration(): void
+    #[Test]
+    public function missingPermissionDoesNotBreakTheRegistration(): void
     {
         $registrant = $this->registrant();
         Notification::fake();
@@ -185,7 +196,8 @@ final class RegistrationAwaitingApprovalMailTest extends TestCase
     /**
      * Der Registrant soll nicht warten, bis der Mailserver allen Admins geantwortet hat.
      */
-    public function testMailIsQueued(): void
+    #[Test]
+    public function mailIsQueued(): void
     {
         $this->seed(RoleSeeder::class);
         $this->withRole(RoleName::ADMIN);
@@ -204,7 +216,8 @@ final class RegistrationAwaitingApprovalMailTest extends TestCase
     /**
      * Die Sprache, die der Registrant gewählt hat, sagt nichts über die der Admins.
      */
-    public function testMailUsesTheAppLocaleInsteadOfTheRegistrantsLanguage(): void
+    #[Test]
+    public function mailUsesTheAppLocaleInsteadOfTheRegistrantsLanguage(): void
     {
         config(['app.default_locale' => 'en']);
         $this->seed(RoleSeeder::class);
@@ -227,7 +240,8 @@ final class RegistrationAwaitingApprovalMailTest extends TestCase
     /**
      * Mails laufen über fremde Server. Wer sich registriert hat, steht deshalb nur hinter dem Link.
      */
-    public function testMailNamesNeitherNameNorAddressOfTheRegistrant(): void
+    #[Test]
+    public function mailNamesNeitherNameNorAddressOfTheRegistrant(): void
     {
         $this->seed(RoleSeeder::class);
         $admin = $this->withRole(RoleName::ADMIN);
@@ -253,7 +267,8 @@ final class RegistrationAwaitingApprovalMailTest extends TestCase
      * Passwort und Bestätigung sind beim Versand schon gespeichert. Ein Abbruch ließe den Reset halb fertig zurück,
      * und ein zweiter Versuch holte die Mail nicht nach, weil die Adresse dann schon bestätigt ist.
      */
-    public function testFailingMailDoesNotBreakTheReset(): void
+    #[Test]
+    public function failingMailDoesNotBreakTheReset(): void
     {
         $this->seed(RoleSeeder::class);
         $this->withRole(RoleName::ADMIN);
@@ -270,7 +285,8 @@ final class RegistrationAwaitingApprovalMailTest extends TestCase
     /**
      * Ein zweiter Klick auf den Link feuert `Verified` nicht mehr, der Audit-Eintrag fehlte sonst endgültig.
      */
-    public function testFailingMailDoesNotBreakTheConfirmationLink(): void
+    #[Test]
+    public function failingMailDoesNotBreakTheConfirmationLink(): void
     {
         $this->seed(RoleSeeder::class);
         $this->withRole(RoleName::ADMIN);

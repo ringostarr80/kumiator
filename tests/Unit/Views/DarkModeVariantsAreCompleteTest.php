@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Views;
 
+use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\BladeViews;
 use Tests\TestCase;
 
@@ -47,7 +48,8 @@ final class DarkModeVariantsAreCompleteTest extends TestCase
     private const COLOR_UTILITY_PATTERN = '#^(text|bg|border|divide|ring|placeholder|stroke|fill)-'
         . '([a-z]+-\d{2,3}|white|black)(?:/\d+)?$#';
 
-    public function testGrayUtilitiesHaveDarkCounterpart(): void
+    #[Test]
+    public function grayUtilitiesHaveDarkCounterpart(): void
     {
         $violations = [];
 
@@ -83,7 +85,8 @@ final class DarkModeVariantsAreCompleteTest extends TestCase
      * Eine Ausnahme, die mehr Stellen deckt als es gibt, deckt eine spätere Regression stillschweigend
      * wieder zu.
      */
-    public function testAllowListHasNoStaleEntries(): void
+    #[Test]
+    public function allowListHasNoStaleEntries(): void
     {
         $found = $this->findingsByToken();
 

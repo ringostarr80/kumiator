@@ -9,6 +9,7 @@ use App\Notifications\EmailChangeRequestedNotification;
 use App\Notifications\VerifyEmailChangeNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Notifications\Notification;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
@@ -23,7 +24,8 @@ final class EmailChangeNotificationSerializationTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function testVerifyNotificationOmitsSensitiveUserAttributesFromQueuePayload(): void
+    #[Test]
+    public function verifyNotificationOmitsSensitiveUserAttributesFromQueuePayload(): void
     {
         $user = User::factory()->create();
 
@@ -33,7 +35,8 @@ final class EmailChangeNotificationSerializationTest extends TestCase
         );
     }
 
-    public function testRequestedNotificationOmitsSensitiveUserAttributesFromQueuePayload(): void
+    #[Test]
+    public function requestedNotificationOmitsSensitiveUserAttributesFromQueuePayload(): void
     {
         $user = User::factory()->create();
 

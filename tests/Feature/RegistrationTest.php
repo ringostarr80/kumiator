@@ -21,6 +21,7 @@ use Illuminate\Support\Sleep;
 use Laravel\Fortify\Http\Controllers\RegisteredUserController;
 use Laravel\Jetstream\Jetstream;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
@@ -32,7 +33,8 @@ final class RegistrationTest extends TestCase
     private const string TEST_EMAIL = 'john@example.com';
     private const string FOREIGN_PASSWORD = 'fremdes-passwort';
 
-    public function testRegistrationScreenCanBeRendered(): void
+    #[Test]
+    public function registrationScreenCanBeRendered(): void
     {
         $response = $this->get(self::REGISTER_URL_PATH);
 
@@ -44,7 +46,8 @@ final class RegistrationTest extends TestCase
      * ob die Adresse noch frei war. Eine eigene Route, die ihre nur überdeckt,
      * hebelt schon ein abweichender Fortify-Pfad, -Präfix oder -Domain aus.
      */
-    public function testFortifyRegistrationControllerIsNotRouted(): void
+    #[Test]
+    public function fortifyRegistrationControllerIsNotRouted(): void
     {
         $controllers = array_map(
             static fn (RoutingRoute $route): ?string => $route->getControllerClass(),
@@ -54,7 +57,8 @@ final class RegistrationTest extends TestCase
         $this->assertNotContains(RegisteredUserController::class, $controllers);
     }
 
-    public function testNewUsersCanRegister(): void
+    #[Test]
+    public function newUsersCanRegister(): void
     {
         Role::findOrCreate(RoleName::MEMBER->value);
 
@@ -73,7 +77,8 @@ final class RegistrationTest extends TestCase
         $this->assertTrue($user->hasRole(RoleName::MEMBER->value));
     }
 
-    public function testNewUsersAreNotApprovedByDefault(): void
+    #[Test]
+    public function newUsersAreNotApprovedByDefault(): void
     {
         Role::findOrCreate(RoleName::MEMBER->value);
 
@@ -88,7 +93,8 @@ final class RegistrationTest extends TestCase
         $this->assertNull($user->approved_at);
     }
 
-    public function testNewUsersReceiveALinkToSetThePassword(): void
+    #[Test]
+    public function newUsersReceiveALinkToSetThePassword(): void
     {
         Notification::fake();
         Role::findOrCreate(RoleName::MEMBER->value);
@@ -100,7 +106,8 @@ final class RegistrationTest extends TestCase
         Notification::assertNotSentTo($user, VerifyEmailNotification::class);
     }
 
-    public function testPasswordSentWithTheSignUpIsIgnored(): void
+    #[Test]
+    public function passwordSentWithTheSignUpIsIgnored(): void
     {
         Notification::fake();
         Role::findOrCreate(RoleName::MEMBER->value);
@@ -119,7 +126,8 @@ final class RegistrationTest extends TestCase
      * Wiche die Antwort ab, verriete sie einem Unbeteiligten, dass zu dieser
      * Adresse ein Konto besteht.
      */
-    public function testTakenAddressAnswersLikeAFreeOne(): void
+    #[Test]
+    public function takenAddressAnswersLikeAFreeOne(): void
     {
         Notification::fake();
         Role::findOrCreate(RoleName::MEMBER->value);
@@ -144,8 +152,9 @@ final class RegistrationTest extends TestCase
      *
      * @param Closure(): string $address
      */
+    #[Test]
     #[DataProvider('addressStateProvider')]
-    public function testEverySignUpWaitsOutTheTimebox(Closure $address, int $signUps): void
+    public function everySignUpWaitsOutTheTimebox(Closure $address, int $signUps): void
     {
         Notification::fake();
         Role::findOrCreate(RoleName::MEMBER->value);
@@ -165,7 +174,8 @@ final class RegistrationTest extends TestCase
      * (`BCRYPT_ROUNDS=4`), der Spy pinnt die Zahl der Läufe. Bewusste Ausnahme
      * von der Mocks-vermeiden-Regel.
      */
-    public function testTakenAddressCostsOneHashLikeAFreeOne(): void
+    #[Test]
+    public function takenAddressCostsOneHashLikeAFreeOne(): void
     {
         Notification::fake();
         $owner = User::factory()->create();
@@ -180,7 +190,8 @@ final class RegistrationTest extends TestCase
         $hash->shouldHaveReceived('make')->once();
     }
 
-    public function testTakenAddressTellsTheOwner(): void
+    #[Test]
+    public function takenAddressTellsTheOwner(): void
     {
         Notification::fake();
         $owner = User::factory()->create();
@@ -190,7 +201,8 @@ final class RegistrationTest extends TestCase
         Notification::assertSentTo($owner, AccountAlreadyExistsNotification::class);
     }
 
-    public function testTakenUnverifiedAddressReceivesALinkToSetThePassword(): void
+    #[Test]
+    public function takenUnverifiedAddressReceivesALinkToSetThePassword(): void
     {
         Notification::fake();
         $owner = User::factory()->unverified()->create();
@@ -206,7 +218,8 @@ final class RegistrationTest extends TestCase
      * Wer die Adresse registriert, muss nicht ihr Inhaber sein. Bestätigt ist
      * sie erst mit dem Passwort, das der Inhaber über den Link festlegt.
      */
-    public function testOwnerConfirmsAForeignSignUpOnlyWithTheirOwnPassword(): void
+    #[Test]
+    public function ownerConfirmsAForeignSignUpOnlyWithTheirOwnPassword(): void
     {
         Notification::fake();
         Role::findOrCreate(RoleName::MEMBER->value);
@@ -246,7 +259,8 @@ final class RegistrationTest extends TestCase
      * und Anlage zuvorkommen. Endete das mit einem 500, verriete es, dass die
      * Adresse eben noch frei war.
      */
-    public function testConcurrentSignUpWithTheSameAddressEndsLikeATakenAddress(): void
+    #[Test]
+    public function concurrentSignUpWithTheSameAddressEndsLikeATakenAddress(): void
     {
         Notification::fake();
         Role::findOrCreate(RoleName::MEMBER->value);
@@ -275,7 +289,8 @@ final class RegistrationTest extends TestCase
         Notification::assertSentTo($competitor, CompleteRegistrationNotification::class);
     }
 
-    public function testOwnerIsToldAtMostOncePerHour(): void
+    #[Test]
+    public function ownerIsToldAtMostOncePerHour(): void
     {
         Notification::fake();
         $owner = User::factory()->create();
@@ -293,7 +308,8 @@ final class RegistrationTest extends TestCase
         Notification::assertSentToTimes($owner, AccountAlreadyExistsNotification::class, 2);
     }
 
-    public function testNoticeLimitAppliesPerAccount(): void
+    #[Test]
+    public function noticeLimitAppliesPerAccount(): void
     {
         Notification::fake();
         $firstOwner = User::factory()->create();
@@ -306,7 +322,8 @@ final class RegistrationTest extends TestCase
         Notification::assertSentTo($secondOwner, AccountAlreadyExistsNotification::class);
     }
 
-    public function testInvalidInputIsRejectedEvenForATakenAddress(): void
+    #[Test]
+    public function invalidInputIsRejectedEvenForATakenAddress(): void
     {
         Notification::fake();
         $owner = User::factory()->create();
@@ -324,8 +341,9 @@ final class RegistrationTest extends TestCase
      * Die Datenbank fängt das nicht ab: SQLite begrenzt `VARCHAR(255)` nicht,
      * und ohne Namen endete die Anlage an der NOT-NULL-Spalte mit einem 500.
      */
+    #[Test]
     #[DataProvider('invalidRegistrationInputProvider')]
-    public function testInvalidRegistrationInputIsRejected(string $field, string $value, string $rule): void
+    public function invalidRegistrationInputIsRejected(string $field, string $value, string $rule): void
     {
         Notification::fake();
         Role::findOrCreate(RoleName::MEMBER->value);
@@ -343,7 +361,8 @@ final class RegistrationTest extends TestCase
         $this->assertDatabaseEmpty('users');
     }
 
-    public function testRegistrationIsRateLimited(): void
+    #[Test]
+    public function registrationIsRateLimited(): void
     {
         for ($i = 0; $i < 5; $i++) {
             $this->post(self::REGISTER_URL_PATH)->assertSessionHasErrors('email');

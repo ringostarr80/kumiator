@@ -8,6 +8,7 @@ use App\Enums\ActivityFailureReason;
 use App\Models\Activity;
 use App\Models\PasskeyCredential;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
@@ -27,7 +28,8 @@ final class PasskeyAuthenticationFailedActivityLogTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function testRecordsActivityLogEntryWithCredentialIdHash(): void
+    #[Test]
+    public function recordsActivityLogEntryWithCredentialIdHash(): void
     {
         $rawBody = (string) json_encode(['rawId' => 'AAECAwQFBgcICQ', 'id' => 'AAECAwQFBgcICQ']);
 
@@ -51,7 +53,8 @@ final class PasskeyAuthenticationFailedActivityLogTest extends TestCase
         $this->assertSame(hash('sha256', 'AAECAwQFBgcICQ'), $properties['credential_id_hash'] ?? null);
     }
 
-    public function testRecordsInternalErrorReason(): void
+    #[Test]
+    public function recordsInternalErrorReason(): void
     {
         PasskeyCredential::recordFailedLoginActivity(
             ActivityFailureReason::INTERNAL_ERROR,
@@ -69,7 +72,8 @@ final class PasskeyAuthenticationFailedActivityLogTest extends TestCase
         $this->assertSame('internal_error', $properties['failure_reason'] ?? null);
     }
 
-    public function testNeverContainsPlaintextCredentialId(): void
+    #[Test]
+    public function neverContainsPlaintextCredentialId(): void
     {
         $secretCredentialId = 'super-secret-credential-id';
 
@@ -94,7 +98,8 @@ final class PasskeyAuthenticationFailedActivityLogTest extends TestCase
         );
     }
 
-    public function testNonJsonBodyOmitsCredentialIdHash(): void
+    #[Test]
+    public function nonJsonBodyOmitsCredentialIdHash(): void
     {
         PasskeyCredential::recordFailedLoginActivity(ActivityFailureReason::VERIFICATION_FAILED, 'not-json-at-all');
 
@@ -110,7 +115,8 @@ final class PasskeyAuthenticationFailedActivityLogTest extends TestCase
         $this->assertArrayNotHasKey('credential_id_hash', $properties);
     }
 
-    public function testJsonBodyWithoutCredentialIdOmitsHash(): void
+    #[Test]
+    public function jsonBodyWithoutCredentialIdOmitsHash(): void
     {
         PasskeyCredential::recordFailedLoginActivity(
             ActivityFailureReason::VERIFICATION_FAILED,
@@ -128,7 +134,8 @@ final class PasskeyAuthenticationFailedActivityLogTest extends TestCase
         $this->assertArrayNotHasKey('credential_id_hash', $properties);
     }
 
-    public function testEmptyBodyOmitsCredentialIdHash(): void
+    #[Test]
+    public function emptyBodyOmitsCredentialIdHash(): void
     {
         PasskeyCredential::recordFailedLoginActivity(ActivityFailureReason::VERIFICATION_FAILED, '');
 

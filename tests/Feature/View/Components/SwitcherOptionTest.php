@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\View\Components;
 
 use Illuminate\Support\Facades\Blade;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 final class SwitcherOptionTest extends TestCase
@@ -13,7 +14,8 @@ final class SwitcherOptionTest extends TestCase
      * Der Theme-Umschalter kennt keine Adresse: Seine Einträge schalten nur Alpine-Zustand um und
      * müssen deshalb Buttons bleiben.
      */
-    public function testRendersAButtonWithoutHref(): void
+    #[Test]
+    public function rendersAButtonWithoutHref(): void
     {
         $html = Blade::render('<x-switcher-option>System</x-switcher-option>');
 
@@ -22,7 +24,8 @@ final class SwitcherOptionTest extends TestCase
         $this->assertStringContainsString('focus-ring-inset', $html);
     }
 
-    public function testRendersALinkWithHref(): void
+    #[Test]
+    public function rendersALinkWithHref(): void
     {
         $html = Blade::render('<x-switcher-option href="/locale/de">Deutsch</x-switcher-option>');
 
@@ -34,7 +37,8 @@ final class SwitcherOptionTest extends TestCase
      * Aktion und Markierung der Einträge stehen in Alpine-Attributen; verlöre die Komponente sie,
      * ließe sich das Menü nicht mehr bedienen.
      */
-    public function testKeepsAlpineAttributes(): void
+    #[Test]
+    public function keepsAlpineAttributes(): void
     {
         $tag = '<x-switcher-option @click="setTheme(\'dark\')" ::class="{ \'font-semibold\': true }">';
 
@@ -45,7 +49,8 @@ final class SwitcherOptionTest extends TestCase
     }
 
     /** Die Rezeptur der Komponente darf die Klassen der Aufrufstelle nicht verdrängen. */
-    public function testMergesClassesFromTheCallSite(): void
+    #[Test]
+    public function mergesClassesFromTheCallSite(): void
     {
         $html = Blade::render('<x-switcher-option class="w-full">System</x-switcher-option>');
 

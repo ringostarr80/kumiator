@@ -6,11 +6,13 @@ namespace Tests\Feature\Notifications;
 
 use App\Models\User;
 use App\Notifications\AccountApprovedNotification;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 final class MailThemeTest extends TestCase
 {
-    public function testMailsCarryNoPosition(): void
+    #[Test]
+    public function mailsCarryNoPosition(): void
     {
         $html = $this->renderMail();
 
@@ -19,7 +21,8 @@ final class MailThemeTest extends TestCase
         $this->assertStringContainsString('font-family:', $html);
     }
 
-    public function testOnlyTheButtonCarriesBoxSizing(): void
+    #[Test]
+    public function onlyTheButtonCarriesBoxSizing(): void
     {
         $html = $this->renderMail();
 
@@ -27,7 +30,8 @@ final class MailThemeTest extends TestCase
         $this->assertMatchesRegularExpression('/<a [^>]*class="button [^>]*box-sizing: border-box/', $html);
     }
 
-    public function testTextAlignAvoidsFlowRelativeValues(): void
+    #[Test]
+    public function textAlignAvoidsFlowRelativeValues(): void
     {
         $html = $this->renderMail();
 
@@ -35,7 +39,8 @@ final class MailThemeTest extends TestCase
         $this->assertMatchesRegularExpression('/<h1 [^>]*text-align: left/', $html);
     }
 
-    public function testCenteredTablesRelyOnAlignAttributes(): void
+    #[Test]
+    public function centeredTablesRelyOnAlignAttributes(): void
     {
         $html = $this->renderMail();
 

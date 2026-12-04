@@ -9,6 +9,7 @@ use App\Models\Activity;
 use App\Models\PasskeyCredential;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
@@ -28,7 +29,8 @@ final class PasskeyRegistrationFailedActivityLogTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function testRecordsActivityLogEntryWithVerificationFailedReason(): void
+    #[Test]
+    public function recordsActivityLogEntryWithVerificationFailedReason(): void
     {
         $user = User::factory()->create();
 
@@ -51,7 +53,8 @@ final class PasskeyRegistrationFailedActivityLogTest extends TestCase
         $this->assertSame('verification_failed', $properties['failure_reason'] ?? null);
     }
 
-    public function testRecordsInternalErrorReason(): void
+    #[Test]
+    public function recordsInternalErrorReason(): void
     {
         $user = User::factory()->create();
 
@@ -68,7 +71,8 @@ final class PasskeyRegistrationFailedActivityLogTest extends TestCase
         $this->assertSame('internal_error', $properties['failure_reason'] ?? null);
     }
 
-    public function testNeverContainsCredentialIdHash(): void
+    #[Test]
+    public function neverContainsCredentialIdHash(): void
     {
         $user = User::factory()->create();
 

@@ -9,6 +9,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\ConfirmsPassword;
 use Tests\TestCase;
 
@@ -31,8 +32,9 @@ final class TwoFactorSecretDisclosureTest extends TestCase
      * Der Angreifer bestätigt im eigenen Konto und bringt den Snapshot mit den
      * gesetzten Schaltern in die gekaperte Sitzung mit.
      */
+    #[Test]
     #[DataProvider('revealingActions')]
-    public function testASnapshotFromAnotherAccountRevealsNothing(string $action, string $secret): void
+    public function aSnapshotFromAnotherAccountRevealsNothing(string $action, string $secret): void
     {
         $owner = $this->userWithTwoFactor();
         $snapshot = $this->snapshotAfter(User::factory()->create(), $action);
@@ -46,7 +48,8 @@ final class TwoFactorSecretDisclosureTest extends TestCase
         $this->assertStringNotContainsString($secret, $response->getContent() ?: '');
     }
 
-    public function testFlagsSetByTheClientRevealNothing(): void
+    #[Test]
+    public function flagsSetByTheClientRevealNothing(): void
     {
         $this->actingAs($this->userWithTwoFactor());
 
@@ -57,7 +60,8 @@ final class TwoFactorSecretDisclosureTest extends TestCase
             ->assertDontSee(self::RECOVERY_CODE);
     }
 
-    public function testAnAgedConfirmationRevealsNothing(): void
+    #[Test]
+    public function anAgedConfirmationRevealsNothing(): void
     {
         $this->actingAs($this->userWithTwoFactor());
         $this->confirmPassword(600);
@@ -69,7 +73,8 @@ final class TwoFactorSecretDisclosureTest extends TestCase
             ->assertDontSee(self::RECOVERY_CODE);
     }
 
-    public function testTheRecoveryCodesAppearAfterTheConfirmation(): void
+    #[Test]
+    public function theRecoveryCodesAppearAfterTheConfirmation(): void
     {
         $this->actingAs($this->userWithTwoFactor());
         $this->confirmPassword();
@@ -79,7 +84,8 @@ final class TwoFactorSecretDisclosureTest extends TestCase
             ->assertSee(self::RECOVERY_CODE);
     }
 
-    public function testTheSetupKeyAppearsAfterTheConfirmation(): void
+    #[Test]
+    public function theSetupKeyAppearsAfterTheConfirmation(): void
     {
         $this->actingAs($user = User::factory()->create());
         $this->confirmPassword();

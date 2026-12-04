@@ -22,9 +22,7 @@ use Spatie\Permission\Models\Role;
  * `Application::configure()->withEvents()`, ausgewertet über die Event-Typ-Hints
  * der `handle*`-Methoden). Der Listener darf deshalb **nicht** zusätzlich via
  * `Event::listen()` registriert werden — sonst feuert er doppelt und jede
- * Rollenänderung landet zweimal im Activity-Log. Der Regressionstest
- * `RoleChangeActivityLogTest::testAssigningMultipleRolesAtOnceLogsSingleEntryWithAllRoleNames`
- * deckt genau das ab.
+ * Rollenänderung landet zweimal im Activity-Log.
  *
  * Single-Guard-Annahme: Die in `properties.roles` geloggten Namen tragen keine
  * Guard-Information mit. Das ist heute eindeutig, weil das Projekt nur den

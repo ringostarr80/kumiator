@@ -11,6 +11,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\InsertsSessions;
 use Tests\TestCase;
 
@@ -19,7 +20,8 @@ final class UserSessionTerminatorTest extends TestCase
     use InsertsSessions;
     use RefreshDatabase;
 
-    public function testDeleteForUserRemovesOnlyThatUsersSessions(): void
+    #[Test]
+    public function deleteForUserRemovesOnlyThatUsersSessions(): void
     {
         Config::set('session.driver', 'database');
 
@@ -35,7 +37,8 @@ final class UserSessionTerminatorTest extends TestCase
         $this->assertSame(1, DB::table('sessions')->where('user_id', $other->id)->count());
     }
 
-    public function testDeleteForUserRespectsConfiguredSessionConnection(): void
+    #[Test]
+    public function deleteForUserRespectsConfiguredSessionConnection(): void
     {
         // Sessions auf eine eigene, physisch getrennte Connection legen (zweites
         // In-Memory-SQLite) und prüfen, dass der Service genau dort löscht — die
@@ -78,7 +81,8 @@ final class UserSessionTerminatorTest extends TestCase
         );
     }
 
-    public function testDeleteForUserIsNoOpWhenDriverIsNotDatabase(): void
+    #[Test]
+    public function deleteForUserIsNoOpWhenDriverIsNotDatabase(): void
     {
         Config::set('session.driver', 'array');
 
@@ -92,7 +96,8 @@ final class UserSessionTerminatorTest extends TestCase
         $this->assertSame(1, DB::table('sessions')->where('user_id', $user->id)->count());
     }
 
-    public function testDeleteOtherSessionsSparesTheCurrentSession(): void
+    #[Test]
+    public function deleteOtherSessionsSparesTheCurrentSession(): void
     {
         Config::set('session.driver', 'database');
 
@@ -108,7 +113,8 @@ final class UserSessionTerminatorTest extends TestCase
         $this->assertSame(1, DB::table('sessions')->where('id', 'current')->count());
     }
 
-    public function testDeleteOtherSessionsIsNoOpWhenDriverIsNotDatabase(): void
+    #[Test]
+    public function deleteOtherSessionsIsNoOpWhenDriverIsNotDatabase(): void
     {
         Config::set('session.driver', 'array');
 
@@ -123,7 +129,8 @@ final class UserSessionTerminatorTest extends TestCase
         $this->assertSame(2, DB::table('sessions')->where('user_id', $user->id)->count());
     }
 
-    public function testMoveSessionHandsOnlyThatRowToTheNewId(): void
+    #[Test]
+    public function moveSessionHandsOnlyThatRowToTheNewId(): void
     {
         Config::set('session.driver', 'database');
 

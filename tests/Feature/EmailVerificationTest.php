@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\URL;
 use Laravel\Fortify\Features;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 final class EmailVerificationTest extends TestCase
@@ -22,7 +23,8 @@ final class EmailVerificationTest extends TestCase
 
     private const string FEATURE_NOT_ENABLED_MESSAGE = 'Email verification not enabled.';
 
-    public function testEmailVerificationScreenCanBeRendered(): void
+    #[Test]
+    public function emailVerificationScreenCanBeRendered(): void
     {
         if (! Features::enabled(Features::emailVerification())) {
             $this->markTestSkipped(self::FEATURE_NOT_ENABLED_MESSAGE);
@@ -37,7 +39,8 @@ final class EmailVerificationTest extends TestCase
         $response->assertSee(__('app.resend_verification_email'));
     }
 
-    public function testResentVerificationMailIsQueued(): void
+    #[Test]
+    public function resentVerificationMailIsQueued(): void
     {
         if (! Features::enabled(Features::emailVerification())) {
             $this->markTestSkipped(self::FEATURE_NOT_ENABLED_MESSAGE);
@@ -54,7 +57,8 @@ final class EmailVerificationTest extends TestCase
         );
     }
 
-    public function testEmailCanBeVerified(): void
+    #[Test]
+    public function emailCanBeVerified(): void
     {
         if (! Features::enabled(Features::emailVerification())) {
             $this->markTestSkipped(self::FEATURE_NOT_ENABLED_MESSAGE);
@@ -79,7 +83,8 @@ final class EmailVerificationTest extends TestCase
         $response->assertSessionHas('flash.banner', __('app.email_verified_message'));
     }
 
-    public function testEmailVerifiedWhileAnotherAccountIsLoggedInRedirectsToLogin(): void
+    #[Test]
+    public function emailVerifiedWhileAnotherAccountIsLoggedInRedirectsToLogin(): void
     {
         if (! Features::enabled(Features::emailVerification())) {
             $this->markTestSkipped(self::FEATURE_NOT_ENABLED_MESSAGE);
@@ -101,7 +106,8 @@ final class EmailVerificationTest extends TestCase
         $response->assertSessionMissing('flash.banner');
     }
 
-    public function testEmailCanBeVerifiedWithoutBeingLoggedIn(): void
+    #[Test]
+    public function emailCanBeVerifiedWithoutBeingLoggedIn(): void
     {
         if (! Features::enabled(Features::emailVerification())) {
             $this->markTestSkipped(self::FEATURE_NOT_ENABLED_MESSAGE);
@@ -126,7 +132,8 @@ final class EmailVerificationTest extends TestCase
         $response->assertSessionHas('status', __('app.email_verified_message'));
     }
 
-    public function testAlreadyVerifiedEmailShowsFlashAndRedirectsToLogin(): void
+    #[Test]
+    public function alreadyVerifiedEmailShowsFlashAndRedirectsToLogin(): void
     {
         if (! Features::enabled(Features::emailVerification())) {
             $this->markTestSkipped(self::FEATURE_NOT_ENABLED_MESSAGE);
@@ -149,7 +156,8 @@ final class EmailVerificationTest extends TestCase
         $response->assertSessionHas('status', __('app.email_already_verified_message'));
     }
 
-    public function testAlreadyVerifiedEmailWhileLoggedInShowsBannerOnDashboard(): void
+    #[Test]
+    public function alreadyVerifiedEmailWhileLoggedInShowsBannerOnDashboard(): void
     {
         if (! Features::enabled(Features::emailVerification())) {
             $this->markTestSkipped(self::FEATURE_NOT_ENABLED_MESSAGE);
@@ -169,7 +177,8 @@ final class EmailVerificationTest extends TestCase
         $response->assertSessionHas('flash.banner', __('app.email_already_verified_message'));
     }
 
-    public function testEmailCanNotVerifiedWithInvalidHash(): void
+    #[Test]
+    public function emailCanNotVerifiedWithInvalidHash(): void
     {
         if (! Features::enabled(Features::emailVerification())) {
             $this->markTestSkipped(self::FEATURE_NOT_ENABLED_MESSAGE);
@@ -202,7 +211,8 @@ final class EmailVerificationTest extends TestCase
         $this->assertSame('hash_mismatch', $properties['reason'] ?? null);
     }
 
-    public function testEmailCanNotVerifiedForNonExistentUser(): void
+    #[Test]
+    public function emailCanNotVerifiedForNonExistentUser(): void
     {
         if (! Features::enabled(Features::emailVerification())) {
             $this->markTestSkipped(self::FEATURE_NOT_ENABLED_MESSAGE);
@@ -232,7 +242,8 @@ final class EmailVerificationTest extends TestCase
         $this->assertSame(999_999, $properties['attempted_user_id'] ?? null);
     }
 
-    public function testEmailCanNotVerifiedWithoutValidSignature(): void
+    #[Test]
+    public function emailCanNotVerifiedWithoutValidSignature(): void
     {
         if (! Features::enabled(Features::emailVerification())) {
             $this->markTestSkipped(self::FEATURE_NOT_ENABLED_MESSAGE);

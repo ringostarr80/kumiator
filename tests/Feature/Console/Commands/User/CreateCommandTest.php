@@ -10,6 +10,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\PendingCommand;
 use Illuminate\Validation\Rules\Password;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
@@ -25,7 +26,8 @@ final class CreateCommandTest extends TestCase
         'password_confirmation' => 'password123',
     ];
 
-    public function testUserCanBeCreatedWithRole(): void
+    #[Test]
+    public function userCanBeCreatedWithRole(): void
     {
         Role::findOrCreate(RoleName::MEMBER->value);
         Role::findOrCreate(RoleName::ADMIN->value);
@@ -55,7 +57,8 @@ final class CreateCommandTest extends TestCase
     /**
      * Die Adresse bleibt unbestätigt: Eingetippt ist sie noch nicht belegt.
      */
-    public function testCreatedUserCanLogInWithoutSeparateApproval(): void
+    #[Test]
+    public function createdUserCanLogInWithoutSeparateApproval(): void
     {
         Role::findOrCreate(RoleName::ADMIN->value);
 
@@ -78,7 +81,8 @@ final class CreateCommandTest extends TestCase
         $this->assertFalse(User::where('email', 'john@example.com')->firstOrFail()->hasVerifiedEmail());
     }
 
-    public function testUserCannotBeCreatedWithoutRoles(): void
+    #[Test]
+    public function userCannotBeCreatedWithoutRoles(): void
     {
         $command = $this->artisan('user:create');
         $this->assertInstanceOf(PendingCommand::class, $command);
@@ -94,7 +98,8 @@ final class CreateCommandTest extends TestCase
      * Ungeguardet lief das in `User::normalizeEmail(string)` und brach mit einem
      * `TypeError` ab, statt die E-Mail als `required` abzuweisen.
      */
-    public function testUserCreationFailsWhenEmailPromptIsEmpty(): void
+    #[Test]
+    public function userCreationFailsWhenEmailPromptIsEmpty(): void
     {
         Role::findOrCreate(RoleName::MEMBER->value);
 
@@ -125,8 +130,9 @@ final class CreateCommandTest extends TestCase
      *
      * @param array<string, string|null> $invalidAnswers
      */
+    #[Test]
     #[DataProvider('invalidAnswerProvider')]
-    public function testInvalidAnswerIsRejected(array $invalidAnswers, string $field, string $rule): void
+    public function invalidAnswerIsRejected(array $invalidAnswers, string $field, string $rule): void
     {
         Role::findOrCreate(RoleName::MEMBER->value);
         $answers = [...self::VALID_ANSWERS, ...$invalidAnswers];
@@ -155,7 +161,8 @@ final class CreateCommandTest extends TestCase
         $this->assertDatabaseEmpty('users');
     }
 
-    public function testTitleIsUnderlined(): void
+    #[Test]
+    public function titleIsUnderlined(): void
     {
         // Unter `de`, weil deutsche Titel Umlaute tragen können: An ihnen zählte
         // `strlen` Bytes statt Zeichen, und die Linie geriete zu lang.
@@ -179,7 +186,8 @@ final class CreateCommandTest extends TestCase
      * als die Registrierung. Elf Zeichen genügen Laravels Vorgabe, nicht aber
      * der hier gesetzten.
      */
-    public function testPasswordFollowsTheDefaultPasswordRule(): void
+    #[Test]
+    public function passwordFollowsTheDefaultPasswordRule(): void
     {
         Password::defaults(static fn (): Password => Password::min(12));
         Role::findOrCreate(RoleName::MEMBER->value);

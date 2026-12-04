@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Views;
 
+use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\BladeViews;
 use Tests\TestCase;
 
@@ -24,7 +25,8 @@ final class FocusVariantsUseOnlyTheFocusColorTest extends TestCase
     private const COLOR_UTILITY_PATTERN = '#^(text|bg|border|divide|placeholder|stroke)-'
         . '([a-z]+-\d{2,3}|white|black)(?:/\d+)?$#';
 
-    public function testFocusVariantsUseOnlyTheFocusColor(): void
+    #[Test]
+    public function focusVariantsUseOnlyTheFocusColor(): void
     {
         $violations = [];
 

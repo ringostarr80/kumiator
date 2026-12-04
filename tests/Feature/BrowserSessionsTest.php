@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Str;
 use Livewire\Livewire;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\ConfirmsPassword;
 use Tests\Support\InsertsSessions;
 use Tests\TestCase;
@@ -26,7 +27,8 @@ final class BrowserSessionsTest extends TestCase
     use InsertsSessions;
     use RefreshDatabase;
 
-    public function testOtherBrowserSessionsCanBeLoggedOut(): void
+    #[Test]
+    public function otherBrowserSessionsCanBeLoggedOut(): void
     {
         $this->confirmPassword();
         $this->actingAs(User::factory()->create());
@@ -41,7 +43,8 @@ final class BrowserSessionsTest extends TestCase
      * eine Sitzung kommt — und ein abgeschalteter Passwort-Login wäre hier
      * wirkungslos, weil Jetstream den Hash selbst vergleicht.
      */
-    public function testLoggingOutOtherSessionsRequiresAConfirmedSession(): void
+    #[Test]
+    public function loggingOutOtherSessionsRequiresAConfirmedSession(): void
     {
         $this->actingAs(User::factory()->create());
 
@@ -55,7 +58,8 @@ final class BrowserSessionsTest extends TestCase
      * einen Nachweis aus diesem Vorgang statt der Bestätigung von vor Stunden,
      * mit der die übrigen Profilbereiche auskommen.
      */
-    public function testAnAgedConfirmationNoLongerReachesTheLogout(): void
+    #[Test]
+    public function anAgedConfirmationNoLongerReachesTheLogout(): void
     {
         $this->confirmPassword(600);
         $this->actingAs(User::factory()->create());
@@ -70,7 +74,8 @@ final class BrowserSessionsTest extends TestCase
      * `logoutOtherBrowserSessions()`, bliebe der Dialog aus und der Nutzer
      * liefe in ein 403, ohne dass ihm jemand die Bestätigung angeboten hätte.
      */
-    public function testAnAgedConfirmationReopensTheDialog(): void
+    #[Test]
+    public function anAgedConfirmationReopensTheDialog(): void
     {
         $this->confirmPassword(600);
         $this->actingAs(User::factory()->create());
@@ -87,7 +92,8 @@ final class BrowserSessionsTest extends TestCase
      * vom Beenden übrig bleibt. Das Formular muss den Widerruf deshalb auch
      * dann erreichen und dem Nutzer den Abschluss zeigen.
      */
-    public function testTheTokenRotatesEvenWithoutDatabaseSessions(): void
+    #[Test]
+    public function theTokenRotatesEvenWithoutDatabaseSessions(): void
     {
         Config::set('session.driver', 'array');
 
@@ -112,7 +118,8 @@ final class BrowserSessionsTest extends TestCase
      * Livewire-Tests weist die abgeschaltete Middleware keinen Session-Store zu.
      * Der geprüfte Pfad ist derselbe — Livewire ruft die Methode ebenso direkt auf.
      */
-    public function testTheOtherSessionsEndAndTheLogoutIsAudited(): void
+    #[Test]
+    public function theOtherSessionsEndAndTheLogoutIsAudited(): void
     {
         Config::set('session.driver', 'database');
 

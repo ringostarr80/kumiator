@@ -7,18 +7,19 @@ namespace Tests\Unit\Enums;
 use App\Enums\ActivityEvent;
 use Illuminate\Support\Facades\Lang;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
- * Zentraler Ersatz für die zuvor pro Schreib-Site verstreuten
- * `testTranslationKeyExistsInBothLocales`-Tests: jeder {@see ActivityEvent}
- * MUSS eine `app.activity_<value>`-Übersetzung in beiden Locales haben, sonst
- * zeigt die Activity-Log-UI den rohen Schlüssel statt einer Beschreibung.
+ * Jeder {@see ActivityEvent} MUSS eine `app.activity_<value>`-Übersetzung in
+ * beiden Locales haben, sonst zeigt die Activity-Log-UI den rohen Schlüssel
+ * statt einer Beschreibung.
  */
 final class ActivityEventTest extends TestCase
 {
+    #[Test]
     #[DataProvider('eventProvider')]
-    public function testDescriptionResolvesToTranslationInBothLocales(ActivityEvent $event): void
+    public function descriptionResolvesToTranslationInBothLocales(ActivityEvent $event): void
     {
         $key = 'app.activity_' . $event->value;
 
@@ -34,7 +35,8 @@ final class ActivityEventTest extends TestCase
         }
     }
 
-    public function testDescriptionUsesCurrentLocale(): void
+    #[Test]
+    public function descriptionUsesCurrentLocale(): void
     {
         $this->app->setLocale('de');
         $this->assertSame(Lang::get('app.activity_logout', [], 'de'), ActivityEvent::LOGOUT->description());

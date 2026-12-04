@@ -9,6 +9,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\PersonalAccessToken;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
@@ -19,7 +20,8 @@ final class ApiTokensRemovedTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function testTheTokenPageIsGone(): void
+    #[Test]
+    public function theTokenPageIsGone(): void
     {
         $this->actingAs(User::factory()->create())
             ->get('/user/api-tokens')
@@ -30,7 +32,8 @@ final class ApiTokensRemovedTest extends TestCase
      * `php artisan install:api` legt `/api/user` wieder an: eine Route, die jedem
      * Token das User-Model roh als JSON ausliefert, ohne Ability-Prüfung.
      */
-    public function testTheApiUserEndpointIsGone(): void
+    #[Test]
+    public function theApiUserEndpointIsGone(): void
     {
         $this->getJson('/api/user')
             ->assertNotFound();
@@ -41,7 +44,8 @@ final class ApiTokensRemovedTest extends TestCase
      * älteren Backup. `auth:sanctum` schlägt jedes Bearer-Token nach; abgewiesen
      * wird es, weil der User `HasApiTokens` nicht trägt.
      */
-    public function testALeftoverTokenOpensNoPage(): void
+    #[Test]
+    public function aLeftoverTokenOpensNoPage(): void
     {
         $bearer = $this->leftoverTokenFor(User::factory()->create());
 
@@ -50,7 +54,8 @@ final class ApiTokensRemovedTest extends TestCase
             ->assertRedirect(route('login'));
     }
 
-    public function testTheMigrationDeletesExistingTokens(): void
+    #[Test]
+    public function theMigrationDeletesExistingTokens(): void
     {
         $this->leftoverTokenFor(User::factory()->create());
 

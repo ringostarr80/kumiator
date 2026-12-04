@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\Mailer\SentMessage;
 use Symfony\Component\Mime\Email;
 use Tests\TestCase;
@@ -26,8 +27,9 @@ final class EmailChangeMailLocaleTest extends TestCase
 {
     use RefreshDatabase;
 
+    #[Test]
     #[DataProvider('targetAddressProvider')]
-    public function testQueuedMailsRenderInRequestLocaleInsteadOfWorkerDefault(
+    public function queuedMailsRenderInRequestLocaleInsteadOfWorkerDefault(
         bool $targetTaken,
         string $firstSubjectKey,
     ): void {

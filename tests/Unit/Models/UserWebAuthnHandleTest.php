@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\MissingAttributeException;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 final class UserWebAuthnHandleTest extends TestCase
@@ -19,7 +20,8 @@ final class UserWebAuthnHandleTest extends TestCase
      * Eine fortlaufende Zahl verriete dort Registrierungsreihenfolge und
      * Größenordnung der Nutzerbasis, deshalb 32 Zufallsbytes als Base64URL.
      */
-    public function testANewUserGetsARandomHandle(): void
+    #[Test]
+    public function aNewUserGetsARandomHandle(): void
     {
         $user = User::factory()->create();
 
@@ -30,7 +32,8 @@ final class UserWebAuthnHandleTest extends TestCase
         $this->assertNotSame((string)$user->id, $handle);
     }
 
-    public function testTwoUsersGetDifferentHandles(): void
+    #[Test]
+    public function twoUsersGetDifferentHandles(): void
     {
         $first = User::factory()->create();
         $second = User::factory()->create();
@@ -44,7 +47,8 @@ final class UserWebAuthnHandleTest extends TestCase
      * hängen alle denselben global geteilten Dispatcher aus. Die Spalte ist NOT NULL,
      * ein ausgefallener Hook wäre also ein Constraint-Fehler weit weg von der Ursache.
      */
-    public function testTheHandleIsSetEvenWhenModelEventsAreMuted(): void
+    #[Test]
+    public function theHandleIsSetEvenWhenModelEventsAreMuted(): void
     {
         $user = Model::withoutEvents(static fn (): User => User::factory()->create());
 
@@ -55,7 +59,8 @@ final class UserWebAuthnHandleTest extends TestCase
      * Ändert sich der Handle, verwaisen alle bereits registrierten Passkeys des
      * Kontos — er muss jede spätere Änderung am Nutzer überleben.
      */
-    public function testTheHandleSurvivesAnUpdateOfTheUser(): void
+    #[Test]
+    public function theHandleSurvivesAnUpdateOfTheUser(): void
     {
         $user = User::factory()->create();
         $handle = $user->getWebAuthnUserHandle();
@@ -70,7 +75,8 @@ final class UserWebAuthnHandleTest extends TestCase
      * gibt es ihn nicht — und ein `TypeError` aus dem Rückgabetyp benennt zwar
      * die Methode, nicht aber die Ursache.
      */
-    public function testTheHandleGetterNamesTheCauseOnAnUnsavedUser(): void
+    #[Test]
+    public function theHandleGetterNamesTheCauseOnAnUnsavedUser(): void
     {
         $user = User::factory()->make();
 
@@ -87,7 +93,8 @@ final class UserWebAuthnHandleTest extends TestCase
      * Eine Teil-Selektion lädt die Spalte nicht mit; das Model existiert dann,
      * trägt den Handle aber nicht.
      */
-    public function testTheHandleGetterNamesTheCauseOnAPartiallySelectedUser(): void
+    #[Test]
+    public function theHandleGetterNamesTheCauseOnAPartiallySelectedUser(): void
     {
         User::factory()->create();
         $user = User::query()->select('id')->sole();

@@ -12,6 +12,7 @@ use App\Services\WebAuthn\PasskeyRegistrationService;
 use App\Services\WebAuthn\WebAuthnValidatorFactory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use ParagonIE\ConstantTime\Base64UrlSafe;
+use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\Serializer\SerializerInterface;
 use Tests\Support\VirtualAuthenticator;
 use Tests\TestCase;
@@ -26,7 +27,8 @@ final class PasskeyRegistrationServiceTest extends TestCase
 
     private PasskeyRegistrationService $service;
 
-    public function testCreateOptionsReturnsCreationOptions(): void
+    #[Test]
+    public function createOptionsReturnsCreationOptions(): void
     {
         $user = User::factory()->create();
 
@@ -36,7 +38,8 @@ final class PasskeyRegistrationServiceTest extends TestCase
         $this->assertSame($user->webauthn_user_handle, $options->user->id);
     }
 
-    public function testCreateOptionsRequiresADiscoverableCredential(): void
+    #[Test]
+    public function createOptionsRequiresADiscoverableCredential(): void
     {
         $user = User::factory()->create();
 
@@ -50,7 +53,8 @@ final class PasskeyRegistrationServiceTest extends TestCase
         );
     }
 
-    public function testCreateOptionsRequiresUserVerification(): void
+    #[Test]
+    public function createOptionsRequiresUserVerification(): void
     {
         $user = User::factory()->create();
 
@@ -62,7 +66,8 @@ final class PasskeyRegistrationServiceTest extends TestCase
         );
     }
 
-    public function testCreateOptionsDoesNotRequestAttestation(): void
+    #[Test]
+    public function createOptionsDoesNotRequestAttestation(): void
     {
         $user = User::factory()->create();
 
@@ -74,7 +79,8 @@ final class PasskeyRegistrationServiceTest extends TestCase
         );
     }
 
-    public function testCreateOptionsExcludesAlreadyRegisteredCredentials(): void
+    #[Test]
+    public function createOptionsExcludesAlreadyRegisteredCredentials(): void
     {
         $user = User::factory()->create();
         PasskeyCredential::factory()->for($user)->count(2)->create();
@@ -84,7 +90,8 @@ final class PasskeyRegistrationServiceTest extends TestCase
         $this->assertCount(2, $options->excludeCredentials);
     }
 
-    public function testCreateOptionsDoesNotExcludeOtherUsersCredentials(): void
+    #[Test]
+    public function createOptionsDoesNotExcludeOtherUsersCredentials(): void
     {
         $user = User::factory()->create();
         $other = User::factory()->create();
@@ -95,7 +102,8 @@ final class PasskeyRegistrationServiceTest extends TestCase
         $this->assertEmpty($options->excludeCredentials);
     }
 
-    public function testCreateOptionsGeneratesNonEmptyChallenge(): void
+    #[Test]
+    public function createOptionsGeneratesNonEmptyChallenge(): void
     {
         $user = User::factory()->create();
 
@@ -107,7 +115,8 @@ final class PasskeyRegistrationServiceTest extends TestCase
         $this->assertSame(32, strlen($options->challenge));
     }
 
-    public function testCreateOptionsGeneratesDifferentChallengesOnEachCall(): void
+    #[Test]
+    public function createOptionsGeneratesDifferentChallengesOnEachCall(): void
     {
         $user = User::factory()->create();
 
@@ -117,7 +126,8 @@ final class PasskeyRegistrationServiceTest extends TestCase
         $this->assertNotSame($optionsA->challenge, $optionsB->challenge);
     }
 
-    public function testVerifyAndSaveThrowsForInvalidResponseType(): void
+    #[Test]
+    public function verifyAndSaveThrowsForInvalidResponseType(): void
     {
         $user = User::factory()->create();
         $options = $this->service->createOptions($user);
@@ -154,7 +164,8 @@ final class PasskeyRegistrationServiceTest extends TestCase
         $this->service->verifyAndSave($user, $rawResponse, $options, 'Test Key', 'localhost');
     }
 
-    public function testVerifyAndSaveRejectsAnAttestationWithoutUserVerification(): void
+    #[Test]
+    public function verifyAndSaveRejectsAnAttestationWithoutUserVerification(): void
     {
         $user = User::factory()->create();
         $authenticator = VirtualAuthenticator::create();

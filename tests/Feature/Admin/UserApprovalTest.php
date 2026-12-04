@@ -18,13 +18,15 @@ use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 final class UserApprovalTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function testApprovalUnlocksTheAccount(): void
+    #[Test]
+    public function approvalUnlocksTheAccount(): void
     {
         $pending = $this->pending();
 
@@ -36,7 +38,8 @@ final class UserApprovalTest extends TestCase
         $this->assertTrue($pending->fresh()?->isApproved());
     }
 
-    public function testApprovalIsLoggedWithAdminAsCauser(): void
+    #[Test]
+    public function approvalIsLoggedWithAdminAsCauser(): void
     {
         $pending = $this->pending();
         $admin = $this->admin();
@@ -51,7 +54,8 @@ final class UserApprovalTest extends TestCase
         $this->assertSame($admin->getKey(), $entries[0]->causer_id);
     }
 
-    public function testApprovalTellsTheMemberByMail(): void
+    #[Test]
+    public function approvalTellsTheMemberByMail(): void
     {
         $pending = $this->pending();
 
@@ -63,7 +67,8 @@ final class UserApprovalTest extends TestCase
     /**
      * Mit dem nächsten Request verschwindet die Meldung, sonst stünde sie nach jedem Blättern noch da.
      */
-    public function testApprovalIsConfirmedOnce(): void
+    #[Test]
+    public function approvalIsConfirmedOnce(): void
     {
         $pending = $this->pending();
         $confirmation = __('app.users_approve_success', ['name' => $pending->name]);
@@ -79,7 +84,8 @@ final class UserApprovalTest extends TestCase
     /**
      * Ein zweiter Admin war schneller. Die Liste zeigte das Konto noch als wartend.
      */
-    public function testAccountApprovedMeanwhileOnlyShowsHint(): void
+    #[Test]
+    public function accountApprovedMeanwhileOnlyShowsHint(): void
     {
         $pending = $this->pending();
         $component = Livewire::actingAs($this->admin())->test(UserTable::class);
@@ -99,7 +105,8 @@ final class UserApprovalTest extends TestCase
      * Im Filter verschwindet das freigeschaltete Konto. War es das einzige auf der letzten Seite, stünde
      * sonst auf der leeren Seite, dass kein Konto wartet.
      */
-    public function testApprovingTheOnlyAccountOnTheLastPageShowsThePreviousPage(): void
+    #[Test]
+    public function approvingTheOnlyAccountOnTheLastPageShowsThePreviousPage(): void
     {
         for ($i = 1; $i <= 26; $i++) {
             User::factory()->unapproved()->create(['name' => sprintf('Konto %02d', $i)]);
@@ -117,7 +124,8 @@ final class UserApprovalTest extends TestCase
             ->assertDontSee(__('app.users_none_pending'));
     }
 
-    public function testApproveButtonIsShownOnlyForPendingAccounts(): void
+    #[Test]
+    public function approveButtonIsShownOnlyForPendingAccounts(): void
     {
         $pending = $this->pending();
         $approved = User::factory()->create();
@@ -135,7 +143,8 @@ final class UserApprovalTest extends TestCase
      * Die Prüfung für den Knopf läuft ohne das Konto. Mit dem Konto schriebe jede Zeile eine Ablehnung ins
      * Audit-Log.
      */
-    public function testApproveButtonIsHiddenAndUnloggedWithoutPermission(): void
+    #[Test]
+    public function approveButtonIsHiddenAndUnloggedWithoutPermission(): void
     {
         $this->pending();
 
@@ -150,7 +159,8 @@ final class UserApprovalTest extends TestCase
     /**
      * Das Recht für Rollen hält die Spalte offen, der Knopf hängt trotzdem an seinem Recht.
      */
-    public function testApproveButtonIsHiddenNextToRolesWithoutPermission(): void
+    #[Test]
+    public function approveButtonIsHiddenNextToRolesWithoutPermission(): void
     {
         $this->pending();
         $user = $this->viewer();
@@ -166,7 +176,8 @@ final class UserApprovalTest extends TestCase
      * Ohne Knopf bleibt der Aufruf über einen manipulierten Wire-Request. Die Ablehnung kommt mit dem
      * Konto ins Audit-Log.
      */
-    public function testApprovalWithoutPermissionIsForbiddenAndLogged(): void
+    #[Test]
+    public function approvalWithoutPermissionIsForbiddenAndLogged(): void
     {
         $pending = $this->pending();
         $viewer = $this->viewer();
@@ -190,7 +201,8 @@ final class UserApprovalTest extends TestCase
         );
     }
 
-    public function testDeletedAccountCannotBeApproved(): void
+    #[Test]
+    public function deletedAccountCannotBeApproved(): void
     {
         $pending = $this->pending();
         $pending->deleteOrFail();

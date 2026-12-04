@@ -7,11 +7,13 @@ namespace Tests\Feature\Notifications;
 use App\Enums\PasskeyChange;
 use App\Models\User;
 use App\Notifications\PasskeyChangedNotification;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 final class PasskeyChangedNotificationTest extends TestCase
 {
-    public function testAddedMailNamesThePasskeyAndLeadsToTheProfile(): void
+    #[Test]
+    public function addedMailNamesThePasskeyAndLeadsToTheProfile(): void
     {
         $user = User::factory()->make(['name' => 'Erika']);
 
@@ -23,7 +25,8 @@ final class PasskeyChangedNotificationTest extends TestCase
         $this->assertSame(route('profile.show'), $mail->actionUrl);
     }
 
-    public function testRemovedMailNamesThePasskey(): void
+    #[Test]
+    public function removedMailNamesThePasskey(): void
     {
         $user = User::factory()->make();
 
@@ -33,7 +36,8 @@ final class PasskeyChangedNotificationTest extends TestCase
         $this->assertContains(__('app.passkey_removed_intro', ['passkey' => 'Altes Handy']), $mail->introLines);
     }
 
-    public function testPasskeyNameIsNotRenderedAsMarkdownLink(): void
+    #[Test]
+    public function passkeyNameIsNotRenderedAsMarkdownLink(): void
     {
         $user = User::factory()->make();
         $name = '[Jetzt widerrufen](https://evil.example)';

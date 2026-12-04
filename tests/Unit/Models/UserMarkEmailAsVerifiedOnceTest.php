@@ -6,6 +6,7 @@ namespace Tests\Unit\Models;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 final class UserMarkEmailAsVerifiedOnceTest extends TestCase
@@ -16,7 +17,8 @@ final class UserMarkEmailAsVerifiedOnceTest extends TestCase
      * Die Instanz geht mit `Verified` an die Listener und muss die Bestätigung schon tragen. Ein späteres `save()`
      * soll die Spalte nicht noch einmal schreiben.
      */
-    public function testInstanceCarriesTheConfirmationAsSaved(): void
+    #[Test]
+    public function instanceCarriesTheConfirmationAsSaved(): void
     {
         $user = User::factory()->unverified()->create();
 

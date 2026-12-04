@@ -7,6 +7,7 @@ namespace Tests\Unit\Models\Concerns;
 use App\Enums\ActivityChannel;
 use App\Models\Activity;
 use App\Models\User;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 final class RemapsActivityEventTest extends TestCase
@@ -17,7 +18,8 @@ final class RemapsActivityEventTest extends TestCase
      * erreichen. Der Guard ist zugleich die Typ-Verengung, die `mapActivityEvent`
      * voraussetzt.
      */
-    public function testActivityWithoutStringEventIsLeftUntouched(): void
+    #[Test]
+    public function activityWithoutStringEventIsLeftUntouched(): void
     {
         $activity = new Activity();
         $activity->log_name = ActivityChannel::USER->value;

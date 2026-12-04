@@ -6,6 +6,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
@@ -24,13 +25,15 @@ final class ProtectedRoutesGatingTest extends TestCase
     private const string REGISTRATION_PENDING_URL = '/registration-pending';
     private const string USER_PROFILE_URL = '/user/profile';
 
-    public function testGuestIsRedirectedToLoginFromProfile(): void
+    #[Test]
+    public function guestIsRedirectedToLoginFromProfile(): void
     {
         $this->get(self::USER_PROFILE_URL)
             ->assertRedirect(route('login', absolute: false));
     }
 
-    public function testUnverifiedUserIsRedirectedToVerificationNoticeFromProfile(): void
+    #[Test]
+    public function unverifiedUserIsRedirectedToVerificationNoticeFromProfile(): void
     {
         $user = User::factory()->unverified()->create();
 
@@ -39,7 +42,8 @@ final class ProtectedRoutesGatingTest extends TestCase
             ->assertRedirect(route('verification.notice', absolute: false));
     }
 
-    public function testUnapprovedButVerifiedUserIsRedirectedToRegistrationPendingFromProfile(): void
+    #[Test]
+    public function unapprovedButVerifiedUserIsRedirectedToRegistrationPendingFromProfile(): void
     {
         $user = User::factory()->unapproved()->create(['email_verified_at' => now()]);
 
@@ -48,7 +52,8 @@ final class ProtectedRoutesGatingTest extends TestCase
             ->assertRedirect(route('registration.pending', absolute: false));
     }
 
-    public function testApprovedAndVerifiedUserCanReachProfile(): void
+    #[Test]
+    public function approvedAndVerifiedUserCanReachProfile(): void
     {
         $user = User::factory()->create();
 
@@ -57,13 +62,15 @@ final class ProtectedRoutesGatingTest extends TestCase
             ->assertOk();
     }
 
-    public function testGuestIsRedirectedToLoginFromRegistrationPending(): void
+    #[Test]
+    public function guestIsRedirectedToLoginFromRegistrationPending(): void
     {
         $this->get(self::REGISTRATION_PENDING_URL)
             ->assertRedirect(route('login', absolute: false));
     }
 
-    public function testAuthenticatedUnapprovedUserSeesRegistrationPendingPage(): void
+    #[Test]
+    public function authenticatedUnapprovedUserSeesRegistrationPendingPage(): void
     {
         $user = User::factory()->unapproved()->create(['email_verified_at' => now()]);
 
@@ -74,7 +81,8 @@ final class ProtectedRoutesGatingTest extends TestCase
             ->assertSeeText(__('app.registration_pending_message'));
     }
 
-    public function testApprovedUserCanAlsoReachRegistrationPendingPage(): void
+    #[Test]
+    public function approvedUserCanAlsoReachRegistrationPendingPage(): void
     {
         // /registration-pending hat bewusst kein `approved`-Gate — der
         // freigeschaltete User wird nicht aktiv geblockt, kann die Seite

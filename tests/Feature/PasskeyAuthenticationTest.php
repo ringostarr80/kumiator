@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Testing\TestResponse;
 use Mockery\MockInterface;
+use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\Serializer\SerializerInterface;
 use Tests\Support\VirtualAuthenticator;
 use Tests\TestCase;
@@ -30,7 +31,8 @@ final class PasskeyAuthenticationTest extends TestCase
     private const string AUTHENTICATE_OPTIONS_URL = '/passkeys/authenticate/options';
     private const string AUTHENTICATE_URL = '/passkeys/authenticate';
 
-    public function testAuthenticateEndpointIsRateLimited(): void
+    #[Test]
+    public function authenticateEndpointIsRateLimited(): void
     {
         for ($i = 0; $i < 5; $i++) {
             $this->postJson(self::AUTHENTICATE_URL)->assertStatus(422);
@@ -43,7 +45,8 @@ final class PasskeyAuthenticationTest extends TestCase
     // Options endpoint
     // ──────────────────────────────────────────────────────────────────────────
 
-    public function testOptionsEndpointIsRateLimited(): void
+    #[Test]
+    public function optionsEndpointIsRateLimited(): void
     {
         for ($i = 0; $i < 20; $i++) {
             $this->getJson(self::AUTHENTICATE_OPTIONS_URL)->assertOk();
@@ -52,7 +55,8 @@ final class PasskeyAuthenticationTest extends TestCase
         $this->getJson(self::AUTHENTICATE_OPTIONS_URL)->assertTooManyRequests();
     }
 
-    public function testOptionsEndpointRedirectsAuthenticatedUsers(): void
+    #[Test]
+    public function optionsEndpointRedirectsAuthenticatedUsers(): void
     {
         $user = User::factory()->create();
 
@@ -62,7 +66,8 @@ final class PasskeyAuthenticationTest extends TestCase
         $response->assertRedirect();
     }
 
-    public function testOptionsEndpointReturnsRequestOptionsForGuests(): void
+    #[Test]
+    public function optionsEndpointReturnsRequestOptionsForGuests(): void
     {
         $response = $this->getJson(self::AUTHENTICATE_OPTIONS_URL);
 
@@ -81,7 +86,8 @@ final class PasskeyAuthenticationTest extends TestCase
     /**
      * WebAuthn empfiehlt fünf Minuten, wenn die Nutzerverifikation verlangt ist.
      */
-    public function testOptionsEndpointGivesTheBrowserFiveMinutes(): void
+    #[Test]
+    public function optionsEndpointGivesTheBrowserFiveMinutes(): void
     {
         $response = $this->getJson(self::AUTHENTICATE_OPTIONS_URL);
 
@@ -94,7 +100,8 @@ final class PasskeyAuthenticationTest extends TestCase
      * `allowCredentials`-Liste machte daraus eine Auskunft über registrierte
      * Konten.
      */
-    public function testOptionsEndpointNeverListsCredentials(): void
+    #[Test]
+    public function optionsEndpointNeverListsCredentials(): void
     {
         $user = User::factory()->create();
         PasskeyCredential::factory()->for($user)->create();
@@ -109,7 +116,8 @@ final class PasskeyAuthenticationTest extends TestCase
     // Authenticate endpoint
     // ──────────────────────────────────────────────────────────────────────────
 
-    public function testAuthenticateEndpointRedirectsAuthenticatedUsers(): void
+    #[Test]
+    public function authenticateEndpointRedirectsAuthenticatedUsers(): void
     {
         $user = User::factory()->create();
 
@@ -118,7 +126,8 @@ final class PasskeyAuthenticationTest extends TestCase
         $response->assertRedirect();
     }
 
-    public function testAuthenticateReturns422WhenSessionIsMissing(): void
+    #[Test]
+    public function authenticateReturns422WhenSessionIsMissing(): void
     {
         $response = $this->withSession([])
             ->postJson(self::AUTHENTICATE_URL, []);
@@ -127,7 +136,8 @@ final class PasskeyAuthenticationTest extends TestCase
         $response->assertJsonPath('message', __('app.passkey_session_expired'));
     }
 
-    public function testAuthenticateReturns422WhenSessionHasExpired(): void
+    #[Test]
+    public function authenticateReturns422WhenSessionHasExpired(): void
     {
         // Simulate a ceremony whose TTL has already elapsed.
         $response = $this->withSession([
@@ -140,7 +150,8 @@ final class PasskeyAuthenticationTest extends TestCase
         $response->assertUnprocessable();
     }
 
-    public function testAuthenticateReturns422WhenSessionDataIsCorrupted(): void
+    #[Test]
+    public function authenticateReturns422WhenSessionDataIsCorrupted(): void
     {
         // A non-array value in the session key must be treated as missing/invalid.
         $response = $this->withSession([
@@ -150,7 +161,8 @@ final class PasskeyAuthenticationTest extends TestCase
         $response->assertUnprocessable();
     }
 
-    public function testAuthenticateReturns400WhenRequestBodyIsEmpty(): void
+    #[Test]
+    public function authenticateReturns400WhenRequestBodyIsEmpty(): void
     {
         $this->getJson(self::AUTHENTICATE_OPTIONS_URL);
 
@@ -165,7 +177,8 @@ final class PasskeyAuthenticationTest extends TestCase
         $response->assertJsonPath('message', __('app.passkey_empty_request'));
     }
 
-    public function testAuthenticateReturns422WhenVerificationFails(): void
+    #[Test]
+    public function authenticateReturns422WhenVerificationFails(): void
     {
         $user = User::factory()->create();
         $credential = VirtualAuthenticator::create()->registerFor($user);
@@ -186,7 +199,8 @@ final class PasskeyAuthenticationTest extends TestCase
      * `userVerification` dabei seinen Wert, prüfte die Bibliothek das UV-Flag
      * nicht mehr und ließe eine Assertion ohne Nutzerverifikation durch.
      */
-    public function testAuthenticateRejectsAnAssertionWithoutUserVerification(): void
+    #[Test]
+    public function authenticateRejectsAnAssertionWithoutUserVerification(): void
     {
         $user = User::factory()->create();
         $authenticator = VirtualAuthenticator::create();
@@ -209,7 +223,8 @@ final class PasskeyAuthenticationTest extends TestCase
      * Credential-ID besitzt, läse sonst am Antworttext ab, ob sie hier
      * registriert ist — ohne jede Zeitmessung.
      */
-    public function testAnUnknownCredentialAnswersLikeAWrongSignature(): void
+    #[Test]
+    public function anUnknownCredentialAnswersLikeAWrongSignature(): void
     {
         $user = User::factory()->create();
         $authenticator = VirtualAuthenticator::create();
@@ -229,7 +244,8 @@ final class PasskeyAuthenticationTest extends TestCase
         $this->assertSame($wrongSignature->json('message'), $unknownCredential->json('message'));
     }
 
-    public function testTheLibraryReasonIsLoggedButNotSentToTheBrowser(): void
+    #[Test]
+    public function theLibraryReasonIsLoggedButNotSentToTheBrowser(): void
     {
         $user = User::factory()->create();
         $credential = VirtualAuthenticator::create()->registerFor($user);
@@ -261,7 +277,8 @@ final class PasskeyAuthenticationTest extends TestCase
      * Zählerstand. Dieser Klon-Befund gehört in den Forensik-Kanal — und zwar
      * unterscheidbar, nicht als `internal_error` neben jedem Bibliotheksfehler.
      */
-    public function testAStagnatingSignatureCounterIsRejectedAndAudited(): void
+    #[Test]
+    public function aStagnatingSignatureCounterIsRejectedAndAudited(): void
     {
         $user = User::factory()->create();
         $authenticator = VirtualAuthenticator::create();
@@ -293,7 +310,8 @@ final class PasskeyAuthenticationTest extends TestCase
      * Verifikation (etwa ein Serialisierungsfehler der Bibliothek) sich mit
      * einer wohlgeformten Antwort nicht auslösen lässt.
      */
-    public function testAuthenticateReturns500WhenUnexpectedExceptionOccurs(): void
+    #[Test]
+    public function authenticateReturns500WhenUnexpectedExceptionOccurs(): void
     {
         Exceptions::fake();
         $this->getJson(self::AUTHENTICATE_OPTIONS_URL);
@@ -317,7 +335,8 @@ final class PasskeyAuthenticationTest extends TestCase
         $this->assertSame('internal_error', $activity->properties?->get('failure_reason'));
     }
 
-    public function testSuccessfulAuthenticationLogsInUser(): void
+    #[Test]
+    public function successfulAuthenticationLogsInUser(): void
     {
         $user = User::factory()->create();
         $authenticator = VirtualAuthenticator::create();
@@ -349,7 +368,8 @@ final class PasskeyAuthenticationTest extends TestCase
      * Eine vor der Anmeldung untergeschobene Sitzungs-ID oder ein bekanntes
      * CSRF-Token gälten sonst für das angemeldete Konto weiter.
      */
-    public function testSuccessfulAuthenticationStartsAFreshSession(): void
+    #[Test]
+    public function successfulAuthenticationStartsAFreshSession(): void
     {
         $user = User::factory()->create();
         $authenticator = VirtualAuthenticator::create();
@@ -375,7 +395,8 @@ final class PasskeyAuthenticationTest extends TestCase
      * `redirect`-Feld und bliebe auf der Login-Seite stehen, obwohl der Nutzer
      * serverseitig angemeldet ist.
      */
-    public function testSuccessfulAuthenticationSurvivesFailingAuditWrite(): void
+    #[Test]
+    public function successfulAuthenticationSurvivesFailingAuditWrite(): void
     {
         Exceptions::fake();
 
@@ -394,7 +415,8 @@ final class PasskeyAuthenticationTest extends TestCase
         Exceptions::assertReported(QueryException::class);
     }
 
-    public function testUnapprovedUserCannotAuthenticateViaPasskey(): void
+    #[Test]
+    public function unapprovedUserCannotAuthenticateViaPasskey(): void
     {
         $user = User::factory()->unapproved()->create();
         $authenticator = VirtualAuthenticator::create();

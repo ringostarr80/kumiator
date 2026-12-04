@@ -9,6 +9,7 @@ use App\Services\User\Contracts\UserSoftDeleterContract;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Testing\PendingCommand;
+use PHPUnit\Framework\Attributes\Test;
 use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
 
@@ -18,7 +19,8 @@ final class RestoreCommandTest extends TestCase
 
     private const string TEST_EMAIL = 'john@example.com';
 
-    public function testSoftDeletedUserCanBeRestored(): void
+    #[Test]
+    public function softDeletedUserCanBeRestored(): void
     {
         $user = User::factory()->create(['name' => 'John Doe', 'email' => self::TEST_EMAIL]);
         $user->deleteOrFail();
@@ -54,7 +56,8 @@ final class RestoreCommandTest extends TestCase
      * Admin die Wiederherstellung bewusst auch als Privilegien-Restore
      * entscheidet.
      */
-    public function testRestoreHintsThatPermissionsApplyAgain(): void
+    #[Test]
+    public function restoreHintsThatPermissionsApplyAgain(): void
     {
         $user = User::factory()->create(['email' => self::TEST_EMAIL]);
         Permission::findOrCreate('activity-log.view');
@@ -80,7 +83,8 @@ final class RestoreCommandTest extends TestCase
      * Die Löschung verwirft das Passwort. Wer wiederherstellt, muss wissen, dass
      * das Konto sich damit nicht mehr wie zuvor anmeldet.
      */
-    public function testRestoreHintsThatTheFormerPasswordNoLongerApplies(): void
+    #[Test]
+    public function restoreHintsThatTheFormerPasswordNoLongerApplies(): void
     {
         $user = User::factory()->create([
             'email' => self::TEST_EMAIL,
@@ -104,7 +108,8 @@ final class RestoreCommandTest extends TestCase
         $this->assertFalse(Hash::check('old-password', $restored->password));
     }
 
-    public function testRestoreCanBeCancelled(): void
+    #[Test]
+    public function restoreCanBeCancelled(): void
     {
         $user = User::factory()->create(['email' => self::TEST_EMAIL]);
         $user->deleteOrFail();
@@ -124,7 +129,8 @@ final class RestoreCommandTest extends TestCase
         $this->assertNotNull($stillTrashed->deleted_at);
     }
 
-    public function testRestoreFailsForActiveUser(): void
+    #[Test]
+    public function restoreFailsForActiveUser(): void
     {
         User::factory()->create(['email' => self::TEST_EMAIL]);
 
@@ -138,7 +144,8 @@ final class RestoreCommandTest extends TestCase
             ->run();
     }
 
-    public function testRestoreFailsForUnknownUser(): void
+    #[Test]
+    public function restoreFailsForUnknownUser(): void
     {
         $command = $this->artisan('user:restore');
         $this->assertInstanceOf(PendingCommand::class, $command);
@@ -155,7 +162,8 @@ final class RestoreCommandTest extends TestCase
      * wiederhergestellt haben. Der Admin soll dann erfahren, warum nichts
      * geschah, statt eine Exception zu sehen.
      */
-    public function testRestoreFailsWhenAnotherRestoreWonDuringTheConfirmation(): void
+    #[Test]
+    public function restoreFailsWhenAnotherRestoreWonDuringTheConfirmation(): void
     {
         $user = User::factory()->create(['email' => self::TEST_EMAIL]);
         $user->deleteOrFail();

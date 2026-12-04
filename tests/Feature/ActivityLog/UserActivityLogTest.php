@@ -8,13 +8,15 @@ use App\Models\Activity;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 final class UserActivityLogTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function testUpdatingUserNameCreatesActivityLogEntry(): void
+    #[Test]
+    public function updatingUserNameCreatesActivityLogEntry(): void
     {
         $user = User::factory()->create(['name' => 'Alt']);
         $user->updateOrFail(['name' => 'Neu']);
@@ -37,7 +39,8 @@ final class UserActivityLogTest extends TestCase
         $this->assertSame('Alt', $changes['old']['name'] ?? null);
     }
 
-    public function testUpdatingUserAsAuthenticatedActorRecordsCauser(): void
+    #[Test]
+    public function updatingUserAsAuthenticatedActorRecordsCauser(): void
     {
         $actor = User::factory()->create();
         $subject = User::factory()->create(['name' => 'Alt']);
@@ -58,7 +61,8 @@ final class UserActivityLogTest extends TestCase
         $this->assertSame($actor->getKey(), $activity->causer_id);
     }
 
-    public function testNonNameChangeIsNotMislabeledAsRename(): void
+    #[Test]
+    public function nonNameChangeIsNotMislabeledAsRename(): void
     {
         $user = User::factory()->create(['name' => 'Unverändert']);
         Activity::query()->delete();
@@ -82,7 +86,8 @@ final class UserActivityLogTest extends TestCase
         );
     }
 
-    public function testPasswordChangeIsNotLogged(): void
+    #[Test]
+    public function passwordChangeIsNotLogged(): void
     {
         $user = User::factory()->create();
         Activity::query()->delete();
@@ -94,7 +99,8 @@ final class UserActivityLogTest extends TestCase
         $this->assertNull($activity, 'Ein reines Passwort-Update darf keinen Activity-Log-Eintrag erzeugen.');
     }
 
-    public function testTwoFactorSecretChangeIsNotLogged(): void
+    #[Test]
+    public function twoFactorSecretChangeIsNotLogged(): void
     {
         $user = User::factory()->create();
         Activity::query()->delete();
@@ -109,7 +115,8 @@ final class UserActivityLogTest extends TestCase
         $this->assertNull($activity, 'Änderungen an 2FA-Secret oder Recovery-Codes dürfen nicht geloggt werden.');
     }
 
-    public function testRememberTokenChangeIsNotLogged(): void
+    #[Test]
+    public function rememberTokenChangeIsNotLogged(): void
     {
         $user = User::factory()->create();
         Activity::query()->delete();
@@ -122,7 +129,8 @@ final class UserActivityLogTest extends TestCase
         $this->assertNull($activity, 'Änderungen am remember_token dürfen keinen Activity-Log-Eintrag erzeugen.');
     }
 
-    public function testActivityLogNeverContainsSecretFields(): void
+    #[Test]
+    public function activityLogNeverContainsSecretFields(): void
     {
         $user = User::factory()->create();
         $user->updateOrFail(['name' => 'Geänderter Name']);

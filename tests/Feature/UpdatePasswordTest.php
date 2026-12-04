@@ -11,6 +11,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Session;
 use Livewire\Livewire;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\ConfirmsPassword;
 use Tests\TestCase;
 
@@ -19,7 +20,8 @@ final class UpdatePasswordTest extends TestCase
     use ConfirmsPassword;
     use RefreshDatabase;
 
-    public function testPasswordCanBeUpdated(): void
+    #[Test]
+    public function passwordCanBeUpdated(): void
     {
         $this->actingAs($user = User::factory()->create());
 
@@ -40,7 +42,8 @@ final class UpdatePasswordTest extends TestCase
      * Fremde Sitzungen beendet `AuthenticateSession` über den neuen Hash. Eine
      * Kopie des Cookies dieses Geräts trüge ihn mit und liefe weiter.
      */
-    public function testPasswordChangeDiscardsTheOldSession(): void
+    #[Test]
+    public function passwordChangeDiscardsTheOldSession(): void
     {
         $this->actingAs(User::factory()->create())->get('/user/profile')->assertOk();
         $oldSessionId = Session::getId();
@@ -62,7 +65,8 @@ final class UpdatePasswordTest extends TestCase
         $this->assertSame('', Session::getHandler()->read($oldSessionId));
     }
 
-    public function testHttpPasswordUpdateLogsExactlyOnePasswordUpdatedEntry(): void
+    #[Test]
+    public function httpPasswordUpdateLogsExactlyOnePasswordUpdatedEntry(): void
     {
         $this->actingAs(User::factory()->create());
         Activity::query()->delete();
@@ -79,7 +83,8 @@ final class UpdatePasswordTest extends TestCase
         );
     }
 
-    public function testLivewirePasswordUpdateLogsExactlyOnePasswordUpdatedEntry(): void
+    #[Test]
+    public function livewirePasswordUpdateLogsExactlyOnePasswordUpdatedEntry(): void
     {
         $this->actingAs(User::factory()->create());
         Activity::query()->delete();
@@ -99,7 +104,8 @@ final class UpdatePasswordTest extends TestCase
         );
     }
 
-    public function testCurrentPasswordMustBeCorrect(): void
+    #[Test]
+    public function currentPasswordMustBeCorrect(): void
     {
         $this->actingAs($user = User::factory()->create());
 
@@ -121,7 +127,8 @@ final class UpdatePasswordTest extends TestCase
      * Ein leeres Feld prüft Laravel nur gegen implizite Regeln. Ohne `required`
      * liefe es an Länge und Bestätigung vorbei.
      */
-    public function testNewPasswordIsRequired(): void
+    #[Test]
+    public function newPasswordIsRequired(): void
     {
         $this->actingAs($user = User::factory()->create());
 
@@ -143,7 +150,8 @@ final class UpdatePasswordTest extends TestCase
      * Die bestätigte Sitzung tritt nur an Konten ohne Passwort-Login an die
      * Stelle des Passworts. Solange es gilt, bleibt es selbst der Nachweis.
      */
-    public function testAConfirmedSessionDoesNotReplaceAValidCurrentPassword(): void
+    #[Test]
+    public function aConfirmedSessionDoesNotReplaceAValidCurrentPassword(): void
     {
         $this->confirmPassword();
         $this->actingAs($user = User::factory()->create());
@@ -162,7 +170,8 @@ final class UpdatePasswordTest extends TestCase
         $this->assertTrue(Hash::check('password', $refreshedUser->password));
     }
 
-    public function testNewPasswordsMustMatch(): void
+    #[Test]
+    public function newPasswordsMustMatch(): void
     {
         $this->actingAs($user = User::factory()->create());
 

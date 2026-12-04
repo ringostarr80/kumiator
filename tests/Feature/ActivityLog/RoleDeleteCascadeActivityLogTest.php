@@ -8,6 +8,7 @@ use App\Enums\RoleName;
 use App\Models\Activity;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Test;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
@@ -25,7 +26,8 @@ final class RoleDeleteCascadeActivityLogTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function testDeletingRoleWithAssignedUserWritesRoleDetachedActivity(): void
+    #[Test]
+    public function deletingRoleWithAssignedUserWritesRoleDetachedActivity(): void
     {
         $user = User::factory()->create();
         Role::create(['name' => RoleName::MEMBER->value]);
@@ -61,7 +63,8 @@ final class RoleDeleteCascadeActivityLogTest extends TestCase
         $this->assertFalse($user->fresh()?->hasRole('editor'));
     }
 
-    public function testDeletingRoleWithSoftDeletedAssignedUserWritesRoleDetachedActivity(): void
+    #[Test]
+    public function deletingRoleWithSoftDeletedAssignedUserWritesRoleDetachedActivity(): void
     {
         $user = User::factory()->create();
         $role = Role::create(['name' => 'editor']);
@@ -95,7 +98,8 @@ final class RoleDeleteCascadeActivityLogTest extends TestCase
         $this->assertSame(['editor'], $properties['roles'] ?? null);
     }
 
-    public function testDeletingRoleWithMultipleAssignedUsersLogsOneDetachPerUser(): void
+    #[Test]
+    public function deletingRoleWithMultipleAssignedUsersLogsOneDetachPerUser(): void
     {
         Role::create(['name' => RoleName::MEMBER->value]);
         $role = Role::create(['name' => 'editor']);
@@ -130,7 +134,8 @@ final class RoleDeleteCascadeActivityLogTest extends TestCase
         }
     }
 
-    public function testDeletingRoleWithoutAssignedUsersWritesNoDetachActivity(): void
+    #[Test]
+    public function deletingRoleWithoutAssignedUsersWritesNoDetachActivity(): void
     {
         $role = Role::create(['name' => 'editor']);
         Activity::query()->delete();

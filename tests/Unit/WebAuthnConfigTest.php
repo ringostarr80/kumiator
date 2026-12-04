@@ -5,25 +5,29 @@ declare(strict_types=1);
 namespace Tests\Unit;
 
 use App\Config\WebauthnConfig;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 final class WebAuthnConfigTest extends TestCase
 {
-    public function testRpIdReturnsNullWhenNotConfigured(): void
+    #[Test]
+    public function rpIdReturnsNullWhenNotConfigured(): void
     {
         config(['webauthn.relying_party.id' => null]);
 
         $this->assertNull(WebauthnConfig::rpId());
     }
 
-    public function testRpIdReturnsStringWhenConfigured(): void
+    #[Test]
+    public function rpIdReturnsStringWhenConfigured(): void
     {
         config(['webauthn.relying_party.id' => 'example.com']);
 
         $this->assertSame('example.com', WebauthnConfig::rpId());
     }
 
-    public function testRpIdReturnsNullForNonStringValue(): void
+    #[Test]
+    public function rpIdReturnsNullForNonStringValue(): void
     {
         config(['webauthn.relying_party.id' => 42]);
 
@@ -35,7 +39,8 @@ final class WebAuthnConfigTest extends TestCase
      * Nutzer nicht die Zeit für PIN oder Biometrie nehmen. Jeder positive Wert
      * bleibt dagegen stehen, auch der kleinste.
      */
-    public function testTimeoutFallsBackToTheDefaultBelowOneMillisecond(): void
+    #[Test]
+    public function timeoutFallsBackToTheDefaultBelowOneMillisecond(): void
     {
         config(['webauthn.timeout' => 1]);
 
@@ -46,42 +51,48 @@ final class WebAuthnConfigTest extends TestCase
         $this->assertSame(300_000, WebauthnConfig::timeoutMs());
     }
 
-    public function testAppUrlReturnsConfiguredString(): void
+    #[Test]
+    public function appUrlReturnsConfiguredString(): void
     {
         config(['app.url' => 'https://example.com']);
 
         $this->assertSame('https://example.com', WebauthnConfig::appUrl());
     }
 
-    public function testAppUrlReturnsFallbackForNonStringValue(): void
+    #[Test]
+    public function appUrlReturnsFallbackForNonStringValue(): void
     {
         config(['app.url' => null]);
 
         $this->assertSame('', WebauthnConfig::appUrl());
     }
 
-    public function testEffectiveHostPrefersRpId(): void
+    #[Test]
+    public function effectiveHostPrefersRpId(): void
     {
         config(['webauthn.relying_party.id' => 'example.com', 'app.url' => 'https://other.com']);
 
         $this->assertSame('example.com', WebauthnConfig::effectiveHost());
     }
 
-    public function testEffectiveHostFallsBackToAppUrlHost(): void
+    #[Test]
+    public function effectiveHostFallsBackToAppUrlHost(): void
     {
         config(['webauthn.relying_party.id' => null, 'app.url' => 'https://app.example.com']);
 
         $this->assertSame('app.example.com', WebauthnConfig::effectiveHost());
     }
 
-    public function testEffectiveHostReturnsEmptyStringWhenNeitherIsSet(): void
+    #[Test]
+    public function effectiveHostReturnsEmptyStringWhenNeitherIsSet(): void
     {
         config(['webauthn.relying_party.id' => null, 'app.url' => '']);
 
         $this->assertSame('', WebauthnConfig::effectiveHost());
     }
 
-    public function testEffectiveHostReturnsEmptyStringForMalformedUrl(): void
+    #[Test]
+    public function effectiveHostReturnsEmptyStringForMalformedUrl(): void
     {
         config(['webauthn.relying_party.id' => null, 'app.url' => 'not-a-url']);
 

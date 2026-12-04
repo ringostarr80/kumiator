@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Testing\TestResponse;
 use Mockery\MockInterface;
+use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\Serializer\SerializerInterface;
 use Tests\Support\VirtualAuthenticator;
 use Tests\TestCase;
@@ -33,7 +34,8 @@ final class PasskeyConfirmationTest extends TestCase
     // Options endpoint
     // ──────────────────────────────────────────────────────────────────────────
 
-    public function testOptionsEndpointRejectsGuests(): void
+    #[Test]
+    public function optionsEndpointRejectsGuests(): void
     {
         $this->getJson(self::CONFIRM_OPTIONS_URL)->assertUnauthorized();
     }
@@ -43,7 +45,8 @@ final class PasskeyConfirmationTest extends TestCase
      * sein eigenes Konto ohnehin weiß, und erspart ihm die Auswahl aus allen für
      * die Domain gespeicherten Passkeys.
      */
-    public function testOptionsEndpointListsOnlyTheOwnCredentials(): void
+    #[Test]
+    public function optionsEndpointListsOnlyTheOwnCredentials(): void
     {
         $user = User::factory()->create();
         $own = PasskeyCredential::factory()->for($user)->create();
@@ -60,7 +63,8 @@ final class PasskeyConfirmationTest extends TestCase
      * Ohne `required` sähe die Bibliothek das UV-Flag nicht an, und der Besitz des
      * Authenticators allein bestätigte die Sitzung.
      */
-    public function testOptionsEndpointDemandsUserVerification(): void
+    #[Test]
+    public function optionsEndpointDemandsUserVerification(): void
     {
         $user = User::factory()->create();
         PasskeyCredential::factory()->for($user)->create();
@@ -81,7 +85,8 @@ final class PasskeyConfirmationTest extends TestCase
      * sie abweist. Ein Konto mit eigenen Passkeys ist davor geschützt — dieses
      * fiele als einziges aus dem Schutz heraus.
      */
-    public function testOptionsEndpointRefusesAnAccountWithoutAPasskey(): void
+    #[Test]
+    public function optionsEndpointRefusesAnAccountWithoutAPasskey(): void
     {
         $user = User::factory()->create();
         PasskeyCredential::factory()->for(User::factory()->create())->create();
@@ -91,7 +96,8 @@ final class PasskeyConfirmationTest extends TestCase
             ->assertJsonPath('message', __('app.passkey_confirmation_no_passkey'));
     }
 
-    public function testOptionsEndpointIsRateLimited(): void
+    #[Test]
+    public function optionsEndpointIsRateLimited(): void
     {
         $user = User::factory()->create();
         PasskeyCredential::factory()->for($user)->create();
@@ -108,12 +114,14 @@ final class PasskeyConfirmationTest extends TestCase
     // Confirm endpoint
     // ──────────────────────────────────────────────────────────────────────────
 
-    public function testConfirmEndpointRejectsGuests(): void
+    #[Test]
+    public function confirmEndpointRejectsGuests(): void
     {
         $this->postJson(self::CONFIRM_URL, [])->assertUnauthorized();
     }
 
-    public function testConfirmReturns422WhenSessionIsMissing(): void
+    #[Test]
+    public function confirmReturns422WhenSessionIsMissing(): void
     {
         $user = User::factory()->create();
 
@@ -122,7 +130,8 @@ final class PasskeyConfirmationTest extends TestCase
             ->assertJsonPath('message', __('app.passkey_session_expired'));
     }
 
-    public function testConfirmReturns400WhenRequestBodyIsEmpty(): void
+    #[Test]
+    public function confirmReturns400WhenRequestBodyIsEmpty(): void
     {
         $user = User::factory()->create();
         PasskeyCredential::factory()->for($user)->create();
@@ -141,7 +150,8 @@ final class PasskeyConfirmationTest extends TestCase
      * Kern des Bausteins: Eine geprüfte Assertion setzt denselben Session-Anker,
      * den `RequirePassword` und Jetstreams `ConfirmsPasswords` lesen.
      */
-    public function testAValidAssertionConfirmsTheSession(): void
+    #[Test]
+    public function aValidAssertionConfirmsTheSession(): void
     {
         $user = User::factory()->create();
         $authenticator = VirtualAuthenticator::create();
@@ -162,7 +172,8 @@ final class PasskeyConfirmationTest extends TestCase
      * aus der Sitzung, und der Dialog im Profil bräuchte es nie. Nähme er es mit,
      * landete die noch wartende Bestätigungsseite später auf der Startseite.
      */
-    public function testTheDialogVariantLeavesTheRememberedTargetInTheSession(): void
+    #[Test]
+    public function theDialogVariantLeavesTheRememberedTargetInTheSession(): void
     {
         $user = User::factory()->create();
         $authenticator = VirtualAuthenticator::create();
@@ -180,7 +191,8 @@ final class PasskeyConfirmationTest extends TestCase
     }
 
     /** Die Vollseiten-Variante ist die, für die das Ziel hinterlegt wurde — sie fordert es an und verbraucht es. */
-    public function testThePageVariantReceivesTheRememberedTargetAndConsumesIt(): void
+    #[Test]
+    public function thePageVariantReceivesTheRememberedTargetAndConsumesIt(): void
     {
         $user = User::factory()->create();
         $authenticator = VirtualAuthenticator::create();
@@ -200,7 +212,8 @@ final class PasskeyConfirmationTest extends TestCase
         $this->assertNull(session('url.intended'));
     }
 
-    public function testASuccessfulConfirmationIsAudited(): void
+    #[Test]
+    public function aSuccessfulConfirmationIsAudited(): void
     {
         $user = User::factory()->create();
         $authenticator = VirtualAuthenticator::create();
@@ -225,7 +238,8 @@ final class PasskeyConfirmationTest extends TestCase
      * ihrer Liste zugelassener Credentials ab, der Eigentümervergleich dahinter
      * fängt, was sie durchließe.
      */
-    public function testAnotherUsersPasskeyCannotConfirmTheSession(): void
+    #[Test]
+    public function anotherUsersPasskeyCannotConfirmTheSession(): void
     {
         $user = User::factory()->create();
         $stranger = User::factory()->create();
@@ -256,7 +270,8 @@ final class PasskeyConfirmationTest extends TestCase
      * Credential-ID eines anderen Kontos gegen diese Sitzung stand. Der Grund ersetzt
      * den Wortlaut der Bibliothek nicht — nur der sagt, an welchem Schritt sie brach.
      */
-    public function testAForeignPasskeyIsAuditedAsAnOwnerMismatch(): void
+    #[Test]
+    public function aForeignPasskeyIsAuditedAsAnOwnerMismatch(): void
     {
         $user = User::factory()->create();
         $stranger = User::factory()->create();
@@ -280,7 +295,8 @@ final class PasskeyConfirmationTest extends TestCase
         $this->assertSame(self::LIBRARY_ID_REJECTION, $activity->properties->get('failure_detail'));
     }
 
-    public function testAnAssertionWithoutUserVerificationDoesNotConfirm(): void
+    #[Test]
+    public function anAssertionWithoutUserVerificationDoesNotConfirm(): void
     {
         $user = User::factory()->create();
         $authenticator = VirtualAuthenticator::create();
@@ -303,7 +319,8 @@ final class PasskeyConfirmationTest extends TestCase
      * Bestätigung ihn trotzdem, spräche sie einem Konto ohne nutzbares Passwort
      * jeden Weg zurück in seine Verwaltung ab.
      */
-    public function testAnAssertionWithoutUserHandleConfirmsTheSession(): void
+    #[Test]
+    public function anAssertionWithoutUserHandleConfirmsTheSession(): void
     {
         $user = User::factory()->create();
         $authenticator = VirtualAuthenticator::create();
@@ -320,7 +337,8 @@ final class PasskeyConfirmationTest extends TestCase
         $this->assertGreaterThan(0, session('auth.password_confirmed_at'));
     }
 
-    public function testAFailedConfirmationIsAudited(): void
+    #[Test]
+    public function aFailedConfirmationIsAudited(): void
     {
         $user = User::factory()->create();
         $authenticator = VirtualAuthenticator::create();
@@ -350,7 +368,8 @@ final class PasskeyConfirmationTest extends TestCase
      * muss das Log sagen, an welchem Schritt — die Antwort verrät es absichtlich
      * nicht, und eine Serie gleicher Einträge sagt es auch nicht.
      */
-    public function testAFailedConfirmationKeepsTheLibraryWordingInTheLog(): void
+    #[Test]
+    public function aFailedConfirmationKeepsTheLibraryWordingInTheLog(): void
     {
         $user = User::factory()->create();
         $authenticator = VirtualAuthenticator::create();
@@ -380,7 +399,8 @@ final class PasskeyConfirmationTest extends TestCase
      * Authenticator. Das stärkste Signal, das die Zeremonie kennt, darf nicht als
      * Serverfehler enden, den kein Eintrag festhält.
      */
-    public function testAStagnatingSignatureCounterIsRejectedAndAudited(): void
+    #[Test]
+    public function aStagnatingSignatureCounterIsRejectedAndAudited(): void
     {
         $user = User::factory()->create();
         $authenticator = VirtualAuthenticator::create();
@@ -410,7 +430,8 @@ final class PasskeyConfirmationTest extends TestCase
      * Bräche der Audit-Insert danach durch, verkleidete ein 500er eine
      * abgeschlossene Bestätigung als Fehlschlag.
      */
-    public function testASuccessfulConfirmationSurvivesFailingAuditWrite(): void
+    #[Test]
+    public function aSuccessfulConfirmationSurvivesFailingAuditWrite(): void
     {
         Exceptions::fake();
 
@@ -430,7 +451,8 @@ final class PasskeyConfirmationTest extends TestCase
         Exceptions::assertReported(QueryException::class);
     }
 
-    public function testConfirmReturns500WhenUnexpectedExceptionOccurs(): void
+    #[Test]
+    public function confirmReturns500WhenUnexpectedExceptionOccurs(): void
     {
         Exceptions::fake();
         $user = User::factory()->create();
@@ -464,7 +486,8 @@ final class PasskeyConfirmationTest extends TestCase
      * denselben Zähler, bleiben davon fünf, und wer seinen Authenticator ein
      * paarmal verpatzt, steht vor einem 429 statt vor dem nächsten Versuch.
      */
-    public function testTenFailedAttemptsFitIntoTheLimitAlthoughEachFetchesOptions(): void
+    #[Test]
+    public function tenFailedAttemptsFitIntoTheLimitAlthoughEachFetchesOptions(): void
     {
         $user = User::factory()->create();
         $authenticator = VirtualAuthenticator::create();
@@ -485,7 +508,8 @@ final class PasskeyConfirmationTest extends TestCase
         )->assertTooManyRequests();
     }
 
-    public function testConfirmEndpointIsRateLimited(): void
+    #[Test]
+    public function confirmEndpointIsRateLimited(): void
     {
         $user = User::factory()->create();
         $this->actingAs($user);
@@ -502,7 +526,8 @@ final class PasskeyConfirmationTest extends TestCase
      * die Adresse: Ein Kollege hinter demselben Netzübergang, der seine zehn
      * Versuche verbraucht, sperrte sonst alle anderen mit.
      */
-    public function testTheLimitCountsPerAccountNotPerAddress(): void
+    #[Test]
+    public function theLimitCountsPerAccountNotPerAddress(): void
     {
         $this->actingAs(User::factory()->create());
 

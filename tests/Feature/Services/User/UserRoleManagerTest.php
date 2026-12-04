@@ -12,6 +12,7 @@ use App\Models\Activity;
 use App\Models\User;
 use App\Services\User\Contracts\UserRoleManagerContract;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Test;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
@@ -27,7 +28,8 @@ final class UserRoleManagerTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function testAssignAttachesRole(): void
+    #[Test]
+    public function assignAttachesRole(): void
     {
         $user = $this->userWithRoles(RoleName::MEMBER);
 
@@ -41,7 +43,8 @@ final class UserRoleManagerTest extends TestCase
         );
     }
 
-    public function testAssignOfHeldRoleChangesNothing(): void
+    #[Test]
+    public function assignOfHeldRoleChangesNothing(): void
     {
         $user = $this->userWithRoles(RoleName::ADMIN);
 
@@ -51,7 +54,8 @@ final class UserRoleManagerTest extends TestCase
         $this->assertSame([], $this->loggedRoleChanges($user));
     }
 
-    public function testAssignOnStaleStateChangesNothing(): void
+    #[Test]
+    public function assignOnStaleStateChangesNothing(): void
     {
         $user = $this->userWithRoles(RoleName::MEMBER);
         $user->load('roles');
@@ -64,7 +68,8 @@ final class UserRoleManagerTest extends TestCase
         $this->assertSame([], $this->loggedRoleChanges($user));
     }
 
-    public function testRevokeDetachesRole(): void
+    #[Test]
+    public function revokeDetachesRole(): void
     {
         $user = $this->userWithRoles(RoleName::ADMIN, RoleName::MEMBER);
 
@@ -82,7 +87,8 @@ final class UserRoleManagerTest extends TestCase
      * Das Konto hat nur eine Rolle, aber nicht die angefragte: Gemeldet wird, dass sie fehlt, nicht dass
      * sie die letzte ist.
      */
-    public function testRevokeOfMissingRoleChangesNothing(): void
+    #[Test]
+    public function revokeOfMissingRoleChangesNothing(): void
     {
         $user = $this->userWithRoles(RoleName::MEMBER);
 
@@ -93,7 +99,8 @@ final class UserRoleManagerTest extends TestCase
         $this->assertSame([], $this->loggedRoleChanges($user));
     }
 
-    public function testRevokeOfLastRoleIsRefused(): void
+    #[Test]
+    public function revokeOfLastRoleIsRefused(): void
     {
         $user = $this->userWithRoles(RoleName::MEMBER);
 
@@ -104,7 +111,8 @@ final class UserRoleManagerTest extends TestCase
         $this->assertSame([], $this->loggedRoleChanges($user));
     }
 
-    public function testRevokeOnStaleStateRefusesLastRole(): void
+    #[Test]
+    public function revokeOnStaleStateRefusesLastRole(): void
     {
         $user = $this->userWithRoles(RoleName::ADMIN, RoleName::MEMBER);
         $user->load('roles');
@@ -118,7 +126,8 @@ final class UserRoleManagerTest extends TestCase
         $this->assertSame([], $this->loggedRoleChanges($user));
     }
 
-    public function testRevokeOnStaleStateDoesNotRevokeTwice(): void
+    #[Test]
+    public function revokeOnStaleStateDoesNotRevokeTwice(): void
     {
         $user = $this->userWithRoles(RoleName::ADMIN, RoleName::MEMBER);
         $user->load('roles');

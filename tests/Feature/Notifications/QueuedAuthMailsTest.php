@@ -15,6 +15,7 @@ use Illuminate\Notifications\SendQueuedNotifications;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Queue;
 use Laravel\Jetstream\Jetstream;
+use PHPUnit\Framework\Attributes\Test;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
@@ -31,7 +32,8 @@ final class QueuedAuthMailsTest extends TestCase
     private const string REGISTER_URL_PATH = '/register';
     private const string NEW_EMAIL = 'neu@example.com';
 
-    public function testResetMailIsQueuedEncrypted(): void
+    #[Test]
+    public function resetMailIsQueuedEncrypted(): void
     {
         Queue::fake();
         $user = User::factory()->create();
@@ -45,7 +47,8 @@ final class QueuedAuthMailsTest extends TestCase
         );
     }
 
-    public function testCompleteRegistrationMailForANewAccountIsQueued(): void
+    #[Test]
+    public function completeRegistrationMailForANewAccountIsQueued(): void
     {
         Queue::fake();
         Role::findOrCreate(RoleName::MEMBER->value);
@@ -59,7 +62,8 @@ final class QueuedAuthMailsTest extends TestCase
         );
     }
 
-    public function testAccountExistsMailIsQueued(): void
+    #[Test]
+    public function accountExistsMailIsQueued(): void
     {
         Queue::fake();
         $owner = User::factory()->create();
@@ -73,7 +77,8 @@ final class QueuedAuthMailsTest extends TestCase
         );
     }
 
-    public function testCompleteRegistrationMailIsQueued(): void
+    #[Test]
+    public function completeRegistrationMailIsQueued(): void
     {
         Queue::fake();
         $owner = User::factory()->unverified()->create();
@@ -87,7 +92,8 @@ final class QueuedAuthMailsTest extends TestCase
         );
     }
 
-    public function testEmailChangeTargetTakenMailIsQueued(): void
+    #[Test]
+    public function emailChangeTargetTakenMailIsQueued(): void
     {
         Queue::fake();
         $holder = User::factory()->create();
@@ -110,7 +116,8 @@ final class QueuedAuthMailsTest extends TestCase
      * Der Worker kennt keine Session und fiele ohne mitgegebene Sprache auf
      * `APP_LOCALE` zurück.
      */
-    public function testMailsKeepTheRequestLanguage(): void
+    #[Test]
+    public function mailsKeepTheRequestLanguage(): void
     {
         Notification::fake();
         Role::findOrCreate(RoleName::MEMBER->value);

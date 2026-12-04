@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Views;
 
+use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\BladeViews;
 use Tests\TestCase;
 
@@ -38,7 +39,8 @@ final class FocusRingUsesSharedUtilityTest extends TestCase
     private const RAW_FOCUS_RING_PATTERN =
         '/focus(?:-visible|-within)?:(?!ring-focus|ring-offset-[a-z])-?(?:outline|ring)(?![a-z])/';
 
-    public function testViewsUseTheSharedFocusRingUtility(): void
+    #[Test]
+    public function viewsUseTheSharedFocusRingUtility(): void
     {
         $found = array_fill_keys(array_keys(self::ALLOWED_WITH_RAW_OUTLINE), []);
 

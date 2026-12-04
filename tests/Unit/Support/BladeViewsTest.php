@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Support;
 
 use Illuminate\Support\Facades\File;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\BladeViews;
 use Tests\TestCase;
 
@@ -22,7 +23,8 @@ final class BladeViewsTest extends TestCase
      * Lückenlos ist die Folge nicht: Ein Attribut über mehrere Zeilen wird unter seiner ersten gemeldet,
      * die Fortsetzung bekommt keine eigene Nummer.
      */
-    public function testLinesCoverEveryBladeFileWithOneBasedNumbers(): void
+    #[Test]
+    public function linesCoverEveryBladeFileWithOneBasedNumbers(): void
     {
         $numbersByPath = [];
 
@@ -54,7 +56,8 @@ final class BladeViewsTest extends TestCase
      * Eine Datei ohne Inhalt liefert keine Zeile. Zählte die Gegenprobe sie trotzdem als abzudecken,
      * meldete der Vergleich darüber einen Guard-Ausfall, wo es gar nichts zu prüfen gibt.
      */
-    public function testEmptyBladeFilesStayOutOfTheComparison(): void
+    #[Test]
+    public function emptyBladeFilesStayOutOfTheComparison(): void
     {
         $directory = sys_get_temp_dir() . '/' . uniqid('blade-views-', true);
         File::makeDirectory($directory);
@@ -75,7 +78,8 @@ final class BladeViewsTest extends TestCase
         }
     }
 
-    public function testClassStringsCollectsEveryQuotedLiteral(): void
+    #[Test]
+    public function classStringsCollectsEveryQuotedLiteral(): void
     {
         $line = '<a class="px-3 py-2">@php $classes = \'text-sm\'; @endphp';
 
@@ -88,7 +92,8 @@ final class BladeViewsTest extends TestCase
      * Begrenzer, verschöbe sich jedes weitere Paar um eine Stelle — an der Klassenliste käme dann ein
      * Textfetzen heraus, und die Guards sähen die Klassen nie.
      */
-    public function testClassStringsSurviveAnApostropheInProse(): void
+    #[Test]
+    public function classStringsSurviveAnApostropheInProse(): void
     {
         $line = '<button title="Speichern, wenn\'s passt" :class="{ \'bg-gray-100\': open }">';
 
@@ -102,7 +107,8 @@ final class BladeViewsTest extends TestCase
      * Ein umbrochenes Attribut lässt beide Hälften ohne Gegenstück zurück: Auf keiner der Zeilen steht
      * dann ein vollständiges Literal, und alle Klassen dazwischen fallen aus jeder Prüfung heraus.
      */
-    public function testLinesJoinAnAttributeThatSpansSeveralLines(): void
+    #[Test]
+    public function linesJoinAnAttributeThatSpansSeveralLines(): void
     {
         $directory = sys_get_temp_dir() . '/' . uniqid('blade-views-', true);
         File::makeDirectory($directory);
@@ -129,7 +135,8 @@ final class BladeViewsTest extends TestCase
      * Endet eine Datei mitten im Attribut, gibt es keine Zeile mehr, die es schließt. Ohne die Ausgabe
      * am Dateiende verschwände alles ab dessen Beginn ersatzlos aus jeder Prüfung.
      */
-    public function testLinesYieldAnAttributeThatNeverCloses(): void
+    #[Test]
+    public function linesYieldAnAttributeThatNeverCloses(): void
     {
         $directory = sys_get_temp_dir() . '/' . uniqid('blade-views-', true);
         File::makeDirectory($directory);
@@ -148,7 +155,8 @@ final class BladeViewsTest extends TestCase
         }
     }
 
-    public function testUtilitiesSplitVariantsFromTheUtility(): void
+    #[Test]
+    public function utilitiesSplitVariantsFromTheUtility(): void
     {
         $this->assertSame(
             [

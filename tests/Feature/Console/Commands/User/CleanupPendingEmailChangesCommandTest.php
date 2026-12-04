@@ -9,6 +9,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Testing\PendingCommand;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\SeedsPendingEmailChange;
 use Tests\TestCase;
 
@@ -17,7 +18,8 @@ final class CleanupPendingEmailChangesCommandTest extends TestCase
     use RefreshDatabase;
     use SeedsPendingEmailChange;
 
-    public function testCommandClearsExpiredEntriesAndWritesTtlAudit(): void
+    #[Test]
+    public function commandClearsExpiredEntriesAndWritesTtlAudit(): void
     {
         $stale = User::factory()->create(['email' => 'stale@example.com']);
         $this->seedPendingChange($stale, 'neu-stale@example.com', Carbon::now()->subMinutes(120));
@@ -48,7 +50,8 @@ final class CleanupPendingEmailChangesCommandTest extends TestCase
         $this->assertSame('ttl_expired', $properties['cancelled_via'] ?? null);
     }
 
-    public function testCommandIsNoOpWhenNothingExpired(): void
+    #[Test]
+    public function commandIsNoOpWhenNothingExpired(): void
     {
         $this->seedPendingChange(
             User::factory()->create(),

@@ -5,23 +5,27 @@ declare(strict_types=1);
 namespace Tests\Unit;
 
 use App\Services\WebAuthn\WebAuthnJsonNormalizer;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 final class WebAuthnJsonNormalizerTest extends TestCase
 {
-    public function testPassthroughsScalarValues(): void
+    #[Test]
+    public function passthroughsScalarValues(): void
     {
         $this->assertSame('hello', WebAuthnJsonNormalizer::stripNulls('hello'));
         $this->assertSame(42, WebAuthnJsonNormalizer::stripNulls(42));
         $this->assertFalse(WebAuthnJsonNormalizer::stripNulls(false));
     }
 
-    public function testReturnsNullAsIs(): void
+    #[Test]
+    public function returnsNullAsIs(): void
     {
         $this->assertNull(WebAuthnJsonNormalizer::stripNulls(null));
     }
 
-    public function testRemovesTopLevelNullValues(): void
+    #[Test]
+    public function removesTopLevelNullValues(): void
     {
         $input = ['a' => 'value', 'b' => null, 'c' => 123];
 
@@ -30,7 +34,8 @@ final class WebAuthnJsonNormalizerTest extends TestCase
         $this->assertSame(['a' => 'value', 'c' => 123], $result);
     }
 
-    public function testRemovesNestedNullValues(): void
+    #[Test]
+    public function removesNestedNullValues(): void
     {
         $input = [
             'rp' => ['name' => 'My App', 'id' => null],
@@ -45,7 +50,8 @@ final class WebAuthnJsonNormalizerTest extends TestCase
         ], $result);
     }
 
-    public function testPreservesFalseAndZeroAndEmptyString(): void
+    #[Test]
+    public function preservesFalseAndZeroAndEmptyString(): void
     {
         $input = ['falsy_bool' => false, 'zero' => 0, 'empty' => '', 'null' => null];
 
@@ -54,12 +60,14 @@ final class WebAuthnJsonNormalizerTest extends TestCase
         $this->assertSame(['falsy_bool' => false, 'zero' => 0, 'empty' => ''], $result);
     }
 
-    public function testHandlesEmptyArray(): void
+    #[Test]
+    public function handlesEmptyArray(): void
     {
         $this->assertSame([], WebAuthnJsonNormalizer::stripNulls([]));
     }
 
-    public function testHandlesDeeplyNestedStructure(): void
+    #[Test]
+    public function handlesDeeplyNestedStructure(): void
     {
         $input = [
             'extensions' => [
@@ -79,7 +87,8 @@ final class WebAuthnJsonNormalizerTest extends TestCase
         ], $result);
     }
 
-    public function testNormalizeOptionsJsonDecodesAndStripsNulls(): void
+    #[Test]
+    public function normalizeOptionsJsonDecodesAndStripsNulls(): void
     {
         $json = (string) json_encode(['rp' => ['name' => 'App', 'id' => null], 'timeout' => 60_000]);
 
@@ -88,14 +97,16 @@ final class WebAuthnJsonNormalizerTest extends TestCase
         $this->assertSame(['rp' => ['name' => 'App'], 'timeout' => 60_000], $result);
     }
 
-    public function testNormalizeOptionsJsonReturnsEmptyArrayForInvalidJson(): void
+    #[Test]
+    public function normalizeOptionsJsonReturnsEmptyArrayForInvalidJson(): void
     {
         $result = WebAuthnJsonNormalizer::normalizeOptionsJson('not-valid-json{{{');
 
         $this->assertSame([], $result);
     }
 
-    public function testNormalizeOptionsJsonReturnsEmptyArrayForNonObjectJson(): void
+    #[Test]
+    public function normalizeOptionsJsonReturnsEmptyArrayForNonObjectJson(): void
     {
         $result = WebAuthnJsonNormalizer::normalizeOptionsJson('"just a string"');
 

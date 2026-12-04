@@ -9,6 +9,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Fortify\Features;
 use Livewire\Livewire;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\ConfirmsPassword;
 use Tests\TestCase;
 
@@ -17,7 +18,8 @@ final class TwoFactorAuthenticationSettingsTest extends TestCase
     use ConfirmsPassword;
     use RefreshDatabase;
 
-    public function testTwoFactorAuthenticationCanBeEnabled(): void
+    #[Test]
+    public function twoFactorAuthenticationCanBeEnabled(): void
     {
         if (! Features::canManageTwoFactorAuthentication()) {
             $this->markTestSkipped('Two factor authentication is not enabled.');
@@ -37,7 +39,8 @@ final class TwoFactorAuthenticationSettingsTest extends TestCase
         $this->assertCount(8, $user->recoveryCodes());
     }
 
-    public function testRecoveryCodesCanBeRegenerated(): void
+    #[Test]
+    public function recoveryCodesCanBeRegenerated(): void
     {
         if (! Features::canManageTwoFactorAuthentication()) {
             $this->markTestSkipped('Two factor authentication is not enabled.');
@@ -67,7 +70,8 @@ final class TwoFactorAuthenticationSettingsTest extends TestCase
         );
     }
 
-    public function testTwoFactorAuthenticationCanBeDisabled(): void
+    #[Test]
+    public function twoFactorAuthenticationCanBeDisabled(): void
     {
         if (! Features::canManageTwoFactorAuthentication()) {
             $this->markTestSkipped('Two factor authentication is not enabled.');

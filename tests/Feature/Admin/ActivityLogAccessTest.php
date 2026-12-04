@@ -15,6 +15,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use Spatie\Activitylog\Facades\Activity as ActivityFacade;
 use Tests\TestCase;
 
@@ -27,14 +28,16 @@ final class ActivityLogAccessTest extends TestCase
     private const string SUBJECT_RENAMED = 'Subject Renamed';
     private const string RENAMED_PREFIX = 'Renamed ';
 
-    public function testGuestsAreRedirectedToLogin(): void
+    #[Test]
+    public function guestsAreRedirectedToLogin(): void
     {
         $response = $this->get(self::ACTIVITY_LOG_URL);
 
         $response->assertRedirect('/login');
     }
 
-    public function testAuthenticatedUserWithoutPermissionIsForbidden(): void
+    #[Test]
+    public function authenticatedUserWithoutPermissionIsForbidden(): void
     {
         $user = User::factory()->create();
 
@@ -43,7 +46,8 @@ final class ActivityLogAccessTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function testAuthenticatedUserWithPermissionCanAccess(): void
+    #[Test]
+    public function authenticatedUserWithPermissionCanAccess(): void
     {
         $user = $this->makeAuditor();
 
@@ -58,7 +62,8 @@ final class ActivityLogAccessTest extends TestCase
      * Zugriff blieb un-auditiert. Jetzt loggt `mount()` den Denial, und zwar
      * genau einmal (mount läuft pro Seiten-Render einmal → kein Doppel-Log).
      */
-    public function testRouteLevelDenialIsLoggedExactlyOnce(): void
+    #[Test]
+    public function routeLevelDenialIsLoggedExactlyOnce(): void
     {
         $user = User::factory()->create();
 
@@ -89,7 +94,8 @@ final class ActivityLogAccessTest extends TestCase
      * Fehlt der Link, wird das Feature still „versteckt" (URL nur per
      * Bookmark erreichbar).
      */
-    public function testNavigationLinkIsVisibleForUsersWithPermission(): void
+    #[Test]
+    public function navigationLinkIsVisibleForUsersWithPermission(): void
     {
         $admin = $this->makeAuditor();
 
@@ -103,7 +109,8 @@ final class ActivityLogAccessTest extends TestCase
      * Negativ-Komplement: User ohne `activity-log.view`-Permission dürfen
      * den Link nicht sehen — sonst landeten sie beim Klick auf einer 403.
      */
-    public function testNavigationLinkIsHiddenForUsersWithoutPermission(): void
+    #[Test]
+    public function navigationLinkIsHiddenForUsersWithoutPermission(): void
     {
         $user = User::factory()->create();
 
@@ -119,7 +126,8 @@ final class ActivityLogAccessTest extends TestCase
      * der eigene `authorize()`-Aufruf in `mount()` greifen — auch dann, wenn
      * die umgebende Route die Permission nicht prüft.
      */
-    public function testMountingComponentWithoutPermissionIsForbidden(): void
+    #[Test]
+    public function mountingComponentWithoutPermissionIsForbidden(): void
     {
         $user = User::factory()->create();
 
@@ -128,7 +136,8 @@ final class ActivityLogAccessTest extends TestCase
             ->assertForbidden();
     }
 
-    public function testMountingComponentAsGuestIsForbidden(): void
+    #[Test]
+    public function mountingComponentAsGuestIsForbidden(): void
     {
         Livewire::test(ActivityLogTable::class)
             ->assertForbidden();
@@ -141,7 +150,8 @@ final class ActivityLogAccessTest extends TestCase
      * werden, bevor die Aktion Properties in den State lädt, und der Versuch
      * muss wie der abgelehnte Erst-Zugriff auditiert werden.
      */
-    public function testActionAfterPermissionRevocationIsForbiddenAndAudited(): void
+    #[Test]
+    public function actionAfterPermissionRevocationIsForbiddenAndAudited(): void
     {
         $admin = $this->makeAuditor();
 
@@ -180,7 +190,8 @@ final class ActivityLogAccessTest extends TestCase
      * (stellvertretend für Sortierung/Pagination) laden bei jedem Wire-Request
      * frische Zeilen — nicht nur das Properties-Modal.
      */
-    public function testFilterUpdateAfterPermissionRevocationIsForbidden(): void
+    #[Test]
+    public function filterUpdateAfterPermissionRevocationIsForbidden(): void
     {
         $admin = $this->makeAuditor();
 
@@ -193,7 +204,8 @@ final class ActivityLogAccessTest extends TestCase
         $component->assertForbidden();
     }
 
-    public function testComponentRendersExistingActivityEntries(): void
+    #[Test]
+    public function componentRendersExistingActivityEntries(): void
     {
         $user = $this->makeAuditor();
 
@@ -217,7 +229,8 @@ final class ActivityLogAccessTest extends TestCase
      * bekannten Code zeigt das UI die (aktuelle, lokalisierte) Enum-Beschreibung.
      * Der an `log()` übergebene String wird nicht persistiert und nie gezeigt.
      */
-    public function testRenderedDescriptionIsResolvedFromEventCode(): void
+    #[Test]
+    public function renderedDescriptionIsResolvedFromEventCode(): void
     {
         $admin = $this->makeAuditor();
 
@@ -237,7 +250,8 @@ final class ActivityLogAccessTest extends TestCase
      * Anzeige auf den rohen `event`-Code zurück — die `description`-Spalte gibt es
      * nicht mehr. Der `log()`-String wird nicht persistiert und nie gezeigt.
      */
-    public function testRenderedDescriptionFallsBackToRawEventCodeForUnknownEvent(): void
+    #[Test]
+    public function renderedDescriptionFallsBackToRawEventCodeForUnknownEvent(): void
     {
         $admin = $this->makeAuditor();
 
@@ -252,7 +266,8 @@ final class ActivityLogAccessTest extends TestCase
             ->assertDontSee('Nicht gespeicherter Text');
     }
 
-    public function testRenderedTableShowsCauserAndSubjectNamesInsteadOfFqcn(): void
+    #[Test]
+    public function renderedTableShowsCauserAndSubjectNamesInsteadOfFqcn(): void
     {
         $actor = User::factory()->create(['name' => self::ACTOR_NAME]);
         $subject = User::factory()->create(['name' => 'Subject User']);
@@ -276,7 +291,8 @@ final class ActivityLogAccessTest extends TestCase
      * Zeichenkette auftauchen — stattdessen wird der echte `name` des Subjects/
      * Causers oder das übersetzte Fallback-Label gezeigt.
      */
-    public function testRenderedTableContainsNoFqcn(): void
+    #[Test]
+    public function renderedTableContainsNoFqcn(): void
     {
         $actor = User::factory()->create(['name' => self::ACTOR_NAME]);
         $subject = User::factory()->create(['name' => 'Subject User']);
@@ -300,7 +316,8 @@ final class ActivityLogAccessTest extends TestCase
      * Fallback-Label (`activity_log_deleted_record`) statt eines leeren oder
      * FQCN-haltigen Werts.
      */
-    public function testRenderedTableShowsTranslatedFallbackForDeletedSubject(): void
+    #[Test]
+    public function renderedTableShowsTranslatedFallbackForDeletedSubject(): void
     {
         $actor = User::factory()->create(['name' => self::ACTOR_NAME]);
         $subject = User::factory()->create(['name' => 'Soon Deleted']);
@@ -334,7 +351,8 @@ final class ActivityLogAccessTest extends TestCase
      * Framework-/Spatie-Updates sollen den Test nicht aufschrecken; ein echtes
      * N+1 (z. B. eine Query pro Row) würde die Schwelle dagegen weit reißen.
      */
-    public function testRenderingPageStaysWithinQueryBudget(): void
+    #[Test]
+    public function renderingPageStaysWithinQueryBudget(): void
     {
         $admin = $this->makeAuditor();
         $actor = User::factory()->create();
@@ -378,7 +396,8 @@ final class ActivityLogAccessTest extends TestCase
      * gerendert werden — die Activity ohne Properties bekommt stattdessen
      * das Dash-Fallback (also keinen `showProperties`-Wire-Call).
      */
-    public function testPropertiesColumnShowsIconOnlyForActivitiesWithProperties(): void
+    #[Test]
+    public function propertiesColumnShowsIconOnlyForActivitiesWithProperties(): void
     {
         $admin = $this->makeAuditor();
 
@@ -415,7 +434,8 @@ final class ActivityLogAccessTest extends TestCase
      * `<pre>`-Block darstellen kann. Anschließend setzt `closeProperties`
      * den State sauber zurück.
      */
-    public function testShowPropertiesOpensModalAndClosePropertiesResetsIt(): void
+    #[Test]
+    public function showPropertiesOpensModalAndClosePropertiesResetsIt(): void
     {
         $admin = $this->makeAuditor();
 
@@ -457,7 +477,8 @@ final class ActivityLogAccessTest extends TestCase
      * den Pfad, falls jemand den Wire-Call manipuliert oder das Icon
      * versehentlich für leere Properties gerendert würde.
      */
-    public function testShowPropertiesIsNoOpForActivityWithoutProperties(): void
+    #[Test]
+    public function showPropertiesIsNoOpForActivityWithoutProperties(): void
     {
         $admin = $this->makeAuditor();
 
@@ -481,7 +502,8 @@ final class ActivityLogAccessTest extends TestCase
      * ein No-Op (kein 404, kein Fehler, Modal bleibt zu) — verhindert dass
      * eine manipulierte Wire-Call-ID die UI kaputt macht.
      */
-    public function testShowPropertiesIsNoOpForUnknownActivityId(): void
+    #[Test]
+    public function showPropertiesIsNoOpForUnknownActivityId(): void
     {
         $admin = $this->makeAuditor();
 
@@ -498,7 +520,8 @@ final class ActivityLogAccessTest extends TestCase
      * benanntem Causer (anders als `authorization_denied` ist der Akteur hier
      * zwingend zu identifizieren).
      */
-    public function testSuccessfulAccessIsLogged(): void
+    #[Test]
+    public function successfulAccessIsLogged(): void
     {
         $admin = $this->makeAuditor();
 
@@ -519,7 +542,8 @@ final class ActivityLogAccessTest extends TestCase
      * Livewire-Lebenszyklus genau einmal — Pagination/Re-Render dürfen keinen
      * zusätzlichen Zugriffs-Eintrag erzeugen, sonst flutete jedes Blättern das Log.
      */
-    public function testPaginationDoesNotMultiplyAccessLog(): void
+    #[Test]
+    public function paginationDoesNotMultiplyAccessLog(): void
     {
         $admin = $this->makeAuditor();
 
@@ -543,7 +567,8 @@ final class ActivityLogAccessTest extends TestCase
      * Tabelle. Jede Instanz bringt Livewires eingebaute Treffer-Info
      * ("Showing X to Y of Z results") mit.
      */
-    public function testPaginationControlAppearsAboveAndBelowTheTable(): void
+    #[Test]
+    public function paginationControlAppearsAboveAndBelowTheTable(): void
     {
         $admin = $this->makeAuditor();
         $this->seedMoreThanOnePage();
@@ -572,7 +597,8 @@ final class ActivityLogAccessTest extends TestCase
      * steht hier die ausgeschriebene Klassenliste — die Guards unter `tests/Unit/Views` lesen nur
      * Dateien und würden den Wechsel nicht bemerken.
      */
-    public function testPaginationRendersThePublishedView(): void
+    #[Test]
+    public function paginationRendersThePublishedView(): void
     {
         $admin = $this->makeAuditor();
         $this->seedMoreThanOnePage();
@@ -597,7 +623,8 @@ final class ActivityLogAccessTest extends TestCase
      * damit die erwartete Reihenfolge nicht von Sekunden-genauer Insert-Reihenfolge
      * abhängt.
      */
-    public function testCreatedAtColumnIsSortableAndTogglesDirection(): void
+    #[Test]
+    public function createdAtColumnIsSortableAndTogglesDirection(): void
     {
         $admin = $this->makeAuditor();
 
@@ -639,7 +666,8 @@ final class ActivityLogAccessTest extends TestCase
         $component->assertSet('paginators.page', 1);
     }
 
-    public function testFilterByChannelLimitsResults(): void
+    #[Test]
+    public function filterByChannelLimitsResults(): void
     {
         $admin = $this->makeAuditor();
 
@@ -653,7 +681,8 @@ final class ActivityLogAccessTest extends TestCase
         $component->assertDontSee('marker_user');
     }
 
-    public function testFilterByEventLimitsResults(): void
+    #[Test]
+    public function filterByEventLimitsResults(): void
     {
         $admin = $this->makeAuditor();
 
@@ -677,7 +706,8 @@ final class ActivityLogAccessTest extends TestCase
      * unterschiedlichen Monaten (via `travelTo`), das Fenster Februar–April
      * lässt nur den März-Eintrag durch.
      */
-    public function testFilterByDateRangeLimitsResults(): void
+    #[Test]
+    public function filterByDateRangeLimitsResults(): void
     {
         $admin = $this->makeAuditor();
 
@@ -707,8 +737,9 @@ final class ActivityLogAccessTest extends TestCase
      * der alte `whereDate` auf dem UTC-Datumsteil verhielt sich an der lokalen
      * Mitternacht jeweils umgekehrt.
      */
+    #[Test]
     #[DataProvider('displayTimezoneBoundaryProvider')]
-    public function testDateFilterUsesDisplayTimezoneBoundaries(
+    public function dateFilterUsesDisplayTimezoneBoundaries(
         string $createdAtUtc,
         string $filterField,
         string $filterValue,
@@ -735,7 +766,8 @@ final class ActivityLogAccessTest extends TestCase
      * (`whereHasMorph`): findet Einträge anhand des Verursacher-Namens, nicht
      * über einen FQCN-/ID-Vergleich.
      */
-    public function testFilterByCauserNameSearchesAcrossMorph(): void
+    #[Test]
+    public function filterByCauserNameSearchesAcrossMorph(): void
     {
         $admin = $this->makeAuditor();
 
@@ -756,7 +788,8 @@ final class ActivityLogAccessTest extends TestCase
      * Subject-Namenssuche über die polymorphe `subject`-Relation
      * (`whereHasMorph`) — Gegenstück zum Causer-Filter.
      */
-    public function testFilterBySubjectNameSearchesAcrossMorph(): void
+    #[Test]
+    public function filterBySubjectNameSearchesAcrossMorph(): void
     {
         $admin = $this->makeAuditor();
 
@@ -778,8 +811,9 @@ final class ActivityLogAccessTest extends TestCase
      * Umlaute. Von sich aus vergleicht PostgreSQL bei `like` exakt, SQLite
      * ignoriert die Schreibweise nur bei ASCII.
      */
+    #[Test]
     #[DataProvider('nameInOtherCaseProvider')]
-    public function testNameFilterIgnoresCase(string $name, string $term): void
+    public function nameFilterIgnoresCase(string $name, string $term): void
     {
         $admin = $this->makeAuditor();
 
@@ -797,7 +831,8 @@ final class ActivityLogAccessTest extends TestCase
      * Literale behandelt werden — sonst träfe `?causer=%` jede Zeile. SQLite
      * hat kein Default-Escape-Zeichen, daher die explizite ESCAPE-Klausel.
      */
-    public function testNameFilterTreatsLikeWildcardsAsLiterals(): void
+    #[Test]
+    public function nameFilterTreatsLikeWildcardsAsLiterals(): void
     {
         $admin = $this->makeAuditor();
 
@@ -818,7 +853,8 @@ final class ActivityLogAccessTest extends TestCase
      * Ergänzung zu `%`: Auch `_` (genau ein Zeichen) muss als Literal gelten —
      * sonst träfe die Suche nach `a_b` auch `axb`.
      */
-    public function testNameFilterTreatsUnderscoreAsLiteral(): void
+    #[Test]
+    public function nameFilterTreatsUnderscoreAsLiteral(): void
     {
         $admin = $this->makeAuditor();
 
@@ -840,7 +876,8 @@ final class ActivityLogAccessTest extends TestCase
      * weder die ESCAPE-Klausel kapern noch (mangels Folge-Wildcard) eine
      * ungültige Escape-Sequenz erzeugen. `a\b` trifft nur `a\b`, nicht `axb`.
      */
-    public function testNameFilterTreatsBackslashAsLiteral(): void
+    #[Test]
+    public function nameFilterTreatsBackslashAsLiteral(): void
     {
         $admin = $this->makeAuditor();
 
@@ -861,7 +898,8 @@ final class ActivityLogAccessTest extends TestCase
      * Leere Datumsfelder sind der Normalzustand. Gälten sie als ungültig, stünde
      * bei jedem Aufruf unter beiden Feldern eine Fehlermeldung.
      */
-    public function testEmptyDateFiltersAreNotRejected(): void
+    #[Test]
+    public function emptyDateFiltersAreNotRejected(): void
     {
         $component = Livewire::actingAs($this->makeAuditor())->test(ActivityLogTable::class);
 
@@ -874,7 +912,8 @@ final class ActivityLogAccessTest extends TestCase
      * Wert wird als Fehler gemeldet und der Filter übersprungen — die Zeile
      * bleibt sichtbar, statt dass ein Unsinns-`whereDate` alles ausblendet.
      */
-    public function testInvalidDateFromIsRejectedAndFilterSkipped(): void
+    #[Test]
+    public function invalidDateFromIsRejectedAndFilterSkipped(): void
     {
         $admin = $this->makeAuditor();
 
@@ -892,7 +931,8 @@ final class ActivityLogAccessTest extends TestCase
      * Wie der Von-Fall, aber für die Bis-Grenze — fängt eine Implementierung ab,
      * die nur `filters.dateFrom` prüft.
      */
-    public function testInvalidDateToIsRejectedAndFilterSkipped(): void
+    #[Test]
+    public function invalidDateToIsRejectedAndFilterSkipped(): void
     {
         $admin = $this->makeAuditor();
 
@@ -913,7 +953,8 @@ final class ActivityLogAccessTest extends TestCase
      * Format scheitern und den Filter überspringen, statt `Carbon::parse('0')`
      * im Render-Pfad eine ungefangene Exception (HTTP 500) werfen zu lassen.
      */
-    public function testFalsyZeroDateFromIsRejectedAndFilterSkipped(): void
+    #[Test]
+    public function falsyZeroDateFromIsRejectedAndFilterSkipped(): void
     {
         $admin = $this->makeAuditor();
 
@@ -931,7 +972,8 @@ final class ActivityLogAccessTest extends TestCase
      * Wie der Von-Fall, aber für die Bis-Grenze — sie hat ihre eigene
      * Falsy-Prüfung, die ein Fix nur an der Von-Grenze nicht mit abdeckt.
      */
-    public function testFalsyZeroDateToIsRejectedAndFilterSkipped(): void
+    #[Test]
+    public function falsyZeroDateToIsRejectedAndFilterSkipped(): void
     {
         $admin = $this->makeAuditor();
 
@@ -949,7 +991,8 @@ final class ActivityLogAccessTest extends TestCase
      * Ein Bis-Datum vor dem Von-Datum ist widersprüchlich: Der Fehler hängt an
      * `Bis`, nur diese Grenze wird übersprungen; das gültige `Von` greift weiter.
      */
-    public function testDateRangeRejectsToBeforeFrom(): void
+    #[Test]
+    public function dateRangeRejectsToBeforeFrom(): void
     {
         $admin = $this->makeAuditor();
 
@@ -969,7 +1012,8 @@ final class ActivityLogAccessTest extends TestCase
      * Jede Grenze wird für sich geprüft und angewandt. Ein ungültiges Von darf
      * kein „Bis vor Von“ auslösen und das gültige Bis nicht aushebeln.
      */
-    public function testInvalidDateFromLeavesValidDateToApplied(): void
+    #[Test]
+    public function invalidDateFromLeavesValidDateToApplied(): void
     {
         $admin = $this->makeAuditor();
 
@@ -989,7 +1033,8 @@ final class ActivityLogAccessTest extends TestCase
      * Von = Bis ist der Weg, einen einzelnen Tag anzusehen, und kein
      * widersprüchlicher Bereich.
      */
-    public function testSameDayRangeShowsExactlyThatDay(): void
+    #[Test]
+    public function sameDayRangeShowsExactlyThatDay(): void
     {
         $admin = $this->makeAuditor();
 
@@ -1017,7 +1062,8 @@ final class ActivityLogAccessTest extends TestCase
      * Gegenprobe: Ein gültiges Datum wird angewandt. Eine in der Zukunft liegende
      * Von-Grenze filtert die heutigen Einträge fehlerfrei heraus.
      */
-    public function testValidDateFromIsApplied(): void
+    #[Test]
+    public function validDateFromIsApplied(): void
     {
         $admin = $this->makeAuditor();
 
@@ -1036,7 +1082,8 @@ final class ActivityLogAccessTest extends TestCase
      * zurück auf Seite 1 springen, sonst bliebe der Cursor auf einer in der
      * gefilterten Treffermenge nicht mehr existierenden Seite stehen.
      */
-    public function testChangingFilterResetsToFirstPage(): void
+    #[Test]
+    public function changingFilterResetsToFirstPage(): void
     {
         $admin = $this->makeAuditor();
         $actor = User::factory()->create();
@@ -1055,7 +1102,8 @@ final class ActivityLogAccessTest extends TestCase
         $component->assertSet('paginators.page', 1);
     }
 
-    public function testResetFiltersClearsAllFilters(): void
+    #[Test]
+    public function resetFiltersClearsAllFilters(): void
     {
         $admin = $this->makeAuditor();
 
@@ -1085,7 +1133,8 @@ final class ActivityLogAccessTest extends TestCase
      * erscheint die „keine Treffer"-Meldung statt der „Log ist leer"-Meldung —
      * sonst wirkte ein zu eng gesetzter Filter wie ein leeres Log.
      */
-    public function testEmptyResultDueToFilterShowsNoMatchesMessage(): void
+    #[Test]
+    public function emptyResultDueToFilterShowsNoMatchesMessage(): void
     {
         $admin = $this->makeAuditor();
 
@@ -1105,7 +1154,8 @@ final class ActivityLogAccessTest extends TestCase
      * — ohnehin nur Admins zugängliche — Seite mit 500. Der Safeguard klemmt
      * Nicht-Strings auf '' und behandelt den Filter damit als inaktiv.
      */
-    public function testNonStringFilterValueIsCoercedToInactive(): void
+    #[Test]
+    public function nonStringFilterValueIsCoercedToInactive(): void
     {
         $admin = $this->makeAuditor();
         ActivityFacade::useLog('test')->event('safeguard_marker')->log('');
@@ -1124,7 +1174,8 @@ final class ActivityLogAccessTest extends TestCase
      * `normalizeFilters()` ergänzt die fehlenden Keys jetzt als inaktiv; der
      * mitgelieferte Kanal-Filter greift dabei regulär.
      */
-    public function testFiltersReplacedWholesaleWithMissingKeysStillRenders(): void
+    #[Test]
+    public function filtersReplacedWholesaleWithMissingKeysStillRenders(): void
     {
         $admin = $this->makeAuditor();
 
@@ -1146,7 +1197,8 @@ final class ActivityLogAccessTest extends TestCase
      * Geprüft wird der serverseitig gerenderte Alpine-Initialzustand (`x-data`);
      * das Ein-/Ausklappen selbst ist rein clientseitiges Alpine-Verhalten.
      */
-    public function testFilterPanelStartsCollapsedUnlessFiltersAreActive(): void
+    #[Test]
+    public function filterPanelStartsCollapsedUnlessFiltersAreActive(): void
     {
         $admin = $this->makeAuditor();
 

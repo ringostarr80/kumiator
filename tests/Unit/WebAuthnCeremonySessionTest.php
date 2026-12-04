@@ -10,6 +10,7 @@ use Cose\Algorithm\Signature\ECDSA\ES256;
 use Illuminate\Http\Request;
 use Illuminate\Session\ArraySessionHandler;
 use Illuminate\Session\Store;
+use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\Serializer\SerializerInterface;
 use Tests\TestCase;
 use Webauthn\PublicKeyCredentialCreationOptions;
@@ -25,7 +26,8 @@ final class WebAuthnCeremonySessionTest extends TestCase
 
     private WebAuthnCeremonySession $ceremonySession;
 
-    public function testStoreOptionsWritesEnvelopeToSession(): void
+    #[Test]
+    public function storeOptionsWritesEnvelopeToSession(): void
     {
         $options = PublicKeyCredentialRequestOptions::create(random_bytes(32));
         $request = $this->makeRequestWithSession();
@@ -42,7 +44,8 @@ final class WebAuthnCeremonySessionTest extends TestCase
         $this->assertGreaterThan(now()->timestamp, $stored['expires_at']);
     }
 
-    public function testStoreOptionsReturnsArrayWithoutNullValues(): void
+    #[Test]
+    public function storeOptionsReturnsArrayWithoutNullValues(): void
     {
         $options = PublicKeyCredentialRequestOptions::create(random_bytes(32));
         $request = $this->makeRequestWithSession();
@@ -52,7 +55,8 @@ final class WebAuthnCeremonySessionTest extends TestCase
         $this->assertArrayNotContainsNull($result);
     }
 
-    public function testStoreOptionsRemovesKeyFromSessionAfterPull(): void
+    #[Test]
+    public function storeOptionsRemovesKeyFromSessionAfterPull(): void
     {
         $options = PublicKeyCredentialRequestOptions::create(random_bytes(32));
         $request = $this->makeRequestWithSession();
@@ -63,7 +67,8 @@ final class WebAuthnCeremonySessionTest extends TestCase
         $this->assertFalse($request->session()->has(self::SESSION_KEY));
     }
 
-    public function testPullOptionsReturnsNullWhenSessionKeyMissing(): void
+    #[Test]
+    public function pullOptionsReturnsNullWhenSessionKeyMissing(): void
     {
         $request = $this->makeRequestWithSession();
 
@@ -76,7 +81,8 @@ final class WebAuthnCeremonySessionTest extends TestCase
         $this->assertNull($result);
     }
 
-    public function testPullOptionsDeserializesRequestOptions(): void
+    #[Test]
+    public function pullOptionsDeserializesRequestOptions(): void
     {
         $original = PublicKeyCredentialRequestOptions::create(random_bytes(32));
         $request = $this->makeRequestWithSession();
@@ -91,7 +97,8 @@ final class WebAuthnCeremonySessionTest extends TestCase
         $this->assertInstanceOf(PublicKeyCredentialRequestOptions::class, $result);
     }
 
-    public function testPullOptionsDeserializesCreationOptions(): void
+    #[Test]
+    public function pullOptionsDeserializesCreationOptions(): void
     {
         $original = PublicKeyCredentialCreationOptions::create(
             rp: PublicKeyCredentialRpEntity::create('Test App', 'localhost'),
@@ -111,7 +118,8 @@ final class WebAuthnCeremonySessionTest extends TestCase
         $this->assertInstanceOf(PublicKeyCredentialCreationOptions::class, $result);
     }
 
-    public function testPullOptionsReturnsNullWhenDataKeyIsMissing(): void
+    #[Test]
+    public function pullOptionsReturnsNullWhenDataKeyIsMissing(): void
     {
         $request = $this->makeRequestWithSession();
         $request->session()->put(self::SESSION_KEY, [
@@ -128,7 +136,8 @@ final class WebAuthnCeremonySessionTest extends TestCase
         $this->assertNull($result);
     }
 
-    public function testPullOptionsReturnsNullWhenExpiresAtKeyIsMissing(): void
+    #[Test]
+    public function pullOptionsReturnsNullWhenExpiresAtKeyIsMissing(): void
     {
         $request = $this->makeRequestWithSession();
         $request->session()->put(self::SESSION_KEY, [
@@ -145,7 +154,8 @@ final class WebAuthnCeremonySessionTest extends TestCase
         $this->assertNull($result);
     }
 
-    public function testPullOptionsConsumesSessionEntryEvenWhenReturningNull(): void
+    #[Test]
+    public function pullOptionsConsumesSessionEntryEvenWhenReturningNull(): void
     {
         // A failed pull (corrupted data) must still consume the session entry so
         // that stale or tampered challenges cannot be retried.
@@ -159,7 +169,8 @@ final class WebAuthnCeremonySessionTest extends TestCase
         $this->assertNull($request->session()->get(self::SESSION_KEY));
     }
 
-    public function testPullOptionsReturnsNullForMalformedEnvelope(): void
+    #[Test]
+    public function pullOptionsReturnsNullForMalformedEnvelope(): void
     {
         $request = $this->makeRequestWithSession();
         // Plain string instead of the expected ['data' => ..., 'expires_at' => ...] array
@@ -174,7 +185,8 @@ final class WebAuthnCeremonySessionTest extends TestCase
         $this->assertNull($result);
     }
 
-    public function testPullOptionsReturnsNullForCorruptedJson(): void
+    #[Test]
+    public function pullOptionsReturnsNullForCorruptedJson(): void
     {
         $request = $this->makeRequestWithSession();
         $request->session()->put(self::SESSION_KEY, [
@@ -191,7 +203,8 @@ final class WebAuthnCeremonySessionTest extends TestCase
         $this->assertNull($result);
     }
 
-    public function testPullOptionsReturnsNullWhenCeremonyExpired(): void
+    #[Test]
+    public function pullOptionsReturnsNullWhenCeremonyExpired(): void
     {
         $options = PublicKeyCredentialRequestOptions::create(random_bytes(32));
         $request = $this->makeRequestWithSession();
@@ -221,7 +234,8 @@ final class WebAuthnCeremonySessionTest extends TestCase
      * Verfiele die Challenge vor dem Browser-Dialog, scheiterte eine rechtzeitig
      * bestätigte Geste am Server.
      */
-    public function testChallengeOutlastsTheBrowserTimeout(): void
+    #[Test]
+    public function challengeOutlastsTheBrowserTimeout(): void
     {
         $options = PublicKeyCredentialRequestOptions::create(random_bytes(32));
         $request = $this->makeRequestWithSession();
@@ -238,7 +252,8 @@ final class WebAuthnCeremonySessionTest extends TestCase
         $this->assertNotNull($result);
     }
 
-    public function testPullOptionsConsumesSessionEntry(): void
+    #[Test]
+    public function pullOptionsConsumesSessionEntry(): void
     {
         $options = PublicKeyCredentialRequestOptions::create(random_bytes(32));
         $request = $this->makeRequestWithSession();
@@ -262,7 +277,8 @@ final class WebAuthnCeremonySessionTest extends TestCase
         $this->assertNull($second);
     }
 
-    public function testStoreOptionsRespectsConfiguredTtl(): void
+    #[Test]
+    public function storeOptionsRespectsConfiguredTtl(): void
     {
         config(['webauthn.ceremony_session_ttl' => 30]);
 
@@ -281,7 +297,8 @@ final class WebAuthnCeremonySessionTest extends TestCase
         $this->assertLessThanOrEqual($upperBound, $stored['expires_at']);
     }
 
-    public function testStoreOptionsFallsBackToDefaultTtlForNonIntegerConfig(): void
+    #[Test]
+    public function storeOptionsFallsBackToDefaultTtlForNonIntegerConfig(): void
     {
         // The runtime guard (`is_int($ttlRaw) ? $ttlRaw : 360`) protects against
         // a misconfigured non-integer value being passed to addSeconds().
@@ -303,7 +320,8 @@ final class WebAuthnCeremonySessionTest extends TestCase
      * Die TTL steht voll zur Verfügung: Auch in der Sekunde, die `expires_at`
      * nennt, gilt die Challenge noch.
      */
-    public function testChallengeIsStillValidInItsLastSecond(): void
+    #[Test]
+    public function challengeIsStillValidInItsLastSecond(): void
     {
         config(['webauthn.ceremony_session_ttl' => 30]);
         $this->freezeTime();

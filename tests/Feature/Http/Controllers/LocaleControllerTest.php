@@ -5,13 +5,15 @@ declare(strict_types=1);
 namespace Tests\Feature\Http\Controllers;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 final class LocaleControllerTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function testLocaleCanBeSwitchedToEnglish(): void
+    #[Test]
+    public function localeCanBeSwitchedToEnglish(): void
     {
         $response = $this->get(route('locale.switch', ['locale' => 'en']));
 
@@ -19,7 +21,8 @@ final class LocaleControllerTest extends TestCase
         $this->assertEquals('en', session('locale'));
     }
 
-    public function testLocaleCanBeSwitchedToGerman(): void
+    #[Test]
+    public function localeCanBeSwitchedToGerman(): void
     {
         $response = $this->get(route('locale.switch', ['locale' => 'de']));
 
@@ -27,7 +30,8 @@ final class LocaleControllerTest extends TestCase
         $this->assertEquals('de', session('locale'));
     }
 
-    public function testUnsupportedLocaleIsIgnored(): void
+    #[Test]
+    public function unsupportedLocaleIsIgnored(): void
     {
         session(['locale' => 'de']);
 

@@ -13,6 +13,7 @@ use Illuminate\Support\Str;
 use Illuminate\Testing\PendingCommand;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\BufferedOutput;
 use Symfony\Component\Console\Question\Question;
@@ -22,7 +23,8 @@ final class CommandTest extends TestCase
 {
     private const string NAME = "<href=https://evil.test>Opfer</>\e[2K\u{202E}";
 
-    public function testInvalidUtf8KeepsTheRestOfTheLine(): void
+    #[Test]
+    public function invalidUtf8KeepsTheRestOfTheLine(): void
     {
         Artisan::registerCommand(new class extends Command {
             protected $signature = 'test:line';
@@ -44,8 +46,9 @@ final class CommandTest extends TestCase
     /**
      * @param Closure(): iterable<array-key, mixed> $rows
      */
+    #[Test]
     #[DataProvider('tableRowsProvider')]
-    public function testTableNeutralisesEveryRowAndCellShape(Closure $rows): void
+    public function tableNeutralisesEveryRowAndCellShape(Closure $rows): void
     {
         Artisan::registerCommand(new class ($rows()) extends Command {
             protected $signature = 'test:table';
@@ -77,8 +80,9 @@ final class CommandTest extends TestCase
     /**
      * @param Closure(Command): mixed $prompt
      */
+    #[Test]
     #[DataProvider('promptProvider')]
-    public function testPromptsNeutraliseTheQuestion(Closure $prompt, string|bool $answer): void
+    public function promptsNeutraliseTheQuestion(Closure $prompt, string|bool $answer): void
     {
         Artisan::registerCommand(new class ($prompt) extends Command {
             protected $signature = 'test:prompt';
@@ -108,7 +112,8 @@ final class CommandTest extends TestCase
             ->run();
     }
 
-    public function testChoiceStaysSingleSelect(): void
+    #[Test]
+    public function choiceStaysSingleSelect(): void
     {
         Artisan::registerCommand(new class extends Command {
             protected $signature = 'test:choice';
@@ -125,7 +130,8 @@ final class CommandTest extends TestCase
         $this->assertSame(Command::SUCCESS, Artisan::call('test:choice', ['--no-interaction' => true]));
     }
 
-    public function testSecretKeepsTheVisibleFallback(): void
+    #[Test]
+    public function secretKeepsTheVisibleFallback(): void
     {
         // Der Fallback wirkt erst auf einem Terminal ohne `stty`, das kein Test
         // herstellen kann. Prüfbar ist nur die `Question`, die `secret()` stellt.

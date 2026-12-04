@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Session;
 use ParagonIE\ConstantTime\Base64UrlSafe;
+use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\Serializer\SerializerInterface;
 use Tests\Support\ConfirmsPassword;
 use Tests\Support\FailsQueries;
@@ -53,7 +54,8 @@ final class PasskeyRegistrationTest extends TestCase
      * aus zwei Aufrufen — erst die Optionen, dann die Attestation. Zählen beide
      * auf denselben Zähler, bleiben davon zwei.
      */
-    public function testFiveFailedAttemptsFitIntoTheLimitAlthoughEachFetchesOptions(): void
+    #[Test]
+    public function fiveFailedAttemptsFitIntoTheLimitAlthoughEachFetchesOptions(): void
     {
         $user = User::factory()->create();
 
@@ -79,7 +81,8 @@ final class PasskeyRegistrationTest extends TestCase
      * er nicht vorher ausgeht: Ein abgebrochener Authenticator-Dialog holt
      * Optionen, ohne je zu posten.
      */
-    public function testRegistrationOptionsEndpointIsRateLimited(): void
+    #[Test]
+    public function registrationOptionsEndpointIsRateLimited(): void
     {
         $user = User::factory()->create();
 
@@ -94,14 +97,16 @@ final class PasskeyRegistrationTest extends TestCase
     // Options endpoint
     // ──────────────────────────────────────────────────────────────────────────
 
-    public function testOptionsEndpointRequiresAuthentication(): void
+    #[Test]
+    public function optionsEndpointRequiresAuthentication(): void
     {
         $response = $this->getJson(self::REGISTER_OPTIONS_URL);
 
         $response->assertUnauthorized();
     }
 
-    public function testOptionsEndpointRequiresConfirmedPassword(): void
+    #[Test]
+    public function optionsEndpointRequiresConfirmedPassword(): void
     {
         $user = User::factory()->create();
 
@@ -111,7 +116,8 @@ final class PasskeyRegistrationTest extends TestCase
     }
 
     /** Ohne die Challenge aus den Optionen gelingt keine Registrierung. */
-    public function testOptionsEndpointRejectsAnAgedConfirmation(): void
+    #[Test]
+    public function optionsEndpointRejectsAnAgedConfirmation(): void
     {
         $user = User::factory()->create();
 
@@ -120,7 +126,8 @@ final class PasskeyRegistrationTest extends TestCase
         $response->assertStatus(Response::HTTP_LOCKED);
     }
 
-    public function testOptionsEndpointAbortsWhenNobodyIsAuthenticated(): void
+    #[Test]
+    public function optionsEndpointAbortsWhenNobodyIsAuthenticated(): void
     {
         // withoutMiddleware() lets the request reach the controller, so its own
         // null guard answers instead of the auth middleware returning 401 first.
@@ -129,7 +136,8 @@ final class PasskeyRegistrationTest extends TestCase
         $response->assertUnauthorized();
     }
 
-    public function testOptionsEndpointReturnsCreationOptions(): void
+    #[Test]
+    public function optionsEndpointReturnsCreationOptions(): void
     {
         $user = User::factory()->create();
 
@@ -150,7 +158,8 @@ final class PasskeyRegistrationTest extends TestCase
     /**
      * WebAuthn empfiehlt fünf Minuten, wenn die Nutzerverifikation verlangt ist.
      */
-    public function testOptionsEndpointGivesTheBrowserFiveMinutes(): void
+    #[Test]
+    public function optionsEndpointGivesTheBrowserFiveMinutes(): void
     {
         $user = User::factory()->create();
 
@@ -160,7 +169,8 @@ final class PasskeyRegistrationTest extends TestCase
         $response->assertJsonPath('timeout', 300_000);
     }
 
-    public function testOptionsEndpointStoresChallengeInSession(): void
+    #[Test]
+    public function optionsEndpointStoresChallengeInSession(): void
     {
         $user = User::factory()->create();
 
@@ -169,7 +179,8 @@ final class PasskeyRegistrationTest extends TestCase
         $this->assertNotNull(session(self::SESSION_KEY));
     }
 
-    public function testOptionsEndpointExcludesAlreadyRegisteredCredentials(): void
+    #[Test]
+    public function optionsEndpointExcludesAlreadyRegisteredCredentials(): void
     {
         $user = User::factory()->create();
         PasskeyCredential::factory()->for($user)->count(2)->create();
@@ -180,7 +191,8 @@ final class PasskeyRegistrationTest extends TestCase
         $response->assertJsonCount(2, 'excludeCredentials');
     }
 
-    public function testSubsequentOptionsRequestsProduceFreshChallenges(): void
+    #[Test]
+    public function subsequentOptionsRequestsProduceFreshChallenges(): void
     {
         // Each call to the options endpoint must generate a new random challenge.
         // A repeated challenge would allow replay attacks.
@@ -196,14 +208,16 @@ final class PasskeyRegistrationTest extends TestCase
     // Store endpoint
     // ──────────────────────────────────────────────────────────────────────────
 
-    public function testStoreEndpointRequiresAuthentication(): void
+    #[Test]
+    public function storeEndpointRequiresAuthentication(): void
     {
         $response = $this->postJson(self::REGISTER_URL, []);
 
         $response->assertUnauthorized();
     }
 
-    public function testStoreEndpointRequiresConfirmedPassword(): void
+    #[Test]
+    public function storeEndpointRequiresConfirmedPassword(): void
     {
         $user = User::factory()->create();
 
@@ -215,7 +229,8 @@ final class PasskeyRegistrationTest extends TestCase
         $response->assertStatus(Response::HTTP_LOCKED);
     }
 
-    public function testStoreEndpointReturns422WhenSessionIsMissing(): void
+    #[Test]
+    public function storeEndpointReturns422WhenSessionIsMissing(): void
     {
         $user = User::factory()->create();
 
@@ -227,7 +242,8 @@ final class PasskeyRegistrationTest extends TestCase
         $response->assertJsonPath('message', __('app.passkey_registration_session_expired'));
     }
 
-    public function testStoreEndpointReturns422WhenSessionHasExpired(): void
+    #[Test]
+    public function storeEndpointReturns422WhenSessionHasExpired(): void
     {
         $user = User::factory()->create();
 
@@ -243,7 +259,8 @@ final class PasskeyRegistrationTest extends TestCase
         $response->assertUnprocessable();
     }
 
-    public function testStoreEndpointReturns422WhenSessionDataIsCorrupted(): void
+    #[Test]
+    public function storeEndpointReturns422WhenSessionDataIsCorrupted(): void
     {
         $user = User::factory()->create();
 
@@ -256,7 +273,8 @@ final class PasskeyRegistrationTest extends TestCase
         $response->assertUnprocessable();
     }
 
-    public function testStoreEndpointPersistsCredentialOnSuccess(): void
+    #[Test]
+    public function storeEndpointPersistsCredentialOnSuccess(): void
     {
         $user = User::factory()->create();
         $options = $this->startCeremony($user);
@@ -283,7 +301,8 @@ final class PasskeyRegistrationTest extends TestCase
      * Passkey liegt dann schon auf dem Gerät, und eine Abweisung hier ließe ihn
      * dort verwaist zurück.
      */
-    public function testStoreEndpointAcceptsAConfirmationThatAgedDuringTheCeremony(): void
+    #[Test]
+    public function storeEndpointAcceptsAConfirmationThatAgedDuringTheCeremony(): void
     {
         $user = User::factory()->create();
         $options = $this->startCeremony($user);
@@ -302,7 +321,8 @@ final class PasskeyRegistrationTest extends TestCase
      * Adresse der App hindert einen anderen Dienst auf demselben Host daran, die
      * Zeremonie für sie abzuwickeln.
      */
-    public function testStoreEndpointRejectsAnAttestationFromAnotherOrigin(): void
+    #[Test]
+    public function storeEndpointRejectsAnAttestationFromAnotherOrigin(): void
     {
         $user = User::factory()->create();
         $options = $this->startCeremony($user);
@@ -323,7 +343,8 @@ final class PasskeyRegistrationTest extends TestCase
      * Ein neuer Passkey ist ein Wechsel der Zugangsdaten. Wer die bisherige
      * Sitzungs-ID mitgeschnitten hat, soll danach nicht in ihr weiterarbeiten.
      */
-    public function testStoreEndpointDiscardsTheOldSession(): void
+    #[Test]
+    public function storeEndpointDiscardsTheOldSession(): void
     {
         $user = User::factory()->create();
         $options = $this->startCeremony($user);
@@ -348,7 +369,8 @@ final class PasskeyRegistrationTest extends TestCase
         $this->assertSame('', Session::getHandler()->read($oldSessionId));
     }
 
-    public function testStoreEndpointNotifiesTheAccountOwnerAboutTheNewPasskey(): void
+    #[Test]
+    public function storeEndpointNotifiesTheAccountOwnerAboutTheNewPasskey(): void
     {
         Notification::fake();
         $user = User::factory()->create();
@@ -375,7 +397,8 @@ final class PasskeyRegistrationTest extends TestCase
      * Die Mail rendert erst im Worker, der keine Session kennt und ohne die
      * mitgegebene Sprache auf `APP_LOCALE` zurückfiele.
      */
-    public function testTheNewPasskeyMailKeepsTheLanguageOfTheRequest(): void
+    #[Test]
+    public function theNewPasskeyMailKeepsTheLanguageOfTheRequest(): void
     {
         Notification::fake();
         $user = User::factory()->create();
@@ -401,7 +424,8 @@ final class PasskeyRegistrationTest extends TestCase
         );
     }
 
-    public function testARejectedAttestationNotifiesNobody(): void
+    #[Test]
+    public function aRejectedAttestationNotifiesNobody(): void
     {
         Notification::fake();
         $user = User::factory()->create();
@@ -420,7 +444,8 @@ final class PasskeyRegistrationTest extends TestCase
      * Die Mail geht erst raus, wenn der Passkey schon gespeichert ist. Ein 500
      * meldete dann eine gescheiterte Registrierung, die stattgefunden hat.
      */
-    public function testStoreEndpointSucceedsWhenTheNotificationCannotBeQueued(): void
+    #[Test]
+    public function storeEndpointSucceedsWhenTheNotificationCannotBeQueued(): void
     {
         Exceptions::fake();
         config(['queue.default' => 'database']);
@@ -439,7 +464,8 @@ final class PasskeyRegistrationTest extends TestCase
         Exceptions::assertReported(QueryException::class);
     }
 
-    public function testStoreEndpointAcceptsEveryFormatTheAttestationManagerKnows(): void
+    #[Test]
+    public function storeEndpointAcceptsEveryFormatTheAttestationManagerKnows(): void
     {
         // Serializer und Zeremonie müssen denselben Manager benutzen — kennt
         // nur einer das Format, bleibt die Registrierung hängen.
@@ -466,7 +492,8 @@ final class PasskeyRegistrationTest extends TestCase
         $response->assertCreated();
     }
 
-    public function testStoreEndpointReturns400WhenRequestBodyIsEmpty(): void
+    #[Test]
+    public function storeEndpointReturns400WhenRequestBodyIsEmpty(): void
     {
         $user = User::factory()->create();
 
@@ -483,7 +510,8 @@ final class PasskeyRegistrationTest extends TestCase
         $response->assertJsonPath('message', __('app.passkey_empty_request'));
     }
 
-    public function testStoreEndpointReturns422WhenVerificationFails(): void
+    #[Test]
+    public function storeEndpointReturns422WhenVerificationFails(): void
     {
         $user = User::factory()->create();
         $options = $this->startCeremony($user);
@@ -524,7 +552,8 @@ final class PasskeyRegistrationTest extends TestCase
      * Serverfehler — sonst könnte ein manipulierter Client das Fehler-Monitoring
      * beliebig vollschreiben.
      */
-    public function testStoreEndpointReturns422WhenTheResponseIsUnreadable(): void
+    #[Test]
+    public function storeEndpointReturns422WhenTheResponseIsUnreadable(): void
     {
         Exceptions::fake();
 
@@ -555,7 +584,8 @@ final class PasskeyRegistrationTest extends TestCase
         $this->assertSame(self::LIBRARY_ID_MISMATCH, $activity->properties->get('failure_detail'));
     }
 
-    public function testStoreEndpointReturns500WhenUnexpectedExceptionOccurs(): void
+    #[Test]
+    public function storeEndpointReturns500WhenUnexpectedExceptionOccurs(): void
     {
         Exceptions::fake();
 
@@ -590,7 +620,8 @@ final class PasskeyRegistrationTest extends TestCase
         $this->assertSame('internal_error', $activity->properties?->get('failure_reason'));
     }
 
-    public function testStoreEndpointUsesDefaultNameWhenNameIsOmitted(): void
+    #[Test]
+    public function storeEndpointUsesDefaultNameWhenNameIsOmitted(): void
     {
         $user = User::factory()->create();
         $options = $this->startCeremony($user);
@@ -606,7 +637,8 @@ final class PasskeyRegistrationTest extends TestCase
         $this->assertSame(__('app.passkey_default_name'), $credential->name);
     }
 
-    public function testStoreEndpointUsesDefaultNameWhenNameIsBlank(): void
+    #[Test]
+    public function storeEndpointUsesDefaultNameWhenNameIsBlank(): void
     {
         $user = User::factory()->create();
         $options = $this->startCeremony($user);

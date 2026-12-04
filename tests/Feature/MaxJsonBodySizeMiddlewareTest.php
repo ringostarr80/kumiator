@@ -7,6 +7,7 @@ namespace Tests\Feature;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\RateLimiter;
+use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\HttpFoundation\Response;
 use Tests\Support\ConfirmsPassword;
 use Tests\TestCase;
@@ -19,7 +20,8 @@ final class MaxJsonBodySizeMiddlewareTest extends TestCase
     private const string AUTHENTICATE_URL = '/passkeys/authenticate';
     private const string REGISTER_URL = '/user/passkeys/register';
 
-    public function testAuthenticateEndpointRejects413WhenBodyExceedsLimit(): void
+    #[Test]
+    public function authenticateEndpointRejects413WhenBodyExceedsLimit(): void
     {
         $this->postJson(self::AUTHENTICATE_URL, [], ['Content-Type' => 'application/json'])
             ->assertStatus(Response::HTTP_UNPROCESSABLE_ENTITY); // sanity: small body passes middleware
@@ -31,7 +33,8 @@ final class MaxJsonBodySizeMiddlewareTest extends TestCase
             ->assertJson(['message' => __('app.request_payload_too_large')]);
     }
 
-    public function testRegisterEndpointRejects413WhenBodyExceedsLimit(): void
+    #[Test]
+    public function registerEndpointRejects413WhenBodyExceedsLimit(): void
     {
         $user = User::factory()->create(['approved_at' => now()]);
 
@@ -46,14 +49,16 @@ final class MaxJsonBodySizeMiddlewareTest extends TestCase
             ->assertJson(['message' => __('app.request_payload_too_large')]);
     }
 
-    public function testAuthenticateEndpointRejects415ForNonJsonContentType(): void
+    #[Test]
+    public function authenticateEndpointRejects415ForNonJsonContentType(): void
     {
         $this->call('POST', self::AUTHENTICATE_URL, [], [], [], ['CONTENT_TYPE' => 'text/plain'], '{}')
             ->assertStatus(Response::HTTP_UNSUPPORTED_MEDIA_TYPE)
             ->assertJson(['message' => __('app.unsupported_media_type')]);
     }
 
-    public function testRegisterEndpointRejects415ForNonJsonContentType(): void
+    #[Test]
+    public function registerEndpointRejects415ForNonJsonContentType(): void
     {
         $user = User::factory()->create(['approved_at' => now()]);
 
@@ -72,7 +77,8 @@ final class MaxJsonBodySizeMiddlewareTest extends TestCase
             ->assertJson(['message' => __('app.unsupported_media_type')]);
     }
 
-    public function testAuthenticateEndpointRejects415WhenContentTypeIsMissing(): void
+    #[Test]
+    public function authenticateEndpointRejects415WhenContentTypeIsMissing(): void
     {
         $this->call('POST', self::AUTHENTICATE_URL, [], [], [], [], '{}')
             ->assertStatus(Response::HTTP_UNSUPPORTED_MEDIA_TYPE)
@@ -81,7 +87,8 @@ final class MaxJsonBodySizeMiddlewareTest extends TestCase
             ]);
     }
 
-    public function testAuthenticateEndpointAllowsBodyAtExactLimit(): void
+    #[Test]
+    public function authenticateEndpointAllowsBodyAtExactLimit(): void
     {
         $atLimit = str_repeat('x', 65_536);
 

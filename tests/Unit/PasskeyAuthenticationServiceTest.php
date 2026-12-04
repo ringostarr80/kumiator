@@ -18,6 +18,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Exceptions;
 use ParagonIE\ConstantTime\Base64UrlSafe;
+use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\Serializer\SerializerInterface;
 use Tests\Support\FailingValidatorFactory;
 use Tests\Support\RecordingValidatorFactory;
@@ -35,7 +36,8 @@ final class PasskeyAuthenticationServiceTest extends TestCase
 
     private PasskeyAuthenticationService $service;
 
-    public function testCreateOptionsReturnsEmptyAllowCredentialsEvenWhenPasskeysExist(): void
+    #[Test]
+    public function createOptionsReturnsEmptyAllowCredentialsEvenWhenPasskeysExist(): void
     {
         $user = User::factory()->create();
         PasskeyCredential::factory()->for($user)->count(2)->create();
@@ -46,7 +48,8 @@ final class PasskeyAuthenticationServiceTest extends TestCase
         $this->assertEmpty($options->allowCredentials);
     }
 
-    public function testCreateOptionsGeneratesNonEmptyChallenge(): void
+    #[Test]
+    public function createOptionsGeneratesNonEmptyChallenge(): void
     {
         $options = $this->service->createOptions();
 
@@ -56,14 +59,16 @@ final class PasskeyAuthenticationServiceTest extends TestCase
         $this->assertSame(32, strlen($options->challenge));
     }
 
-    public function testCreateConfirmationOptionsGeneratesA32ByteChallenge(): void
+    #[Test]
+    public function createConfirmationOptionsGeneratesA32ByteChallenge(): void
     {
         $options = $this->service->createConfirmationOptions(User::factory()->create());
 
         $this->assertSame(32, strlen($options->challenge));
     }
 
-    public function testCreateOptionsRequiresUserVerification(): void
+    #[Test]
+    public function createOptionsRequiresUserVerification(): void
     {
         $options = $this->service->createOptions();
 
@@ -73,7 +78,8 @@ final class PasskeyAuthenticationServiceTest extends TestCase
         );
     }
 
-    public function testVerifyThrowsForUnknownCredential(): void
+    #[Test]
+    public function verifyThrowsForUnknownCredential(): void
     {
         $options = $this->service->createOptions();
         $rawId = random_bytes(32);
@@ -110,7 +116,8 @@ final class PasskeyAuthenticationServiceTest extends TestCase
         $this->service->verify($rawResponse, $options, 'localhost');
     }
 
-    public function testVerifyAcceptsAGenuineAssertionAndPersistsTheNewCounter(): void
+    #[Test]
+    public function verifyAcceptsAGenuineAssertionAndPersistsTheNewCounter(): void
     {
         $user = User::factory()->create();
         $authenticator = VirtualAuthenticator::create();
@@ -132,7 +139,8 @@ final class PasskeyAuthenticationServiceTest extends TestCase
      * Nutzer: Weichen beide ab, bleibt die Assertion gültig, solange der
      * Authenticator den Handle des Records sendet.
      */
-    public function testVerifyAcceptsACredentialWhoseRecordHandleDiffersFromTheUsers(): void
+    #[Test]
+    public function verifyAcceptsACredentialWhoseRecordHandleDiffersFromTheUsers(): void
     {
         $user = User::factory()->create();
         $recordHandle = (string) $user->id;
@@ -149,7 +157,8 @@ final class PasskeyAuthenticationServiceTest extends TestCase
         $this->assertSame($credential->id, $verified->id);
     }
 
-    public function testVerifyRejectsAnAssertionSignedByAForeignKey(): void
+    #[Test]
+    public function verifyRejectsAnAssertionSignedByAForeignKey(): void
     {
         $user = User::factory()->create();
         $authenticator = VirtualAuthenticator::create();
@@ -171,7 +180,8 @@ final class PasskeyAuthenticationServiceTest extends TestCase
         );
     }
 
-    public function testVerifyRejectsAnAssertionWithoutUserVerification(): void
+    #[Test]
+    public function verifyRejectsAnAssertionWithoutUserVerification(): void
     {
         $user = User::factory()->create();
         $authenticator = VirtualAuthenticator::create();
@@ -190,7 +200,8 @@ final class PasskeyAuthenticationServiceTest extends TestCase
         );
     }
 
-    public function testVerifyRejectsAnAssertionWithoutUserHandle(): void
+    #[Test]
+    public function verifyRejectsAnAssertionWithoutUserHandle(): void
     {
         $user = User::factory()->create();
         $authenticator = VirtualAuthenticator::create();
@@ -208,7 +219,8 @@ final class PasskeyAuthenticationServiceTest extends TestCase
         );
     }
 
-    public function testVerifyRejectsAnAssertionWithAForeignUserHandle(): void
+    #[Test]
+    public function verifyRejectsAnAssertionWithAForeignUserHandle(): void
     {
         $user = User::factory()->create();
         $authenticator = VirtualAuthenticator::create();
@@ -231,7 +243,8 @@ final class PasskeyAuthenticationServiceTest extends TestCase
      * scheiterte, hängt als Ursache an der Ablehnung — benannt ist sie nach dem
      * fremden Konto, das die Antwort vorgelegt hat.
      */
-    public function testTheSubstitutedUserHandleBelongsToTheIdentifiedUser(): void
+    #[Test]
+    public function theSubstitutedUserHandleBelongsToTheIdentifiedUser(): void
     {
         $user = User::factory()->create();
         $stranger = User::factory()->create();
@@ -257,7 +270,8 @@ final class PasskeyAuthenticationServiceTest extends TestCase
      * fehlenden; der Dienst muss das ebenso tun, sonst tritt `''` an die Stelle
      * des Konto-Handles und der eigene Passkey scheitert am Vergleich.
      */
-    public function testAnEmptyUserHandleCountsAsAbsentForTheIdentifiedUser(): void
+    #[Test]
+    public function anEmptyUserHandleCountsAsAbsentForTheIdentifiedUser(): void
     {
         $user = User::factory()->create();
         $authenticator = VirtualAuthenticator::create();
@@ -281,7 +295,8 @@ final class PasskeyAuthenticationServiceTest extends TestCase
      * Passkey-Verwaltung des Eigentümers für eine Nutzung, die zu keiner
      * Bestätigung geführt hat.
      */
-    public function testAForeignCredentialIsRejectedWithoutTouchingItsRecord(): void
+    #[Test]
+    public function aForeignCredentialIsRejectedWithoutTouchingItsRecord(): void
     {
         $user = User::factory()->create();
         $stranger = User::factory()->create();
@@ -310,7 +325,8 @@ final class PasskeyAuthenticationServiceTest extends TestCase
         $this->assertSame($untouched, $strangersCredential->refresh()->getAttributes());
     }
 
-    public function testFakeVerificationFailsAtTheSameStepAsAGenuineSignatureMismatch(): void
+    #[Test]
+    public function fakeVerificationFailsAtTheSameStepAsAGenuineSignatureMismatch(): void
     {
         $factory = new RecordingValidatorFactory();
         $service = new PasskeyAuthenticationService(
@@ -359,7 +375,8 @@ final class PasskeyAuthenticationServiceTest extends TestCase
         $this->assertSame($calls[0]['error']->getMessage(), $calls[1]['error']->getMessage());
     }
 
-    public function testCreateOptionsGeneratesDifferentChallengesOnEachCall(): void
+    #[Test]
+    public function createOptionsGeneratesDifferentChallengesOnEachCall(): void
     {
         $optionsA = $this->service->createOptions();
         $optionsB = $this->service->createOptions();
@@ -372,7 +389,8 @@ final class PasskeyAuthenticationServiceTest extends TestCase
      * in einen Serverfehler verwandeln: Die Antwort unterschiede sich dann von der
      * auf eine falsche Signatur.
      */
-    public function testAnUnexpectedErrorInTheFakeVerificationIsReportedNotThrown(): void
+    #[Test]
+    public function anUnexpectedErrorInTheFakeVerificationIsReportedNotThrown(): void
     {
         Exceptions::fake();
         $service = new PasskeyAuthenticationService(
@@ -398,7 +416,8 @@ final class PasskeyAuthenticationServiceTest extends TestCase
         Exceptions::assertReported(\RuntimeException::class);
     }
 
-    public function testTheLoginMarkerIsOnlyActiveDuringTheLogin(): void
+    #[Test]
+    public function theLoginMarkerIsOnlyActiveDuringTheLogin(): void
     {
         $context = app(PasskeyLoginContext::class);
         $activeDuringLogin = null;
@@ -416,7 +435,8 @@ final class PasskeyAuthenticationServiceTest extends TestCase
      * Bliebe der Marker nach einem gescheiterten Login stehen, fehlte die nächste
      * Passwort-Anmeldung derselben Instanz im Activity-Log.
      */
-    public function testTheLoginMarkerIsClearedWhenTheLoginFails(): void
+    #[Test]
+    public function theLoginMarkerIsClearedWhenTheLoginFails(): void
     {
         Event::listen(Login::class, static function (): void {
             throw new \RuntimeException('Listener failed.');

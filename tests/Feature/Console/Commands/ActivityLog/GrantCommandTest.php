@@ -9,6 +9,7 @@ use App\Models\User;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\PendingCommand;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 final class GrantCommandTest extends TestCase
@@ -18,7 +19,8 @@ final class GrantCommandTest extends TestCase
     private const string TEST_EMAIL = 'auditor@example.com';
     private const string TEST_NAME = 'Aud Itor';
 
-    public function testGrantGivesViewPermission(): void
+    #[Test]
+    public function grantGivesViewPermission(): void
     {
         $user = User::factory()->create([
             'name' => self::TEST_NAME,
@@ -37,7 +39,8 @@ final class GrantCommandTest extends TestCase
         $this->assertTrue($user->fresh()?->hasDirectPermission('activity-log.view'));
     }
 
-    public function testGrantWritesPermissionAttachedAuditEntry(): void
+    #[Test]
+    public function grantWritesPermissionAttachedAuditEntry(): void
     {
         $user = User::factory()->create([
             'name' => self::TEST_NAME,
@@ -69,7 +72,8 @@ final class GrantCommandTest extends TestCase
         $this->assertSame(['activity-log.view'], $properties['permissions'] ?? null);
     }
 
-    public function testGrantingAnAlreadyGrantedUserIsIdempotentAndDoesNotDuplicateAudit(): void
+    #[Test]
+    public function grantingAnAlreadyGrantedUserIsIdempotentAndDoesNotDuplicateAudit(): void
     {
         $user = User::factory()->create([
             'name' => self::TEST_NAME,
@@ -98,7 +102,8 @@ final class GrantCommandTest extends TestCase
         );
     }
 
-    public function testGrantForNonExistentUserFails(): void
+    #[Test]
+    public function grantForNonExistentUserFails(): void
     {
         $command = $this->artisan('activity-log:grant');
         $this->assertInstanceOf(PendingCommand::class, $command);
@@ -112,7 +117,8 @@ final class GrantCommandTest extends TestCase
             ->run();
     }
 
-    public function testTitleIsUnderlined(): void
+    #[Test]
+    public function titleIsUnderlined(): void
     {
         // Unter `de`, weil deutsche Titel Umlaute tragen können: An ihnen zählte
         // `strlen` Bytes statt Zeichen, und die Linie geriete zu lang.

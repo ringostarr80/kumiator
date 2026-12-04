@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
 use Laravel\Fortify\Features;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 final class PasswordResetTest extends TestCase
@@ -27,7 +28,8 @@ final class PasswordResetTest extends TestCase
      * Der Token-Lookup läuft über die Adresse. Faltete die Spalte Akzente, öffnete das Token für `muller@`
      * auch das Konto von `müller@`: Beide sind verschiedene Konten, die Hash-Prüfung bestünde trotzdem.
      */
-    public function testATokenDoesNotOpenTheAccountOfALookalikeAddress(): void
+    #[Test]
+    public function aTokenDoesNotOpenTheAccountOfALookalikeAddress(): void
     {
         $holder = User::factory()->create(['email' => 'muller@example.com']);
         $target = User::factory()->create(['email' => 'müller@example.com']);
@@ -44,7 +46,8 @@ final class PasswordResetTest extends TestCase
         $this->assertFalse(Hash::check('brand-new-password', $target->password));
     }
 
-    public function testResetPasswordLinkScreenCanBeRendered(): void
+    #[Test]
+    public function resetPasswordLinkScreenCanBeRendered(): void
     {
         if (! Features::enabled(Features::resetPasswords())) {
             $this->markTestSkipped('Password updates are not enabled.');
@@ -55,7 +58,8 @@ final class PasswordResetTest extends TestCase
         $response->assertStatus(200);
     }
 
-    public function testResetPasswordLinkCanBeRequested(): void
+    #[Test]
+    public function resetPasswordLinkCanBeRequested(): void
     {
         if (! Features::enabled(Features::resetPasswords())) {
             $this->markTestSkipped('Password updates are not enabled.');
@@ -72,7 +76,8 @@ final class PasswordResetTest extends TestCase
         Notification::assertSentTo($user, ResetPasswordNotification::class);
     }
 
-    public function testResetPasswordScreenCanBeRendered(): void
+    #[Test]
+    public function resetPasswordScreenCanBeRendered(): void
     {
         if (! Features::enabled(Features::resetPasswords())) {
             $this->markTestSkipped('Password updates are not enabled.');
@@ -99,7 +104,8 @@ final class PasswordResetTest extends TestCase
         );
     }
 
-    public function testPasswordCanBeResetWithValidToken(): void
+    #[Test]
+    public function passwordCanBeResetWithValidToken(): void
     {
         if (! Features::enabled(Features::resetPasswords())) {
             $this->markTestSkipped('Password updates are not enabled.');
@@ -135,7 +141,8 @@ final class PasswordResetTest extends TestCase
      * Wiche die Antwort ab, verriete sie einem Unbeteiligten, ob zur Adresse ein
      * Konto besteht.
      */
-    public function testUnknownAddressAnswersLikeAKnownOne(): void
+    #[Test]
+    public function unknownAddressAnswersLikeAKnownOne(): void
     {
         Notification::fake();
 
@@ -150,7 +157,8 @@ final class PasswordResetTest extends TestCase
      * Die Sperrfrist des Brokers gilt nur für bekannte Adressen; eine eigene
      * Meldung für sie verriete dasselbe.
      */
-    public function testRepeatedRequestAnswersLikeTheFirst(): void
+    #[Test]
+    public function repeatedRequestAnswersLikeTheFirst(): void
     {
         Notification::fake();
 
@@ -164,7 +172,8 @@ final class PasswordResetTest extends TestCase
         Notification::assertSentToTimes($user, ResetPasswordNotification::class, 1);
     }
 
-    public function testResetWithUnknownAddressAnswersLikeAnInvalidToken(): void
+    #[Test]
+    public function resetWithUnknownAddressAnswersLikeAnInvalidToken(): void
     {
         $user = User::factory()->create();
 
@@ -180,7 +189,8 @@ final class PasswordResetTest extends TestCase
      * Reset der Weg, auf dem der Inhaber des Postfachs die Adresse mit dem
      * eigenen Passwort bestätigt.
      */
-    public function testResetConfirmsAnUnverifiedAddress(): void
+    #[Test]
+    public function resetConfirmsAnUnverifiedAddress(): void
     {
         $user = User::factory()->unverified()->create();
 
@@ -202,8 +212,9 @@ final class PasswordResetTest extends TestCase
         );
     }
 
+    #[Test]
     #[DataProvider('approvalStateProvider')]
-    public function testResetTellsWhetherTheAccountAwaitsApproval(bool $approved, string $status): void
+    public function resetTellsWhetherTheAccountAwaitsApproval(bool $approved, string $status): void
     {
         $user = User::factory()->create(['approved_at' => $approved ? now() : null]);
 
@@ -221,7 +232,8 @@ final class PasswordResetTest extends TestCase
      * Fortify verlangt beim Einlösen nur, dass überhaupt ein Passwort kommt.
      * Länge und Bestätigung prüft allein die Action.
      */
-    public function testResetRejectsAPasswordThatBreaksThePasswordRules(): void
+    #[Test]
+    public function resetRejectsAPasswordThatBreaksThePasswordRules(): void
     {
         $user = User::factory()->create();
 
@@ -235,7 +247,8 @@ final class PasswordResetTest extends TestCase
         $this->assertTrue(Hash::check('password', $user->refresh()->password));
     }
 
-    public function testResetLinkRequestIsRateLimited(): void
+    #[Test]
+    public function resetLinkRequestIsRateLimited(): void
     {
         for ($i = 0; $i < 5; $i++) {
             $this->post(self::FORGOT_PASSWORD_URL_PATH, ['email' => self::UNKNOWN_EMAIL])
@@ -246,7 +259,8 @@ final class PasswordResetTest extends TestCase
         $this->post(self::FORGOT_PASSWORD_URL_PATH, ['email' => self::UNKNOWN_EMAIL])->assertTooManyRequests();
     }
 
-    public function testResetIsRateLimited(): void
+    #[Test]
+    public function resetIsRateLimited(): void
     {
         for ($i = 0; $i < 5; $i++) {
             $this->post(self::RESET_PASSWORD_URL_PATH, $this->resetInput(self::UNKNOWN_EMAIL))

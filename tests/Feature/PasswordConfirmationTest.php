@@ -7,6 +7,7 @@ namespace Tests\Feature;
 use App\Models\PasskeyCredential;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 final class PasswordConfirmationTest extends TestCase
@@ -15,7 +16,8 @@ final class PasswordConfirmationTest extends TestCase
 
     private const string CONFIRM_PASSWORD_URL_PATH = '/user/confirm-password';
 
-    public function testConfirmPasswordScreenCanBeRendered(): void
+    #[Test]
+    public function confirmPasswordScreenCanBeRendered(): void
     {
         $user = User::factory()->withPersonalTeam()->create();
 
@@ -29,7 +31,8 @@ final class PasswordConfirmationTest extends TestCase
      * und übrig blieb ein Text, der ein Passwortfeld verlangt, das die Seite gar
      * nicht mehr ausgibt.
      */
-    public function testTheScreenNamesTheWayOutWhenNeitherMethodIsLeft(): void
+    #[Test]
+    public function theScreenNamesTheWayOutWhenNeitherMethodIsLeft(): void
     {
         $user = User::factory()->create(['password_login_disabled_at' => now()]);
 
@@ -45,7 +48,8 @@ final class PasswordConfirmationTest extends TestCase
      * Bereich heraus — aber nicht mehr über das Passwort: Dessen Formular gibt
      * sie hier nicht aus, und ein Text, der es verlangt, ginge ins Leere.
      */
-    public function testTheScreenAsksForProofInsteadOfThePasswordWhileAPasskeyRemains(): void
+    #[Test]
+    public function theScreenAsksForProofInsteadOfThePasswordWhileAPasskeyRemains(): void
     {
         $user = User::factory()->create(['password_login_disabled_at' => now()]);
         PasskeyCredential::factory()->for($user)->create();
@@ -61,7 +65,8 @@ final class PasswordConfirmationTest extends TestCase
      * Mit aktivem Passwort-Login und Passkey bietet die Seite beide Wege an; ein
      * Text, der allein das Passwort verlangt, widerspräche dem Knopf darunter.
      */
-    public function testTheScreenAsksForProofInsteadOfThePasswordWhenBothWaysAreOffered(): void
+    #[Test]
+    public function theScreenAsksForProofInsteadOfThePasswordWhenBothWaysAreOffered(): void
     {
         $user = User::factory()->create();
         PasskeyCredential::factory()->for($user)->create();
@@ -74,7 +79,8 @@ final class PasswordConfirmationTest extends TestCase
         $response->assertDontSee(__('app.secure_area'));
     }
 
-    public function testPasswordCanBeConfirmed(): void
+    #[Test]
+    public function passwordCanBeConfirmed(): void
     {
         $user = User::factory()->create();
 
@@ -86,7 +92,8 @@ final class PasswordConfirmationTest extends TestCase
         $response->assertSessionHasNoErrors();
     }
 
-    public function testPasswordIsNotConfirmedWithInvalidPassword(): void
+    #[Test]
+    public function passwordIsNotConfirmedWithInvalidPassword(): void
     {
         $user = User::factory()->create();
 

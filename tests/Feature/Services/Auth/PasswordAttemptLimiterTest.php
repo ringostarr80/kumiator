@@ -12,6 +12,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 final class PasswordAttemptLimiterTest extends TestCase
@@ -22,7 +23,8 @@ final class PasswordAttemptLimiterTest extends TestCase
      * Jeder durchgelassene Versuch ist ein Rateversuch: Auch gleichzeitig
      * abgeschickte dürfen zusammen nicht über die Grenze kommen.
      */
-    public function testConcurrentAttemptsStayWithinTheLimit(): void
+    #[Test]
+    public function concurrentAttemptsStayWithinTheLimit(): void
     {
         // Der `array`-Store der Tests zählt nicht atomar hoch, der
         // `database`-Store tut es wie im Betrieb.
@@ -64,7 +66,8 @@ final class PasswordAttemptLimiterTest extends TestCase
      * Ein kürzeres Fenster bremste das Raten kaum, ein längeres sperrte den
      * Eigentümer länger aus als nötig.
      */
-    public function testTheWindowLastsOneMinute(): void
+    #[Test]
+    public function theWindowLastsOneMinute(): void
     {
         // Der Ablauf wird auf ganze Sekunden abgeschnitten: Ohne Einfrieren
         // läge die 59. Sekunde je nach Startzeitpunkt schon im nächsten Fenster.

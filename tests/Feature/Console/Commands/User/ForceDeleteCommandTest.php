@@ -8,6 +8,7 @@ use App\Models\Activity;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\PendingCommand;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 final class ForceDeleteCommandTest extends TestCase
@@ -16,7 +17,8 @@ final class ForceDeleteCommandTest extends TestCase
 
     private const string TEST_EMAIL = 'john@example.com';
 
-    public function testSoftDeletedUserCanBeForceDeleted(): void
+    #[Test]
+    public function softDeletedUserCanBeForceDeleted(): void
     {
         $user = User::factory()->create(['name' => 'John Doe', 'email' => self::TEST_EMAIL]);
         $user->deleteOrFail();
@@ -36,7 +38,8 @@ final class ForceDeleteCommandTest extends TestCase
         $this->assertNull(User::withTrashed()->where('email', self::TEST_EMAIL)->first());
     }
 
-    public function testForceDeleteCanBeCancelled(): void
+    #[Test]
+    public function forceDeleteCanBeCancelled(): void
     {
         $user = User::factory()->create(['email' => self::TEST_EMAIL]);
         $user->deleteOrFail();
@@ -55,7 +58,8 @@ final class ForceDeleteCommandTest extends TestCase
         $this->assertNotNull($stillTrashed);
     }
 
-    public function testForceDeleteRefusesActiveUser(): void
+    #[Test]
+    public function forceDeleteRefusesActiveUser(): void
     {
         User::factory()->create(['email' => self::TEST_EMAIL]);
 
@@ -71,7 +75,8 @@ final class ForceDeleteCommandTest extends TestCase
         $this->assertNotNull(User::where('email', self::TEST_EMAIL)->first());
     }
 
-    public function testForceDeleteFailsForUnknownUser(): void
+    #[Test]
+    public function forceDeleteFailsForUnknownUser(): void
     {
         $command = $this->artisan('user:force-delete');
         $this->assertInstanceOf(PendingCommand::class, $command);
@@ -83,7 +88,8 @@ final class ForceDeleteCommandTest extends TestCase
             ->run();
     }
 
-    public function testForceDeleteWritesAnonymisedAuditEntry(): void
+    #[Test]
+    public function forceDeleteWritesAnonymisedAuditEntry(): void
     {
         $user = User::factory()->create(['email' => self::TEST_EMAIL]);
         $user->deleteOrFail();
@@ -115,7 +121,8 @@ final class ForceDeleteCommandTest extends TestCase
         $this->assertSame([], $properties);
     }
 
-    public function testTitleIsUnderlined(): void
+    #[Test]
+    public function titleIsUnderlined(): void
     {
         // Unter `de`, weil deutsche Titel Umlaute tragen können: An ihnen zählte
         // `strlen` Bytes statt Zeichen, und die Linie geriete zu lang.

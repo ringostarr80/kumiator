@@ -19,6 +19,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\ConfirmsPassword;
 use Tests\Support\SeedsPendingEmailChange;
 use Tests\TestCase;
@@ -32,7 +33,8 @@ final class UserDeletionTest extends TestCase
     /**
      * Soft-Delete wie in der Konsole: Die Historie des Kontos bleibt, und es lässt sich wiederherstellen.
      */
-    public function testDeletionSoftDeletesTheAccount(): void
+    #[Test]
+    public function deletionSoftDeletesTheAccount(): void
     {
         $member = $this->member();
 
@@ -52,7 +54,8 @@ final class UserDeletionTest extends TestCase
      * Auch die Einträge, die das Löschen selbst schreibt, nennen den Admin. Sonst stünde im Log, dass der
      * Passwort-Login wieder offen ist, ohne dass jemand dafür verantwortlich wäre.
      */
-    public function testEveryEntryOfTheDeletionNamesTheAdmin(): void
+    #[Test]
+    public function everyEntryOfTheDeletionNamesTheAdmin(): void
     {
         $member = $this->member(['password_login_disabled_at' => now()]);
         PasskeyCredential::factory()->for($member)->create();
@@ -78,7 +81,8 @@ final class UserDeletionTest extends TestCase
         );
     }
 
-    public function testDeletionEndsTheSessionsOfTheAccount(): void
+    #[Test]
+    public function deletionEndsTheSessionsOfTheAccount(): void
     {
         config(['session.driver' => 'database']);
         $member = $this->member();
@@ -96,7 +100,8 @@ final class UserDeletionTest extends TestCase
         $this->assertSame(0, DB::table('sessions')->where('user_id', $member->getKey())->count());
     }
 
-    public function testDialogNamesTheAccount(): void
+    #[Test]
+    public function dialogNamesTheAccount(): void
     {
         $member = $this->member();
 
@@ -108,7 +113,8 @@ final class UserDeletionTest extends TestCase
      * Eine gekaperte Sitzung soll keinem Konto Passkeys und Passwort nehmen können, ohne das Passwort zu
      * kennen.
      */
-    public function testDeletionRequiresConfirmedPassword(): void
+    #[Test]
+    public function deletionRequiresConfirmedPassword(): void
     {
         $member = $this->member();
 
@@ -125,7 +131,8 @@ final class UserDeletionTest extends TestCase
      * Bereiche auskommen, reicht dafür nicht. Statt eines 403 schließt sich die Rückfrage mit einem Hinweis,
      * und der nächste Klick auf „Löschen“ fragt wieder ab.
      */
-    public function testAgedConfirmationNoLongerReachesTheDeletion(): void
+    #[Test]
+    public function agedConfirmationNoLongerReachesTheDeletion(): void
     {
         $member = $this->member();
         $this->confirmPassword(600);
@@ -140,7 +147,8 @@ final class UserDeletionTest extends TestCase
         $this->assertNotNull(User::query()->find($member->id));
     }
 
-    public function testAgedConfirmationReopensThePasswordDialog(): void
+    #[Test]
+    public function agedConfirmationReopensThePasswordDialog(): void
     {
         $member = $this->member();
         $this->confirmPassword(600);
@@ -152,7 +160,8 @@ final class UserDeletionTest extends TestCase
             ->assertDispatched('confirming-password');
     }
 
-    public function testDeleteButtonIsShownForOtherAccountsOnly(): void
+    #[Test]
+    public function deleteButtonIsShownForOtherAccountsOnly(): void
     {
         $member = $this->member();
         $admin = $this->admin();
@@ -171,7 +180,8 @@ final class UserDeletionTest extends TestCase
      * Die Prüfung für den Knopf läuft ohne das Konto. Mit dem Konto schriebe jede Zeile eine Ablehnung ins
      * Audit-Log. Das Recht zum Freischalten hält die Spalte offen, der Knopf hängt trotzdem an seinem Recht.
      */
-    public function testDeleteButtonIsHiddenAndUnloggedWithoutPermission(): void
+    #[Test]
+    public function deleteButtonIsHiddenAndUnloggedWithoutPermission(): void
     {
         $this->member();
         $approver = $this->viewer();
@@ -191,7 +201,8 @@ final class UserDeletionTest extends TestCase
      * Mit dem Recht zum Löschen allein erscheint die Spalte samt Passwortdialog, die übrigen Knöpfe hängen an
      * ihren Rechten.
      */
-    public function testOtherButtonsAreHiddenNextToDeletion(): void
+    #[Test]
+    public function otherButtonsAreHiddenNextToDeletion(): void
     {
         User::factory()->unapproved()->create();
         $deleter = $this->viewer();
@@ -209,7 +220,8 @@ final class UserDeletionTest extends TestCase
      * Ohne Knopf bleibt der Aufruf über einen manipulierten Wire-Request. Die Ablehnung kommt mit dem
      * Konto ins Audit-Log.
      */
-    public function testOpeningDialogWithoutPermissionIsForbiddenAndLogged(): void
+    #[Test]
+    public function openingDialogWithoutPermissionIsForbiddenAndLogged(): void
     {
         $member = $this->member();
         $viewer = $this->viewer();
@@ -222,7 +234,8 @@ final class UserDeletionTest extends TestCase
         $this->assertDeniedOnce($viewer, $member);
     }
 
-    public function testDeletionWithoutPermissionIsForbiddenAndLogged(): void
+    #[Test]
+    public function deletionWithoutPermissionIsForbiddenAndLogged(): void
     {
         $member = $this->member();
         $viewer = $this->viewer();
@@ -241,7 +254,8 @@ final class UserDeletionTest extends TestCase
     /**
      * Sonst könnte sich der letzte Admin selbst aussperren.
      */
-    public function testOwnAccountDialogIsForbiddenAndLogged(): void
+    #[Test]
+    public function ownAccountDialogIsForbiddenAndLogged(): void
     {
         $admin = $this->admin();
 
@@ -253,7 +267,8 @@ final class UserDeletionTest extends TestCase
         $this->assertDeniedOnce($admin, $admin);
     }
 
-    public function testOwnAccountDeletionIsForbiddenAndLogged(): void
+    #[Test]
+    public function ownAccountDeletionIsForbiddenAndLogged(): void
     {
         $admin = $this->admin();
         $this->confirmPassword();
@@ -271,7 +286,8 @@ final class UserDeletionTest extends TestCase
     /**
      * Ein zweiter Admin war schneller. Das Konto wird nicht ein zweites Mal abgeräumt.
      */
-    public function testAccountDeletedMeanwhileIsNotDeletedAgain(): void
+    #[Test]
+    public function accountDeletedMeanwhileIsNotDeletedAgain(): void
     {
         $member = $this->member();
         $dialog = $this->dialogFor($this->admin(), $member);

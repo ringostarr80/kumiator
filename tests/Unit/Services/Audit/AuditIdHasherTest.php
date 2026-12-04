@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\URL;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
@@ -23,7 +24,8 @@ final class AuditIdHasherTest extends TestCase
      * Jede Änderung der Ableitung bricht die Korrelation zu bestehenden
      * Einträgen. Der feste Wert zwingt dazu, das bewusst zu entscheiden.
      */
-    public function testHashMatchesTheKnownValue(): void
+    #[Test]
+    public function hashMatchesTheKnownValue(): void
     {
         Config::set('app.key', 'base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=');
 
@@ -33,7 +35,8 @@ final class AuditIdHasherTest extends TestCase
         );
     }
 
-    public function testHashesScalarKeyWithTheAppKey(): void
+    #[Test]
+    public function hashesScalarKeyWithTheAppKey(): void
     {
         $hash = AuditIdHasher::hash(42);
 
@@ -48,7 +51,8 @@ final class AuditIdHasherTest extends TestCase
     /**
      * Wer den Audit-Trail liest, darf damit nicht im Namen der App signieren.
      */
-    public function testTheHashOfAUrlIsNoSignatureForIt(): void
+    #[Test]
+    public function theHashOfAUrlIsNoSignatureForIt(): void
     {
         $url = url('/beliebig');
 
@@ -57,13 +61,15 @@ final class AuditIdHasherTest extends TestCase
         $this->assertFalse(URL::hasCorrectSignature($request));
     }
 
-    public function testDifferentIdsYieldDifferentHashes(): void
+    #[Test]
+    public function differentIdsYieldDifferentHashes(): void
     {
         $this->assertNotSame(AuditIdHasher::hash(42), AuditIdHasher::hash(43));
     }
 
+    #[Test]
     #[DataProvider('nonScalarProvider')]
-    public function testNonScalarKeyYieldsNull(mixed $key): void
+    public function nonScalarKeyYieldsNull(mixed $key): void
     {
         $this->assertNull(AuditIdHasher::hash($key));
     }

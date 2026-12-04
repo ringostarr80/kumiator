@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Architecture;
 
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
@@ -17,7 +18,8 @@ use Tests\TestCase;
  */
 final class PhpatRulesAreRegisteredTest extends TestCase
 {
-    public function testArchitectureRuleFilesAndRegistrationsMatch(): void
+    #[Test]
+    public function architectureRuleFilesAndRegistrationsMatch(): void
     {
         $this->assertSame(
             $this->definedRuleClasses(),

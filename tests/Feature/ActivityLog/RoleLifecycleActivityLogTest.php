@@ -10,6 +10,7 @@ use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithConsoleEvents;
 use Illuminate\Testing\PendingCommand;
+use PHPUnit\Framework\Attributes\Test;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
@@ -32,7 +33,8 @@ final class RoleLifecycleActivityLogTest extends TestCase
     // und die `cli_actor`-Assertion stillschweigend fehlschlagen.
     use WithConsoleEvents;
 
-    public function testCreatingRoleWritesRoleCreatedActivity(): void
+    #[Test]
+    public function creatingRoleWritesRoleCreatedActivity(): void
     {
         Activity::query()->delete();
 
@@ -60,7 +62,8 @@ final class RoleLifecycleActivityLogTest extends TestCase
      * schreiben — sonst würde jeder Deploy stille Rauschen-Einträge im
      * Log erzeugen.
      */
-    public function testFindOrCreateOnExistingRoleDoesNotWriteActivity(): void
+    #[Test]
+    public function findOrCreateOnExistingRoleDoesNotWriteActivity(): void
     {
         Role::create(['name' => 'editor']);
         Activity::query()->delete();
@@ -70,7 +73,8 @@ final class RoleLifecycleActivityLogTest extends TestCase
         $this->assertSame(0, Activity::query()->where('log_name', 'role')->count());
     }
 
-    public function testDeletingRoleWritesRoleDeletedActivityWithPreservedProperties(): void
+    #[Test]
+    public function deletingRoleWritesRoleDeletedActivityWithPreservedProperties(): void
     {
         $role = Role::create(['name' => 'editor']);
         $roleId = $role->getKey();
@@ -98,7 +102,8 @@ final class RoleLifecycleActivityLogTest extends TestCase
         $this->assertSame('web', $properties['guard_name'] ?? null);
     }
 
-    public function testRoleSeederWritesActivityWithCliActor(): void
+    #[Test]
+    public function roleSeederWritesActivityWithCliActor(): void
     {
         Activity::query()->delete();
 

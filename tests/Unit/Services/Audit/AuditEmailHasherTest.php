@@ -7,6 +7,7 @@ namespace Tests\Unit\Services\Audit;
 use App\Services\Audit\AuditEmailHasher;
 use Illuminate\Support\Facades\Config;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
@@ -23,7 +24,8 @@ final class AuditEmailHasherTest extends TestCase
      * Jede Änderung der Ableitung bricht die Korrelation zu bestehenden
      * Einträgen. Der feste Wert zwingt dazu, das bewusst zu entscheiden.
      */
-    public function testHashMatchesTheKnownValue(): void
+    #[Test]
+    public function hashMatchesTheKnownValue(): void
     {
         Config::set('app.key', 'base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=');
 
@@ -33,7 +35,8 @@ final class AuditEmailHasherTest extends TestCase
         );
     }
 
-    public function testHashesWithTheAppKey(): void
+    #[Test]
+    public function hashesWithTheAppKey(): void
     {
         $hash = AuditEmailHasher::hash(self::VICTIM_EMAIL);
 
@@ -42,7 +45,8 @@ final class AuditEmailHasherTest extends TestCase
         $this->assertNotSame($hash, AuditEmailHasher::hash(self::VICTIM_EMAIL));
     }
 
-    public function testCaseAndSurroundingWhitespaceYieldTheSameHash(): void
+    #[Test]
+    public function caseAndSurroundingWhitespaceYieldTheSameHash(): void
     {
         $this->assertSame(
             AuditEmailHasher::hash(self::VICTIM_EMAIL),
@@ -50,7 +54,8 @@ final class AuditEmailHasherTest extends TestCase
         );
     }
 
-    public function testDifferentAddressesYieldDifferentHashes(): void
+    #[Test]
+    public function differentAddressesYieldDifferentHashes(): void
     {
         $this->assertNotSame(
             AuditEmailHasher::hash(self::VICTIM_EMAIL),
@@ -58,8 +63,9 @@ final class AuditEmailHasherTest extends TestCase
         );
     }
 
+    #[Test]
     #[DataProvider('blankProvider')]
-    public function testBlankInputYieldsNull(?string $email): void
+    public function blankInputYieldsNull(?string $email): void
     {
         $this->assertNull(AuditEmailHasher::hash($email));
     }

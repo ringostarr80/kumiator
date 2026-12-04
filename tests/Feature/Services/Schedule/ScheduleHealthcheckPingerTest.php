@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
@@ -21,7 +22,8 @@ use Tests\TestCase;
  */
 final class ScheduleHealthcheckPingerTest extends TestCase
 {
-    public function testSkipsPingWhenPingKeyIsMissing(): void
+    #[Test]
+    public function skipsPingWhenPingKeyIsMissing(): void
     {
         Http::preventStrayRequests();
         Http::fake();
@@ -32,7 +34,8 @@ final class ScheduleHealthcheckPingerTest extends TestCase
         Http::assertNothingSent();
     }
 
-    public function testSkipsPingWhenPingKeyIsEmptyString(): void
+    #[Test]
+    public function skipsPingWhenPingKeyIsEmptyString(): void
     {
         Http::preventStrayRequests();
         Http::fake();
@@ -43,8 +46,9 @@ final class ScheduleHealthcheckPingerTest extends TestCase
         Http::assertNothingSent();
     }
 
+    #[Test]
     #[DataProvider('phaseProvider')]
-    public function testPingsConfiguredUrlForPhase(HealthcheckPingPhase $phase, string $expectedSuffix): void
+    public function pingsConfiguredUrlForPhase(HealthcheckPingPhase $phase, string $expectedSuffix): void
     {
         Http::fake();
         Config::set('healthchecks.base_url', 'https://hc-ping.example');
@@ -56,7 +60,8 @@ final class ScheduleHealthcheckPingerTest extends TestCase
         Http::assertSent(static fn (HttpRequest $request): bool => $request->url() === $expectedUrl);
     }
 
-    public function testTrailingSlashOnBaseUrlIsStripped(): void
+    #[Test]
+    public function trailingSlashOnBaseUrlIsStripped(): void
     {
         Http::fake();
         Config::set('healthchecks.base_url', 'https://hc-ping.example/');
@@ -69,7 +74,8 @@ final class ScheduleHealthcheckPingerTest extends TestCase
         );
     }
 
-    public function testWhitespaceAroundBaseUrlIsStripped(): void
+    #[Test]
+    public function whitespaceAroundBaseUrlIsStripped(): void
     {
         Http::fake();
         Config::set('healthchecks.base_url', '  https://hc-ping.example/  ');
@@ -82,7 +88,8 @@ final class ScheduleHealthcheckPingerTest extends TestCase
         );
     }
 
-    public function testHttpExceptionIsSwallowedSoCronJobNeverFails(): void
+    #[Test]
+    public function httpExceptionIsSwallowedSoCronJobNeverFails(): void
     {
         $log = Log::spy();
         Http::fake(static function (): void {
@@ -112,7 +119,8 @@ final class ScheduleHealthcheckPingerTest extends TestCase
      * Erfolgs-Ping von jemandem, der das Log liest, verdeckte einen
      * ausgefallenen Job.
      */
-    public function testPingKeyIsRedactedFromLoggedExceptionMessage(): void
+    #[Test]
+    public function pingKeyIsRedactedFromLoggedExceptionMessage(): void
     {
         $log = Log::spy();
         Http::fake(static function (): void {
@@ -138,7 +146,8 @@ final class ScheduleHealthcheckPingerTest extends TestCase
             );
     }
 
-    public function testLogsWarningWhenEndpointRespondsWithErrorStatus(): void
+    #[Test]
+    public function logsWarningWhenEndpointRespondsWithErrorStatus(): void
     {
         $log = Log::spy();
         Http::preventStrayRequests();

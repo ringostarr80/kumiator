@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 use UnexpectedValueException;
 
@@ -17,8 +18,9 @@ final class UnsupportedDatabaseDriverTest extends TestCase
     /**
      * @param array<string, string> $connection
      */
+    #[Test]
     #[DataProvider('connectionsWithTheMysqlDriver')]
-    public function testMigrationsRefuseTheMysqlDriver(array $connection): void
+    public function migrationsRefuseTheMysqlDriver(array $connection): void
     {
         Config::set('database.connections.under_test', $connection);
         DB::setDefaultConnection('under_test');

@@ -14,6 +14,7 @@ use Laravel\Fortify\Events\RecoveryCodesGenerated;
 use Laravel\Fortify\Events\TwoFactorAuthenticationConfirmed;
 use Laravel\Fortify\Events\TwoFactorAuthenticationEnabled;
 use Laravel\Fortify\Events\TwoFactorAuthenticationFailed;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
@@ -26,7 +27,8 @@ final class TwoFactorActivityLogTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function testEnablingTwoFactorIsLogged(): void
+    #[Test]
+    public function enablingTwoFactorIsLogged(): void
     {
         $user = User::factory()->create();
         Activity::query()->delete();
@@ -36,7 +38,8 @@ final class TwoFactorActivityLogTest extends TestCase
         $this->assertActivityLogged($user, '2fa_enabled', 'app.activity_2fa_enabled');
     }
 
-    public function testConfirmingTwoFactorIsLogged(): void
+    #[Test]
+    public function confirmingTwoFactorIsLogged(): void
     {
         $user = User::factory()->create();
         Activity::query()->delete();
@@ -46,7 +49,8 @@ final class TwoFactorActivityLogTest extends TestCase
         $this->assertActivityLogged($user, '2fa_confirmed', 'app.activity_2fa_confirmed');
     }
 
-    public function testDisablingConfirmedTwoFactorIsLoggedAsDisabled(): void
+    #[Test]
+    public function disablingConfirmedTwoFactorIsLoggedAsDisabled(): void
     {
         $user = User::factory()->create();
         $user->forceFill([
@@ -66,7 +70,8 @@ final class TwoFactorActivityLogTest extends TestCase
         $this->assertActivityLogged($user, '2fa_disabled', 'app.activity_2fa_disabled');
     }
 
-    public function testCancellingUnconfirmedTwoFactorSetupIsLoggedAsSetupAborted(): void
+    #[Test]
+    public function cancellingUnconfirmedTwoFactorSetupIsLoggedAsSetupAborted(): void
     {
         $user = User::factory()->create();
         $user->forceFill([
@@ -83,7 +88,8 @@ final class TwoFactorActivityLogTest extends TestCase
         $this->assertActivityLogged($user, '2fa_setup_aborted', 'app.activity_2fa_setup_aborted');
     }
 
-    public function testRegeneratingRecoveryCodesIsLogged(): void
+    #[Test]
+    public function regeneratingRecoveryCodesIsLogged(): void
     {
         $user = User::factory()->create();
         Activity::query()->delete();
@@ -94,7 +100,8 @@ final class TwoFactorActivityLogTest extends TestCase
         $this->assertActivityLogged($user, '2fa_recovery_codes_regenerated', $key);
     }
 
-    public function testUsingRecoveryCodeIsLoggedWithoutCodeContent(): void
+    #[Test]
+    public function usingRecoveryCodeIsLoggedWithoutCodeContent(): void
     {
         $user = User::factory()->create();
         Activity::query()->delete();
@@ -113,7 +120,8 @@ final class TwoFactorActivityLogTest extends TestCase
         );
     }
 
-    public function testFailedTwoFactorAttemptIsLogged(): void
+    #[Test]
+    public function failedTwoFactorAttemptIsLogged(): void
     {
         $user = User::factory()->create();
         Activity::query()->delete();

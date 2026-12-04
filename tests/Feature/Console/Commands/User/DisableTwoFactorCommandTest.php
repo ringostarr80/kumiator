@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\PendingCommand;
 use Laravel\Fortify\Actions\EnableTwoFactorAuthentication;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 final class DisableTwoFactorCommandTest extends TestCase
@@ -17,7 +18,8 @@ final class DisableTwoFactorCommandTest extends TestCase
     private const string TEST_EMAIL = 'john@example.com';
     private const string TEST_NAME = 'John Doe';
 
-    public function testTwoFactorCanBeDisabled(): void
+    #[Test]
+    public function twoFactorCanBeDisabled(): void
     {
         $user = $this->createUserWithTwoFactor();
 
@@ -46,7 +48,8 @@ final class DisableTwoFactorCommandTest extends TestCase
      * Am Namen merkt der Admin vor der Rückfrage, ob die getippte Adresse zum gemeinten Konto
      * gehört.
      */
-    public function testUserIsNamedBeforeTheConfirmation(): void
+    #[Test]
+    public function userIsNamedBeforeTheConfirmation(): void
     {
         $this->createUserWithTwoFactor();
 
@@ -64,7 +67,8 @@ final class DisableTwoFactorCommandTest extends TestCase
             ->run();
     }
 
-    public function testDisableCanBeCancelled(): void
+    #[Test]
+    public function disableCanBeCancelled(): void
     {
         $user = $this->createUserWithTwoFactor();
 
@@ -83,7 +87,8 @@ final class DisableTwoFactorCommandTest extends TestCase
         $this->assertNotNull($user->two_factor_confirmed_at);
     }
 
-    public function testDisableWithoutEnabledTwoFactorShowsWarning(): void
+    #[Test]
+    public function disableWithoutEnabledTwoFactorShowsWarning(): void
     {
         User::factory()->create([
             'name' => self::TEST_NAME,
@@ -105,7 +110,8 @@ final class DisableTwoFactorCommandTest extends TestCase
             ->run();
     }
 
-    public function testDisableTwoFactorForNonExistentUserFails(): void
+    #[Test]
+    public function disableTwoFactorForNonExistentUserFails(): void
     {
         $command = $this->artisan('user:disable-2fa');
         $this->assertInstanceOf(PendingCommand::class, $command);
@@ -119,7 +125,8 @@ final class DisableTwoFactorCommandTest extends TestCase
             ->run();
     }
 
-    public function testTitleIsUnderlined(): void
+    #[Test]
+    public function titleIsUnderlined(): void
     {
         // Unter `de`, weil deutsche Titel Umlaute tragen können: An ihnen zählte
         // `strlen` Bytes statt Zeichen, und die Linie geriete zu lang.

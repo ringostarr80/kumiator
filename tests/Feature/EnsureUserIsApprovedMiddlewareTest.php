@@ -7,6 +7,7 @@ namespace Tests\Feature;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
+use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\HttpFoundation\Response;
 use Tests\TestCase;
 
@@ -16,7 +17,8 @@ final class EnsureUserIsApprovedMiddlewareTest extends TestCase
 
     private const string TEST_PATH = '/__test/approved-only';
 
-    public function testApprovedUserPassesThrough(): void
+    #[Test]
+    public function approvedUserPassesThrough(): void
     {
         $user = User::factory()->create();
 
@@ -26,7 +28,8 @@ final class EnsureUserIsApprovedMiddlewareTest extends TestCase
             ->assertSeeText('ok');
     }
 
-    public function testUnapprovedUserIsRedirectedToRegistrationPending(): void
+    #[Test]
+    public function unapprovedUserIsRedirectedToRegistrationPending(): void
     {
         $user = User::factory()->unapproved()->create();
 
@@ -35,7 +38,8 @@ final class EnsureUserIsApprovedMiddlewareTest extends TestCase
             ->assertRedirect(route('registration.pending', absolute: false));
     }
 
-    public function testUnapprovedUserExpectingJsonReceives403(): void
+    #[Test]
+    public function unapprovedUserExpectingJsonReceives403(): void
     {
         $user = User::factory()->unapproved()->create();
 
@@ -45,7 +49,8 @@ final class EnsureUserIsApprovedMiddlewareTest extends TestCase
             ->assertJson(['message' => __('app.registration_pending_message')]);
     }
 
-    public function testGuestIsHandledByAuthMiddlewareNotByApprovedMiddleware(): void
+    #[Test]
+    public function guestIsHandledByAuthMiddlewareNotByApprovedMiddleware(): void
     {
         // Sanity-Check: Approved-Middleware soll keinen anonymen Traffic blocken,
         // das ist Aufgabe des `auth`-Middleware. Guests werden dorthin

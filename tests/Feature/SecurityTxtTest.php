@@ -6,6 +6,7 @@ namespace Tests\Feature;
 
 use Carbon\Exceptions\InvalidFormatException;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 use UnexpectedValueException;
 
@@ -13,7 +14,8 @@ final class SecurityTxtTest extends TestCase
 {
     private const string URL = '/.well-known/security.txt';
 
-    public function testServesTheFileOfThisInstance(): void
+    #[Test]
+    public function servesTheFileOfThisInstance(): void
     {
         $response = $this->get(self::URL);
 
@@ -35,14 +37,16 @@ final class SecurityTxtTest extends TestCase
         );
     }
 
-    public function testCanonicalFollowsTheAppUrlNotTheRequestedHost(): void
+    #[Test]
+    public function canonicalFollowsTheAppUrlNotTheRequestedHost(): void
     {
         $this->get('https://alias.example.net' . self::URL)
             ->assertOk()
             ->assertSee('Canonical: https://verein.example.org/.well-known/security.txt', false);
     }
 
-    public function testCanonicalIgnoresATrailingSlashOnTheAppUrl(): void
+    #[Test]
+    public function canonicalIgnoresATrailingSlashOnTheAppUrl(): void
     {
         config(['app.url' => 'https://verein.example.org/']);
 
@@ -54,15 +58,17 @@ final class SecurityTxtTest extends TestCase
     /**
      * Crawler rufen die Datei massenhaft ab; jeder Abruf legte sonst eine Session an.
      */
-    public function testStartsNoSession(): void
+    #[Test]
+    public function startsNoSession(): void
     {
         $this->get(self::URL)
             ->assertOk()
             ->assertHeaderMissing('Set-Cookie');
     }
 
+    #[Test]
     #[DataProvider('missingSettings')]
-    public function testIsNotServedWithoutRequiredSetting(string $key, ?string $value): void
+    public function isNotServedWithoutRequiredSetting(string $key, ?string $value): void
     {
         config([$key => $value]);
 
@@ -70,8 +76,9 @@ final class SecurityTxtTest extends TestCase
             ->assertNotFound();
     }
 
+    #[Test]
     #[DataProvider('validContacts')]
-    public function testServesEveryDocumentedContactScheme(string $contact): void
+    public function servesEveryDocumentedContactScheme(string $contact): void
     {
         config(['security_txt.contact' => $contact]);
 
@@ -80,8 +87,9 @@ final class SecurityTxtTest extends TestCase
             ->assertSee('Contact: ' . $contact, false);
     }
 
+    #[Test]
     #[DataProvider('invalidContacts')]
-    public function testAnInvalidContactFailsInsteadOfServingAnInvalidFile(string $contact): void
+    public function anInvalidContactFailsInsteadOfServingAnInvalidFile(string $contact): void
     {
         config(['security_txt.contact' => $contact]);
 
@@ -96,7 +104,8 @@ final class SecurityTxtTest extends TestCase
      * Das abgelaufene Datum sagt Forschenden selbst, dass die Angaben veraltet
      * sind; eine 404 verschwiege, dass es überhaupt einen Kontakt gab.
      */
-    public function testAnExpiredFileIsStillServed(): void
+    #[Test]
+    public function anExpiredFileIsStillServed(): void
     {
         config(['security_txt.expires' => '2020-01-01T00:00:00Z']);
 
@@ -105,8 +114,9 @@ final class SecurityTxtTest extends TestCase
             ->assertSee('Expires: 2020-01-01T00:00:00Z', false);
     }
 
+    #[Test]
     #[DataProvider('invalidExpires')]
-    public function testAnInvalidExpiresFailsInsteadOfServingAWrongFile(string $expires): void
+    public function anInvalidExpiresFailsInsteadOfServingAWrongFile(string $expires): void
     {
         config(['security_txt.expires' => $expires]);
 
@@ -117,7 +127,8 @@ final class SecurityTxtTest extends TestCase
         $this->get(self::URL);
     }
 
-    public function testAnAppUrlWithoutHttpsFailsInsteadOfServingAnInvalidFile(): void
+    #[Test]
+    public function anAppUrlWithoutHttpsFailsInsteadOfServingAnInvalidFile(): void
     {
         config(['app.url' => 'http://verein.example.org']);
 

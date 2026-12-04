@@ -13,6 +13,7 @@ use DOMXPath;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\ConfirmsPassword;
 use Tests\TestCase;
 
@@ -21,7 +22,8 @@ final class PasskeyManagerFormTest extends TestCase
     use ConfirmsPassword;
     use RefreshDatabase;
 
-    public function testComponentRendersForAuthenticatedUser(): void
+    #[Test]
+    public function componentRendersForAuthenticatedUser(): void
     {
         $user = User::factory()->create();
 
@@ -30,7 +32,8 @@ final class PasskeyManagerFormTest extends TestCase
             ->assertOk();
     }
 
-    public function testComponentListsUsersPasskeys(): void
+    #[Test]
+    public function componentListsUsersPasskeys(): void
     {
         $user = User::factory()->create();
         PasskeyCredential::factory()->for($user)->count(2)->create();
@@ -40,7 +43,8 @@ final class PasskeyManagerFormTest extends TestCase
             ->assertCount('passkeys', 2);
     }
 
-    public function testComponentDoesNotListOtherUsersPasskeys(): void
+    #[Test]
+    public function componentDoesNotListOtherUsersPasskeys(): void
     {
         $user = User::factory()->create();
         $other = User::factory()->create();
@@ -51,7 +55,8 @@ final class PasskeyManagerFormTest extends TestCase
             ->assertCount('passkeys', 0);
     }
 
-    public function testPasskeysAreOrderedNewestFirst(): void
+    #[Test]
+    public function passkeysAreOrderedNewestFirst(): void
     {
         $user = User::factory()->create();
         $old = PasskeyCredential::factory()->for($user)->create(['created_at' => now()->subDay()]);
@@ -68,7 +73,8 @@ final class PasskeyManagerFormTest extends TestCase
      * den Browser, verriete er jedem Nutzer ungefähr, wie viele Passkeys die Instanz je
      * registriert hat.
      */
-    public function testTheInternalKeyDoesNotReachTheBrowser(): void
+    #[Test]
+    public function theInternalKeyDoesNotReachTheBrowser(): void
     {
         $user = User::factory()->create();
         $passkey = PasskeyCredential::factory()->for($user)->create(['id' => 987_654_321]);
@@ -85,12 +91,14 @@ final class PasskeyManagerFormTest extends TestCase
         $this->assertStringNotContainsString('987654321', $html);
     }
 
-    public function testComponentAbortsWhenAuthUserIsNull(): void
+    #[Test]
+    public function componentAbortsWhenAuthUserIsNull(): void
     {
         Livewire::test(PasskeyManagerForm::class)->assertStatus(401);
     }
 
-    public function testOwnerCanDeletePasskey(): void
+    #[Test]
+    public function ownerCanDeletePasskey(): void
     {
         $this->confirmPassword();
 
@@ -109,7 +117,8 @@ final class PasskeyManagerFormTest extends TestCase
      * Auch ein Passkey, den ein anderer Tab inzwischen angelegt hat, gehört nach
      * dem Löschen in die Liste, nicht erst nach dem nächsten Seitenaufbau.
      */
-    public function testDeletePasskeyRefreshesPasskeyList(): void
+    #[Test]
+    public function deletePasskeyRefreshesPasskeyList(): void
     {
         $this->confirmPassword();
 
@@ -128,7 +137,8 @@ final class PasskeyManagerFormTest extends TestCase
             ->assertSet('passkeys.0.id', $added->id);
     }
 
-    public function testPasskeyRegisteredEventRefreshesPasskeyList(): void
+    #[Test]
+    public function passkeyRegisteredEventRefreshesPasskeyList(): void
     {
         $user = User::factory()->create();
 
@@ -142,7 +152,8 @@ final class PasskeyManagerFormTest extends TestCase
             ->assertCount('passkeys', 1); // @phpstan-ignore method.nonObject
     }
 
-    public function testASinglePasskeyGetsTheAdviceToAddASecond(): void
+    #[Test]
+    public function aSinglePasskeyGetsTheAdviceToAddASecond(): void
     {
         $user = User::factory()->create();
         PasskeyCredential::factory()->for($user)->create();
@@ -156,7 +167,8 @@ final class PasskeyManagerFormTest extends TestCase
      * Gerade ohne Passwort-Login führt der Verlust des einzigen Passkeys nur noch
      * über die Administration zurück.
      */
-    public function testTheAdviceStaysWhilePasswordLoginIsTurnedOff(): void
+    #[Test]
+    public function theAdviceStaysWhilePasswordLoginIsTurnedOff(): void
     {
         $user = User::factory()->create(['password_login_disabled_at' => now()]);
         PasskeyCredential::factory()->for($user)->create();
@@ -166,14 +178,16 @@ final class PasskeyManagerFormTest extends TestCase
             ->assertSee(__('app.passkey_second_hint'));
     }
 
-    public function testNoAdviceWithoutAPasskey(): void
+    #[Test]
+    public function noAdviceWithoutAPasskey(): void
     {
         Livewire::actingAs(User::factory()->create())
             ->test(PasskeyManagerForm::class)
             ->assertDontSee(__('app.passkey_second_hint'));
     }
 
-    public function testNoAdviceOnceASecondPasskeyExists(): void
+    #[Test]
+    public function noAdviceOnceASecondPasskeyExists(): void
     {
         $user = User::factory()->create();
         PasskeyCredential::factory()->for($user)->count(2)->create();
@@ -183,7 +197,8 @@ final class PasskeyManagerFormTest extends TestCase
             ->assertDontSee(__('app.passkey_second_hint'));
     }
 
-    public function testOtherUserCannotDeletePasskey(): void
+    #[Test]
+    public function otherUserCannotDeletePasskey(): void
     {
         $this->confirmPassword();
 
@@ -199,7 +214,8 @@ final class PasskeyManagerFormTest extends TestCase
         $this->assertModelExists($passkey);
     }
 
-    public function testStartRenamingPrefillsCurrentName(): void
+    #[Test]
+    public function startRenamingPrefillsCurrentName(): void
     {
         $user = User::factory()->create();
         $passkey = PasskeyCredential::factory()->for($user)->create(['name' => 'Mein iPhone']);
@@ -211,7 +227,8 @@ final class PasskeyManagerFormTest extends TestCase
             ->assertSet('editingPasskeyName', 'Mein iPhone');
     }
 
-    public function testCancelRenamingResetsEditingState(): void
+    #[Test]
+    public function cancelRenamingResetsEditingState(): void
     {
         $user = User::factory()->create();
         $passkey = PasskeyCredential::factory()->for($user)->create(['name' => 'MacBook']);
@@ -224,7 +241,8 @@ final class PasskeyManagerFormTest extends TestCase
             ->assertSet('editingPasskeyName', '');
     }
 
-    public function testOwnerCanRenamePasskey(): void
+    #[Test]
+    public function ownerCanRenamePasskey(): void
     {
         $this->confirmPassword();
 
@@ -247,7 +265,8 @@ final class PasskeyManagerFormTest extends TestCase
      * Wie beim Löschen: Auch ein inzwischen anderswo angelegter Passkey gehört
      * nach dem Speichern in die Liste.
      */
-    public function testRenamePasskeyRefreshesPasskeyList(): void
+    #[Test]
+    public function renamePasskeyRefreshesPasskeyList(): void
     {
         $this->confirmPassword();
 
@@ -267,7 +286,8 @@ final class PasskeyManagerFormTest extends TestCase
             ->assertSet('passkeys.0.id', $added->id);
     }
 
-    public function testRenamePasskeyTrimsWhitespace(): void
+    #[Test]
+    public function renamePasskeyTrimsWhitespace(): void
     {
         $this->confirmPassword();
 
@@ -283,7 +303,8 @@ final class PasskeyManagerFormTest extends TestCase
         $this->assertSame('Mein YubiKey', $passkey->fresh()?->name);
     }
 
-    public function testRenamePasskeyRejectsEmptyName(): void
+    #[Test]
+    public function renamePasskeyRejectsEmptyName(): void
     {
         $this->confirmPassword();
 
@@ -304,7 +325,8 @@ final class PasskeyManagerFormTest extends TestCase
      * Der Fehler aus dem letzten Versuch soll nicht unter dem Feld stehen
      * bleiben, während der nächste Klick die Bestätigung abfragt.
      */
-    public function testStartingAConfirmationClearsEarlierErrors(): void
+    #[Test]
+    public function startingAConfirmationClearsEarlierErrors(): void
     {
         $user = User::factory()->create();
         $passkey = PasskeyCredential::factory()->for($user)->create(['name' => 'Alt']);
@@ -328,7 +350,8 @@ final class PasskeyManagerFormTest extends TestCase
      * nicht auf den Reset des Passwortdialogs verlassen. Der Fehler zum einen
      * Passkey soll nicht unter dem Feld des nächsten stehen.
      */
-    public function testSwitchingToAnotherPasskeyClearsTheEarlierError(): void
+    #[Test]
+    public function switchingToAnotherPasskeyClearsTheEarlierError(): void
     {
         $user = User::factory()->create();
         $first = PasskeyCredential::factory()->for($user)->create();
@@ -347,7 +370,8 @@ final class PasskeyManagerFormTest extends TestCase
             ->assertHasNoErrors();
     }
 
-    public function testRenamePasskeyRejectsTooLongName(): void
+    #[Test]
+    public function renamePasskeyRejectsTooLongName(): void
     {
         $this->confirmPassword();
 
@@ -364,7 +388,8 @@ final class PasskeyManagerFormTest extends TestCase
         $this->assertSame('Alt', $passkey->fresh()?->name);
     }
 
-    public function testOtherUserCannotStartRenamingPasskey(): void
+    #[Test]
+    public function otherUserCannotStartRenamingPasskey(): void
     {
         $owner = User::factory()->create();
         $other = User::factory()->create();
@@ -376,7 +401,8 @@ final class PasskeyManagerFormTest extends TestCase
             ->assertForbidden();
     }
 
-    public function testOtherUserCannotRenamePasskey(): void
+    #[Test]
+    public function otherUserCannotRenamePasskey(): void
     {
         $this->confirmPassword();
 
@@ -394,8 +420,9 @@ final class PasskeyManagerFormTest extends TestCase
         $this->assertSame('Owner-Name', $passkey->fresh()?->name);
     }
 
+    #[Test]
     #[DataProvider('invalidPasskeyIdProvider')]
-    public function testStartRenamingAnInvalidIdEndsInNotFound(string $passkeyId): void
+    public function startRenamingAnInvalidIdEndsInNotFound(string $passkeyId): void
     {
         Livewire::actingAs(User::factory()->create())
             ->test(PasskeyManagerForm::class)
@@ -403,8 +430,9 @@ final class PasskeyManagerFormTest extends TestCase
             ->assertNotFound();
     }
 
+    #[Test]
     #[DataProvider('invalidPasskeyIdProvider')]
-    public function testRenamingAnInvalidIdEndsInNotFound(string $passkeyId): void
+    public function renamingAnInvalidIdEndsInNotFound(string $passkeyId): void
     {
         $this->confirmPassword();
 
@@ -416,8 +444,9 @@ final class PasskeyManagerFormTest extends TestCase
             ->assertNotFound();
     }
 
+    #[Test]
     #[DataProvider('invalidPasskeyIdProvider')]
-    public function testDeletingAnInvalidIdEndsInNotFound(string $passkeyId): void
+    public function deletingAnInvalidIdEndsInNotFound(string $passkeyId): void
     {
         $this->confirmPassword();
 
@@ -427,7 +456,8 @@ final class PasskeyManagerFormTest extends TestCase
             ->assertNotFound();
     }
 
-    public function testDeletePasskeyRequiresConfirmedPassword(): void
+    #[Test]
+    public function deletePasskeyRequiresConfirmedPassword(): void
     {
         $user = User::factory()->create();
         $passkey = PasskeyCredential::factory()->for($user)->create();
@@ -440,7 +470,8 @@ final class PasskeyManagerFormTest extends TestCase
         $this->assertModelExists($passkey);
     }
 
-    public function testRenamePasskeyRequiresConfirmedPassword(): void
+    #[Test]
+    public function renamePasskeyRequiresConfirmedPassword(): void
     {
         $user = User::factory()->create();
         $passkey = PasskeyCredential::factory()->for($user)->create(['name' => 'Alt']);
@@ -455,7 +486,8 @@ final class PasskeyManagerFormTest extends TestCase
         $this->assertSame('Alt', $passkey->fresh()?->name);
     }
 
-    public function testStartPasskeyRegistrationRequiresConfirmedPassword(): void
+    #[Test]
+    public function startPasskeyRegistrationRequiresConfirmedPassword(): void
     {
         $user = User::factory()->create();
 
@@ -465,7 +497,8 @@ final class PasskeyManagerFormTest extends TestCase
             ->assertForbidden();
     }
 
-    public function testStartPasskeyRegistrationReleasesTheFormWhenPasswordIsConfirmed(): void
+    #[Test]
+    public function startPasskeyRegistrationReleasesTheFormWhenPasswordIsConfirmed(): void
     {
         $user = User::factory()->create();
 
@@ -482,7 +515,8 @@ final class PasskeyManagerFormTest extends TestCase
      * Sitzung, aus der er kam, beendet ist. Die Bestätigung von vor Stunden, mit
      * der Umbenennen und Löschen auskommen, reicht dafür nicht.
      */
-    public function testAnAgedConfirmationNoLongerStartsTheRegistration(): void
+    #[Test]
+    public function anAgedConfirmationNoLongerStartsTheRegistration(): void
     {
         $user = User::factory()->create();
 
@@ -495,7 +529,8 @@ final class PasskeyManagerFormTest extends TestCase
     }
 
     /** Sonst liefe der Klick ohne Dialog in das 403 der Aktion. */
-    public function testAnAgedConfirmationReopensTheDialogBeforeTheRegistration(): void
+    #[Test]
+    public function anAgedConfirmationReopensTheDialogBeforeTheRegistration(): void
     {
         $user = User::factory()->create();
 
@@ -512,7 +547,8 @@ final class PasskeyManagerFormTest extends TestCase
      * Beide Aktionen verlangen in der Komponente eine frische Bestätigung; ein
      * roher `wire:click` überspränge den Dialog und liefe in ihr 403.
      */
-    public function testConfirmedActionsHangOnThePasswordDialog(): void
+    #[Test]
+    public function confirmedActionsHangOnThePasswordDialog(): void
     {
         $user = User::factory()->create();
         $passkey = PasskeyCredential::factory()->for($user)->create();
@@ -527,7 +563,8 @@ final class PasskeyManagerFormTest extends TestCase
      * `startRenaming()` verlangt selbst keine Bestätigung; der Dialog am
      * Einstieg holt sie ein, bevor der Name überhaupt eingetippt wird.
      */
-    public function testEnteringRenameModeHangsOnThePasswordDialog(): void
+    #[Test]
+    public function enteringRenameModeHangsOnThePasswordDialog(): void
     {
         $user = User::factory()->create();
         $passkey = PasskeyCredential::factory()->for($user)->create();
@@ -542,7 +579,8 @@ final class PasskeyManagerFormTest extends TestCase
      * Klick löscht dann sofort. Die Rückfrage muss am selben Element hängen wie
      * die Aktion, weil Livewire sie nur dort auswertet.
      */
-    public function testDeletingAsksForConfirmationBeforeItRuns(): void
+    #[Test]
+    public function deletingAsksForConfirmationBeforeItRuns(): void
     {
         $user = User::factory()->create();
         $passkey = PasskeyCredential::factory()->for($user)->create();
@@ -566,7 +604,8 @@ final class PasskeyManagerFormTest extends TestCase
      * Bestätigungsfenster dazwischen ab, endet ein roher `wire:click` im 403,
      * statt erneut nach dem Passwort zu fragen.
      */
-    public function testSavingARenameHangsOnThePasswordDialog(): void
+    #[Test]
+    public function savingARenameHangsOnThePasswordDialog(): void
     {
         $user = User::factory()->create();
         $passkey = PasskeyCredential::factory()->for($user)->create();
@@ -589,7 +628,8 @@ final class PasskeyManagerFormTest extends TestCase
      * Jeder Bereich der Profilseite platziert seinen eigenen Dialog. Fehlt er
      * im Passkey-Bereich, reagiert dort kein Button mehr auf einen Klick.
      */
-    public function testPasskeySectionRendersItsOwnPasswordDialog(): void
+    #[Test]
+    public function passkeySectionRendersItsOwnPasswordDialog(): void
     {
         $user = User::factory()->create();
 
@@ -605,7 +645,8 @@ final class PasskeyManagerFormTest extends TestCase
      * Beide Dialoge hängen an einem `confirmingPassword`, aus dem sie ohne
      * eigenen Schlüssel dieselbe DOM-`id` ableiten würden.
      */
-    public function testPasswordDialogsCarryDistinctIds(): void
+    #[Test]
+    public function passwordDialogsCarryDistinctIds(): void
     {
         $user = User::factory()->create();
 
@@ -620,7 +661,8 @@ final class PasskeyManagerFormTest extends TestCase
      * ist. Ein darin gerenderter Dialog wäre für den Nutzer unsichtbar, und
      * welcher Button ihn ausgibt, hängt vom Zustand der Liste ab.
      */
-    public function testPasswordDialogSitsOutsideTheRegistrationBlockInEveryState(): void
+    #[Test]
+    public function passwordDialogSitsOutsideTheRegistrationBlockInEveryState(): void
     {
         $user = User::factory()->create();
 
@@ -646,7 +688,8 @@ final class PasskeyManagerFormTest extends TestCase
      * Der Wortlaut bleibt draußen, geprüft wird die Argument-Position: An
      * zweiter Stelle stünde der Text als Erfolgsmeldung im Formular.
      */
-    public function testRegistrationErrorTextIsPassedAsTheFallbackArgument(): void
+    #[Test]
+    public function registrationErrorTextIsPassedAsTheFallbackArgument(): void
     {
         $user = User::factory()->create();
 
@@ -665,7 +708,8 @@ final class PasskeyManagerFormTest extends TestCase
      * Text. Fehlt die Übersetzung im x-data, zeigt die Oberfläche ihn unverändert
      * auf Englisch an — beim abgelaufenen Login das englische `Unauthenticated.`.
      */
-    public function testMiddlewareResponsesCarryTranslatedMessages(): void
+    #[Test]
+    public function middlewareResponsesCarryTranslatedMessages(): void
     {
         $user = User::factory()->create();
 
@@ -687,7 +731,8 @@ final class PasskeyManagerFormTest extends TestCase
      * sein Alpine-Zustand. Ohne diesen Listener begrüßte die Meldung eines
      * abgebrochenen Versuchs die nächste, völlig andere Bestätigung.
      */
-    public function testTheDialogClearsAStalePasskeyErrorWhenItOpens(): void
+    #[Test]
+    public function theDialogClearsAStalePasskeyErrorWhenItOpens(): void
     {
         $user = User::factory()->create();
         PasskeyCredential::factory()->for($user)->create();

@@ -8,6 +8,7 @@ use App\Models\Activity;
 use App\Models\User;
 use App\Services\User\Contracts\UserEmailVerifierContract;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
@@ -22,7 +23,8 @@ final class UserEmailVerifierTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function testVerifySetsEmailVerifiedAtAndWritesAnonymisedAuditEntry(): void
+    #[Test]
+    public function verifySetsEmailVerifiedAtAndWritesAnonymisedAuditEntry(): void
     {
         $user = User::factory()->unverified()->create();
         Activity::query()->delete();
@@ -53,7 +55,8 @@ final class UserEmailVerifierTest extends TestCase
      * Der Test fixiert dieses Verhalten als bewusste Vertragszusage,
      * damit künftige Caller wissen, wo die Idempotenz-Logik liegt.
      */
-    public function testVerifyIsUnconditionalAndOverwritesPriorTimestamp(): void
+    #[Test]
+    public function verifyIsUnconditionalAndOverwritesPriorTimestamp(): void
     {
         $originalTimestamp = now()->subMonth();
         $user = User::factory()->create(['email_verified_at' => $originalTimestamp]);
@@ -80,7 +83,8 @@ final class UserEmailVerifierTest extends TestCase
      * `CauserResolver` diesen User als Default-Causer eintragen. Dieser
      * Test fixiert die Anonymisierung gegen genau diesen Fall.
      */
-    public function testVerifyStaysAnonymousEvenWhenAuthUserIsSet(): void
+    #[Test]
+    public function verifyStaysAnonymousEvenWhenAuthUserIsSet(): void
     {
         $admin = User::factory()->create();
         $this->actingAs($admin);

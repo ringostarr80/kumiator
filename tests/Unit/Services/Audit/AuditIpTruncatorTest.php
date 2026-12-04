@@ -6,6 +6,7 @@ namespace Tests\Unit\Services\Audit;
 
 use App\Services\Audit\AuditIpTruncator;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
@@ -20,8 +21,9 @@ use Tests\TestCase;
  */
 final class AuditIpTruncatorTest extends TestCase
 {
+    #[Test]
     #[DataProvider('ipProvider')]
-    public function testTruncatesToNetwork(?string $input, ?string $expected): void
+    public function truncatesToNetwork(?string $input, ?string $expected): void
     {
         $this->assertSame($expected, AuditIpTruncator::truncate($input));
     }

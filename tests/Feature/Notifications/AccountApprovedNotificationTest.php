@@ -6,11 +6,13 @@ namespace Tests\Feature\Notifications;
 
 use App\Models\User;
 use App\Notifications\AccountApprovedNotification;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 final class AccountApprovedNotificationTest extends TestCase
 {
-    public function testMailLeadsToTheLoginWithoutUsingTheStoredName(): void
+    #[Test]
+    public function mailLeadsToTheLoginWithoutUsingTheStoredName(): void
     {
         $user = User::factory()->make(['name' => 'Erika']);
 

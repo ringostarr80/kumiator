@@ -6,6 +6,7 @@ namespace Tests\Unit\Views;
 
 use Illuminate\Support\Facades\File;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\BladeViews;
 use Tests\TestCase;
 
@@ -36,7 +37,8 @@ final class HoverBackgroundsHaveTouchCounterpartTest extends TestCase
         'peer-hover' => 'peer-active',
     ];
 
-    public function testHoverBackgroundsHaveTouchCounterpart(): void
+    #[Test]
+    public function hoverBackgroundsHaveTouchCounterpart(): void
     {
         $this->assertSame(
             [],
@@ -50,8 +52,9 @@ final class HoverBackgroundsHaveTouchCounterpartTest extends TestCase
      * Bliebe die Prüfung beim wörtlichen `hover`, ginge eine Fläche, die erst beim Überfahren der
      * Gruppe oder des Nachbarn erscheint, ungeprüft durch.
      */
+    #[Test]
     #[DataProvider('hoverVariants')]
-    public function testEveryHoverVariantNeedsItsOwnTouchCounterpart(string $hover, string $touch): void
+    public function everyHoverVariantNeedsItsOwnTouchCounterpart(string $hover, string $touch): void
     {
         $hovered = $hover . ':bg-gray-700';
         $tapped = $touch . ':bg-gray-700';
@@ -64,7 +67,8 @@ final class HoverBackgroundsHaveTouchCounterpartTest extends TestCase
      * `bg-cover` und Verwandte teilen den Anfang mit den Flächenfarben, färben aber nichts ein — ein
      * Gegenstück für den Tap einzufordern verlangte etwas, das dort nichts zu zeigen hätte.
      */
-    public function testBackgroundUtilitiesWithoutAColorStayOut(): void
+    #[Test]
+    public function backgroundUtilitiesWithoutAColorStayOut(): void
     {
         $this->assertSame([], $this->violationsFor('hover:bg-cover hover:bg-clip-text hover:bg-linear-to-r'));
     }

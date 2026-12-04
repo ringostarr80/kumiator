@@ -13,6 +13,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\PendingCommand;
 use Laravel\Fortify\Actions\EnableTwoFactorAuthentication;
 use Laravel\Fortify\Contracts\TwoFactorAuthenticationProvider;
+use PHPUnit\Framework\Attributes\Test;
 use PragmaRX\Google2FA\Google2FA;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
@@ -38,7 +39,8 @@ final class EnableTwoFactorCommandTest extends TestCase
         '█' => [0, 0],
     ];
 
-    public function testTwoFactorCanBeEnabled(): void
+    #[Test]
+    public function twoFactorCanBeEnabled(): void
     {
         $this->bindFixedSecretProvider();
         $validCode = $this->generateValidCode(self::TEST_SECRET);
@@ -76,7 +78,8 @@ final class EnableTwoFactorCommandTest extends TestCase
         $this->assertAuthEventLogged($user, '2fa_confirmed');
     }
 
-    public function testSecretAndQrCodeAreDisplayed(): void
+    #[Test]
+    public function secretAndQrCodeAreDisplayed(): void
     {
         $this->bindFixedSecretProvider();
         $validCode = $this->generateValidCode(self::TEST_SECRET);
@@ -103,7 +106,8 @@ final class EnableTwoFactorCommandTest extends TestCase
      * Zu sehen bekommt der Admin die Codes nur hier. Fehlen sie in der Ausgabe, kann er sie
      * nicht weitergeben.
      */
-    public function testRecoveryCodesAreDisplayed(): void
+    #[Test]
+    public function recoveryCodesAreDisplayed(): void
     {
         $this->bindFixedSecretProvider();
 
@@ -130,7 +134,8 @@ final class EnableTwoFactorCommandTest extends TestCase
      * Die Authenticator-App liest das Secret aus diesem Code. Finden kann ein Scanner ihn nur mit
      * hellem Rand.
      */
-    public function testQrCodeShowsTheTotpUrl(): void
+    #[Test]
+    public function qrCodeShowsTheTotpUrl(): void
     {
         $this->bindFixedSecretProvider();
 
@@ -172,7 +177,8 @@ final class EnableTwoFactorCommandTest extends TestCase
      * Ohne Leerzeile läse sich die Überschrift des nächsten Blocks wie eine weitere Zeile des
      * vorigen.
      */
-    public function testBlocksAreSeparatedByBlankLines(): void
+    #[Test]
+    public function blocksAreSeparatedByBlankLines(): void
     {
         $this->bindFixedSecretProvider();
 
@@ -194,7 +200,8 @@ final class EnableTwoFactorCommandTest extends TestCase
      * Das Secret einer im Profil begonnenen, nie bestätigten Einrichtung hat der Browser schon
      * angezeigt. Gelten soll nur das Secret, das der Admin weitergibt.
      */
-    public function testSetupStartedInTheProfileGetsANewSecret(): void
+    #[Test]
+    public function setupStartedInTheProfileGetsANewSecret(): void
     {
         $user = User::factory()->create([
             'name' => self::TEST_NAME,
@@ -218,7 +225,8 @@ final class EnableTwoFactorCommandTest extends TestCase
             ->run();
     }
 
-    public function testInvalidCodeFailsAndCleansUp(): void
+    #[Test]
+    public function invalidCodeFailsAndCleansUp(): void
     {
         User::factory()->create([
             'name' => self::TEST_NAME,
@@ -251,7 +259,8 @@ final class EnableTwoFactorCommandTest extends TestCase
         $this->assertAuthEventNotLogged($user, '2fa_confirmed');
     }
 
-    public function testAlreadyEnabledTwoFactorShowsWarning(): void
+    #[Test]
+    public function alreadyEnabledTwoFactorShowsWarning(): void
     {
         $user = User::factory()->create([
             'name' => self::TEST_NAME,
@@ -277,7 +286,8 @@ final class EnableTwoFactorCommandTest extends TestCase
             ->run();
     }
 
-    public function testEnableTwoFactorForNonExistentUserFails(): void
+    #[Test]
+    public function enableTwoFactorForNonExistentUserFails(): void
     {
         $command = $this->artisan('user:enable-2fa');
         $this->assertInstanceOf(PendingCommand::class, $command);
@@ -291,7 +301,8 @@ final class EnableTwoFactorCommandTest extends TestCase
             ->run();
     }
 
-    public function testTitleIsUnderlined(): void
+    #[Test]
+    public function titleIsUnderlined(): void
     {
         // Unter `de`, weil deutsche Titel Umlaute tragen können: An ihnen zählte
         // `strlen` Bytes statt Zeichen, und die Linie geriete zu lang.

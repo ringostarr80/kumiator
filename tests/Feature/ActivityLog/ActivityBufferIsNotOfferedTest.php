@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\ActivityLog;
 
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
@@ -21,7 +22,8 @@ final class ActivityBufferIsNotOfferedTest extends TestCase
      * die ganze Kette — publizierte Datei, Spaties `mergeConfigFrom()` und dessen
      * flaches `array_merge`, das den Vendor-Default nachliefert, wo wir schweigen.
      */
-    public function testActivityBufferCannotBeEnabledByEnvironmentVariable(): void
+    #[Test]
+    public function activityBufferCannotBeEnabledByEnvironmentVariable(): void
     {
         putenv('ACTIVITYLOG_BUFFER_ENABLED=true');
 

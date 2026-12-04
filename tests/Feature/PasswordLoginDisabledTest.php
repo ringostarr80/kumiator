@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\ConfirmsPassword;
 use Tests\TestCase;
 
@@ -33,7 +34,8 @@ final class PasswordLoginDisabledTest extends TestCase
     private const string LOGIN_URL_PATH = '/login';
     private const string PASSWORD = 'password';
 
-    public function testCorrectCredentialsNoLongerAuthenticate(): void
+    #[Test]
+    public function correctCredentialsNoLongerAuthenticate(): void
     {
         $user = User::factory()->create(['password_login_disabled_at' => now()]);
 
@@ -45,7 +47,8 @@ final class PasswordLoginDisabledTest extends TestCase
         $this->assertGuest();
     }
 
-    public function testCorrectCredentialsStillAuthenticateWithoutTheSwitch(): void
+    #[Test]
+    public function correctCredentialsStillAuthenticateWithoutTheSwitch(): void
     {
         $user = User::factory()->create();
 
@@ -61,7 +64,8 @@ final class PasswordLoginDisabledTest extends TestCase
      * Der Eintrag ist ein Warnsignal, kein Rauschen: Wer hier auftaucht, kennt
      * ein gültiges Passwort zu einem Konto, das sich damit nicht anmelden kann.
      */
-    public function testRejectedLoginIsAuditedWithItsOwnEvent(): void
+    #[Test]
+    public function rejectedLoginIsAuditedWithItsOwnEvent(): void
     {
         $user = User::factory()->create(['password_login_disabled_at' => now()]);
         Activity::query()->delete();
@@ -86,7 +90,8 @@ final class PasswordLoginDisabledTest extends TestCase
         $this->assertArrayHasKey('email_hash', $properties);
     }
 
-    public function testRejectedLoginDoesNotAlsoCountAsAGenericFailure(): void
+    #[Test]
+    public function rejectedLoginDoesNotAlsoCountAsAGenericFailure(): void
     {
         $user = User::factory()->create(['password_login_disabled_at' => now()]);
         Activity::query()->delete();
@@ -103,7 +108,8 @@ final class PasswordLoginDisabledTest extends TestCase
      * Ein falsches Passwort darf weiterhin als generischer Fehlversuch zählen —
      * sonst verschluckte der Marker den Brute-Force-Trail solcher Konten.
      */
-    public function testWrongCredentialsStillCountAsAGenericFailure(): void
+    #[Test]
+    public function wrongCredentialsStillCountAsAGenericFailure(): void
     {
         $user = User::factory()->create(['password_login_disabled_at' => now()]);
         Activity::query()->delete();
@@ -122,7 +128,8 @@ final class PasswordLoginDisabledTest extends TestCase
      * ein 500er machte die Verfügbarkeit des Audit-Logs nach außen sichtbar und
      * verriete nebenbei, dass es dieses Konto gibt.
      */
-    public function testTheRejectionSurvivesAFailingAuditWrite(): void
+    #[Test]
+    public function theRejectionSurvivesAFailingAuditWrite(): void
     {
         Exceptions::fake();
 
@@ -141,7 +148,8 @@ final class PasswordLoginDisabledTest extends TestCase
         Exceptions::assertReported(QueryException::class);
     }
 
-    public function testResetLinkIsNotSent(): void
+    #[Test]
+    public function resetLinkIsNotSent(): void
     {
         Notification::fake();
 
@@ -152,7 +160,8 @@ final class PasswordLoginDisabledTest extends TestCase
         Notification::assertNothingSent();
     }
 
-    public function testResetLinkIsStillSentWithoutTheSwitch(): void
+    #[Test]
+    public function resetLinkIsStillSentWithoutTheSwitch(): void
     {
         Notification::fake();
 
@@ -167,7 +176,8 @@ final class PasswordLoginDisabledTest extends TestCase
      * Die Antwort muss dieselbe bleiben: Wiche sie ab, verriete sie einem
      * Unbeteiligten, dass zu dieser Adresse ein Konto mit Passkey existiert.
      */
-    public function testTheRequestAnswersTheSameAsForAnyOtherAccount(): void
+    #[Test]
+    public function theRequestAnswersTheSameAsForAnyOtherAccount(): void
     {
         Notification::fake();
 
@@ -182,7 +192,8 @@ final class PasswordLoginDisabledTest extends TestCase
         $regularResponse->assertSessionHas('status', __('passwords.sent'));
     }
 
-    public function testTheSuppressedSendIsVisibleInTheAuditTrail(): void
+    #[Test]
+    public function theSuppressedSendIsVisibleInTheAuditTrail(): void
     {
         Notification::fake();
 
@@ -205,7 +216,8 @@ final class PasswordLoginDisabledTest extends TestCase
      * Löste er ein, taugte das gesetzte Passwort zwar nicht zur Anmeldung, wohl
      * aber zur Passwortbestätigung — und damit zur Passkey-Verwaltung.
      */
-    public function testAStaleResetTokenCannotSetANewPassword(): void
+    #[Test]
+    public function aStaleResetTokenCannotSetANewPassword(): void
     {
         $user = User::factory()->create();
         $token = Password::broker()->createToken($user);
@@ -230,7 +242,8 @@ final class PasswordLoginDisabledTest extends TestCase
      * Guards verlässt den Callback vorher. Der abgewehrte Link bliebe damit
      * scharf und griffe, sobald der Passwort-Login wieder offen steht.
      */
-    public function testARefusedResetTokenIsSpentAnyway(): void
+    #[Test]
+    public function aRefusedResetTokenIsSpentAnyway(): void
     {
         $user = User::factory()->create(['password_login_disabled_at' => now()]);
 
@@ -253,7 +266,8 @@ final class PasswordLoginDisabledTest extends TestCase
         $this->assertFalse(Hash::check('brand-new-password', $user->password));
     }
 
-    public function testTheResetActionRefusesDisabledAccounts(): void
+    #[Test]
+    public function theResetActionRefusesDisabledAccounts(): void
     {
         $user = User::factory()->create(['password_login_disabled_at' => now()]);
 
@@ -267,7 +281,8 @@ final class PasswordLoginDisabledTest extends TestCase
      * stärkere Signal als ein bloß gekanntes Passwort, das der Login-Pfad
      * bereits festhält. Ohne den Eintrag endete der Trail bei der Anforderung.
      */
-    public function testTheRefusedResetIsAudited(): void
+    #[Test]
+    public function theRefusedResetIsAudited(): void
     {
         $user = User::factory()->create(['password_login_disabled_at' => now()]);
         Activity::query()->delete();
@@ -296,7 +311,8 @@ final class PasswordLoginDisabledTest extends TestCase
      * vorgeschaltete Regel an der Sperre vorbei — das abgeschaltete Passwort
      * setzte sich damit selbst neu.
      */
-    public function testTheAccountPasswordCannotBeChangedWithIt(): void
+    #[Test]
+    public function theAccountPasswordCannotBeChangedWithIt(): void
     {
         $this->actingAs($user = User::factory()->create(['password_login_disabled_at' => now()]));
 
@@ -317,7 +333,8 @@ final class PasswordLoginDisabledTest extends TestCase
      * Passwort, und ein bestätigter Wechsel legte die Kontoadresse — und damit
      * den Reset-Weg — in fremde Hand.
      */
-    public function testTheEmailChangeCannotBeAuthorizedWithIt(): void
+    #[Test]
+    public function theEmailChangeCannotBeAuthorizedWithIt(): void
     {
         Notification::fake();
         $this->actingAs($user = User::factory()->create([
@@ -340,7 +357,8 @@ final class PasswordLoginDisabledTest extends TestCase
      * `password_login_enabled`-Regel steht hinter `current_password`, der Eintrag
      * belegt also ein gültiges Passwort.
      */
-    public function testTheBlockedPasswordChangeIsAuditedWithItsOwnReason(): void
+    #[Test]
+    public function theBlockedPasswordChangeIsAuditedWithItsOwnReason(): void
     {
         $this->actingAs(User::factory()->create(['password_login_disabled_at' => now()]));
         Activity::query()->delete();
@@ -357,7 +375,8 @@ final class PasswordLoginDisabledTest extends TestCase
         $this->assertSame('password_login_disabled', $activity->properties?->get('failure_reason'));
     }
 
-    public function testTheBlockedEmailChangeIsAuditedWithItsOwnReason(): void
+    #[Test]
+    public function theBlockedEmailChangeIsAuditedWithItsOwnReason(): void
     {
         Notification::fake();
         $this->actingAs($user = User::factory()->create([
@@ -383,7 +402,8 @@ final class PasswordLoginDisabledTest extends TestCase
      * `current_password`, verschluckte `bail` das Mismatch-Signal genau an den
      * Konten, an denen es am meisten zählt.
      */
-    public function testAWrongPasswordIsStillAuditedAsAMismatch(): void
+    #[Test]
+    public function aWrongPasswordIsStillAuditedAsAMismatch(): void
     {
         $this->actingAs(User::factory()->create(['password_login_disabled_at' => now()]));
         Activity::query()->delete();
@@ -406,7 +426,8 @@ final class PasswordLoginDisabledTest extends TestCase
      * Getragen wird der Wechsel von der bestätigten Sitzung; das danebenstehende
      * Feld darf ihn weder aufhalten noch seinen Inhaber als Angreifer ausweisen.
      */
-    public function testTheEmailChangeAcceptsTheConfirmedSessionDespiteAStalePassword(): void
+    #[Test]
+    public function theEmailChangeAcceptsTheConfirmedSessionDespiteAStalePassword(): void
     {
         Notification::fake();
         $this->actingAs($user = User::factory()->create([

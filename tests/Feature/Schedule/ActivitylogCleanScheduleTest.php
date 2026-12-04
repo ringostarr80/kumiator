@@ -9,6 +9,7 @@ use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Str;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
@@ -22,7 +23,8 @@ final class ActivitylogCleanScheduleTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function testScheduledCleanCommandsRunUnconfirmedInProduction(): void
+    #[Test]
+    public function scheduledCleanCommandsRunUnconfirmedInProduction(): void
     {
         $this->app->detectEnvironment(static fn (): string => 'production');
 

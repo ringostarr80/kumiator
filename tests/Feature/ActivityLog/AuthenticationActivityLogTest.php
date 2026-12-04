@@ -34,6 +34,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Laravel\Fortify\Events\PasswordUpdatedViaController;
 use Livewire\Livewire;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
@@ -56,7 +57,8 @@ final class AuthenticationActivityLogTest extends TestCase
     private const string CLIENT_IP = '203.0.113.7';
     private const string USER_AGENT = 'Mozilla/5.0 (TestAgent)';
 
-    public function testSuccessfulPasswordLoginIsLogged(): void
+    #[Test]
+    public function successfulPasswordLoginIsLogged(): void
     {
         $user = User::factory()->create();
         Activity::query()->delete();
@@ -93,7 +95,8 @@ final class AuthenticationActivityLogTest extends TestCase
      * `viaRemember()` ist Guard-interner Zustand, den ausschließlich der
      * Recaller-Pfad setzt.
      */
-    public function testRememberMeRestoreIsLoggedAsRememberLogin(): void
+    #[Test]
+    public function rememberMeRestoreIsLoggedAsRememberLogin(): void
     {
         $user = User::factory()->create(['remember_token' => Str::random(60)]);
         Activity::query()->delete();
@@ -132,7 +135,8 @@ final class AuthenticationActivityLogTest extends TestCase
         );
     }
 
-    public function testPasskeyLoginIsNotDoubleLogged(): void
+    #[Test]
+    public function passkeyLoginIsNotDoubleLogged(): void
     {
         $user = User::factory()->create();
         Activity::query()->delete();
@@ -164,7 +168,8 @@ final class AuthenticationActivityLogTest extends TestCase
      * verlässt früh und schreibt nichts, statt einen halbvollständigen
      * Eintrag zu produzieren.
      */
-    public function testLoginWithNonEloquentAuthenticatableIsSilentlySkipped(): void
+    #[Test]
+    public function loginWithNonEloquentAuthenticatableIsSilentlySkipped(): void
     {
         Activity::query()->delete();
 
@@ -177,7 +182,8 @@ final class AuthenticationActivityLogTest extends TestCase
         );
     }
 
-    public function testLogoutWithNonEloquentAuthenticatableIsSilentlySkipped(): void
+    #[Test]
+    public function logoutWithNonEloquentAuthenticatableIsSilentlySkipped(): void
     {
         Activity::query()->delete();
 
@@ -195,7 +201,8 @@ final class AuthenticationActivityLogTest extends TestCase
      * sonst hätten alle solche Versuche denselben Hash (`sha256("")`-
      * äquivalent), was forensisch wertlos und zugleich irreführend wäre.
      */
-    public function testFailedLoginWithWhitespaceOnlyEmailOmitsEmailHash(): void
+    #[Test]
+    public function failedLoginWithWhitespaceOnlyEmailOmitsEmailHash(): void
     {
         Activity::query()->delete();
 
@@ -212,7 +219,8 @@ final class AuthenticationActivityLogTest extends TestCase
         $this->assertArrayNotHasKey('email_hash', $properties);
     }
 
-    public function testLogoutIsLogged(): void
+    #[Test]
+    public function logoutIsLogged(): void
     {
         $user = User::factory()->create();
         Activity::query()->delete();
@@ -247,7 +255,8 @@ final class AuthenticationActivityLogTest extends TestCase
      * ORIGINAL Auth-Instanz mit `exists === true`. Eine in-memory-Prüfung
      * würde hier durchrutschen — der Listener muss gegen die DB prüfen.
      */
-    public function testLogoutOfAlreadyDeletedUserIsNotLogged(): void
+    #[Test]
+    public function logoutOfAlreadyDeletedUserIsNotLogged(): void
     {
         $original = User::factory()->create();
         $original->fresh()?->forceDelete();
@@ -262,7 +271,8 @@ final class AuthenticationActivityLogTest extends TestCase
         );
     }
 
-    public function testFailedLoginStoresOnlyEmailHashNotPlaintext(): void
+    #[Test]
+    public function failedLoginStoresOnlyEmailHashNotPlaintext(): void
     {
         Activity::query()->delete();
 
@@ -294,7 +304,8 @@ final class AuthenticationActivityLogTest extends TestCase
         $this->assertStringNotContainsString($email, json_encode($activity->toArray(), JSON_THROW_ON_ERROR));
     }
 
-    public function testFailedLoginWithoutEmailCredentialOmitsEmailHash(): void
+    #[Test]
+    public function failedLoginWithoutEmailCredentialOmitsEmailHash(): void
     {
         Activity::query()->delete();
 
@@ -317,7 +328,8 @@ final class AuthenticationActivityLogTest extends TestCase
      * wird. DSGVO-Datenminimierung — die VOLLE Host-IP darf nirgends im Eintrag
      * stehen, nur das Netz (siehe `AuditIpTruncator`).
      */
-    public function testFailedLoginStoresTruncatedIpAndUserAgent(): void
+    #[Test]
+    public function failedLoginStoresTruncatedIpAndUserAgent(): void
     {
         Activity::query()->delete();
 
@@ -352,7 +364,8 @@ final class AuthenticationActivityLogTest extends TestCase
      * und würde ungekürzt die langlebig aufbewahrte Forensik-Tabelle aufblähen.
      * Übergroße Header werden daher hart auf 255 Zeichen gekappt.
      */
-    public function testFailedLoginTruncatesOverlongUserAgent(): void
+    #[Test]
+    public function failedLoginTruncatesOverlongUserAgent(): void
     {
         Activity::query()->delete();
 
@@ -386,7 +399,8 @@ final class AuthenticationActivityLogTest extends TestCase
      * Audit-Log heraushalten. Guard für die von allen anonymen Pfaden geteilte
      * Bereinigung in `AuditForensicProperties`.
      */
-    public function testFailedLoginSanitizesInvalidUtf8UserAgent(): void
+    #[Test]
+    public function failedLoginSanitizesInvalidUtf8UserAgent(): void
     {
         Activity::query()->delete();
 
@@ -426,7 +440,8 @@ final class AuthenticationActivityLogTest extends TestCase
      * Ohne Request-IP (z. B. CLI-Auth-Versuch) darf weder `ip` noch
      * `user_agent` entstehen — statt eines wertlosen Platzhalters.
      */
-    public function testFailedLoginWithoutRequestIpOmitsForensicProperties(): void
+    #[Test]
+    public function failedLoginWithoutRequestIpOmitsForensicProperties(): void
     {
         Activity::query()->delete();
 
@@ -460,7 +475,8 @@ final class AuthenticationActivityLogTest extends TestCase
      *     zwei verschiedenen fachlichen Events doppelt gezählt
      *   - User bleibt ausgeloggt
      */
-    public function testUnapprovedPasswordLoginIsLoggedAsUnapprovedAndSuppressesLoginFailed(): void
+    #[Test]
+    public function unapprovedPasswordLoginIsLoggedAsUnapprovedAndSuppressesLoginFailed(): void
     {
         $user = User::factory()->unapproved()->create([
             'email' => self::UNAPPROVED_EMAIL,
@@ -515,7 +531,8 @@ final class AuthenticationActivityLogTest extends TestCase
      * ablesen, ob ein Account existiert UND dessen Status erraten. Erst nach
      * erfolgreichem Hash-Check ist der `login_unapproved`-Pfad zulässig.
      */
-    public function testWrongPasswordOnUnapprovedAccountFallsBackToGenericLoginFailed(): void
+    #[Test]
+    public function wrongPasswordOnUnapprovedAccountFallsBackToGenericLoginFailed(): void
     {
         User::factory()->unapproved()->create([
             'email' => self::UNAPPROVED_EMAIL,
@@ -553,7 +570,8 @@ final class AuthenticationActivityLogTest extends TestCase
      * vor dem 401 aufruft) und prüfen, dass der Eintrag mit Causer/Subject
      * und gehashter Email entsteht.
      */
-    public function testUnapprovedPasskeyLoginIsLoggedWithCauserAndEmailHash(): void
+    #[Test]
+    public function unapprovedPasskeyLoginIsLoggedWithCauserAndEmailHash(): void
     {
         $user = User::factory()->unapproved()->create([
             'email' => 'passkey-unapproved@example.com',
@@ -589,7 +607,8 @@ final class AuthenticationActivityLogTest extends TestCase
      * sein, sonst verschluckte er in einem wiederverwendeten Container (z. B.
      * zwei Login-Versuche in einer Methode) den nächsten echten `login_failed`.
      */
-    public function testDisabledPasswordLoginMarkerIsConsumedSoTheNextFailedStillLogs(): void
+    #[Test]
+    public function disabledPasswordLoginMarkerIsConsumedSoTheNextFailedStillLogs(): void
     {
         Activity::query()->delete();
 
@@ -614,7 +633,8 @@ final class AuthenticationActivityLogTest extends TestCase
      * echte `login_failed`-Einträge. Als Singleton gebunden überlebte er den
      * Reset.
      */
-    public function testDisabledPasswordLoginMarkerDoesNotSurviveScopeFlush(): void
+    #[Test]
+    public function disabledPasswordLoginMarkerDoesNotSurviveScopeFlush(): void
     {
         app(DisabledPasswordLoginContextContract::class)->markActive();
 
@@ -623,7 +643,8 @@ final class AuthenticationActivityLogTest extends TestCase
         $this->assertFalse(app(DisabledPasswordLoginContextContract::class)->isActive());
     }
 
-    public function testLockoutIsLogged(): void
+    #[Test]
+    public function lockoutIsLogged(): void
     {
         Activity::query()->delete();
 
@@ -649,7 +670,8 @@ final class AuthenticationActivityLogTest extends TestCase
         $this->assertArrayNotHasKey('email', $properties);
     }
 
-    public function testLockoutWithoutEmailInputOmitsEmailHash(): void
+    #[Test]
+    public function lockoutWithoutEmailInputOmitsEmailHash(): void
     {
         Activity::query()->delete();
 
@@ -671,7 +693,8 @@ final class AuthenticationActivityLogTest extends TestCase
      * Forensik beim Lockout (#3): gekürzte IPv6 (`/64`) + User-Agent aus dem
      * Event-Request. Die volle Host-Adresse darf nicht im Eintrag stehen.
      */
-    public function testLockoutStoresTruncatedIpAndUserAgent(): void
+    #[Test]
+    public function lockoutStoresTruncatedIpAndUserAgent(): void
     {
         Activity::query()->delete();
 
@@ -700,7 +723,8 @@ final class AuthenticationActivityLogTest extends TestCase
         );
     }
 
-    public function testPasswordUpdatedViaControllerIsLogged(): void
+    #[Test]
+    public function passwordUpdatedViaControllerIsLogged(): void
     {
         $user = User::factory()->create();
         Activity::query()->delete();
@@ -719,7 +743,8 @@ final class AuthenticationActivityLogTest extends TestCase
         $this->assertSame($user->getKey(), $activity->subject_id);
     }
 
-    public function testPasswordResetIsLogged(): void
+    #[Test]
+    public function passwordResetIsLogged(): void
     {
         $user = User::factory()->create();
         Activity::query()->delete();
@@ -738,7 +763,8 @@ final class AuthenticationActivityLogTest extends TestCase
         $this->assertSame($user->getKey(), $activity->subject_id);
     }
 
-    public function testPasswordResetLinkRequestIsLogged(): void
+    #[Test]
+    public function passwordResetLinkRequestIsLogged(): void
     {
         $user = User::factory()->create();
         Activity::query()->delete();
@@ -786,7 +812,8 @@ final class AuthenticationActivityLogTest extends TestCase
      * statt einen subjektlosen Eintrag zu schreiben (Symmetrie zu den
      * `Login`/`Logout`-Skip-Tests).
      */
-    public function testPasswordResetLinkRequestForNonEloquentUserIsSkipped(): void
+    #[Test]
+    public function passwordResetLinkRequestForNonEloquentUserIsSkipped(): void
     {
         Activity::query()->delete();
 
@@ -813,7 +840,8 @@ final class AuthenticationActivityLogTest extends TestCase
         );
     }
 
-    public function testEmailVerifiedIsLogged(): void
+    #[Test]
+    public function emailVerifiedIsLogged(): void
     {
         $user = User::factory()->unverified()->create();
         Activity::query()->delete();
@@ -844,7 +872,8 @@ final class AuthenticationActivityLogTest extends TestCase
      * `auth/email_verified`-Eintrag vom `LogAuthenticationActivityListener`
      * ist die einzige Quelle der Wahrheit für die Verifizierung.
      */
-    public function testEmailVerificationDoesNotProduceUserLogEntry(): void
+    #[Test]
+    public function emailVerificationDoesNotProduceUserLogEntry(): void
     {
         $user = User::factory()->unverified()->create();
         Activity::query()->delete();
@@ -874,7 +903,8 @@ final class AuthenticationActivityLogTest extends TestCase
      * sicherheitsrelevante Negativ-Garantie: bei nicht-DB-Driver darf KEIN
      * Activity-Eintrag entstehen.
      */
-    public function testLogoutOtherBrowserSessionsWithArrayDriverDoesNotLog(): void
+    #[Test]
+    public function logoutOtherBrowserSessionsWithArrayDriverDoesNotLog(): void
     {
         // Mit array-Driver liegen die Sitzungen ausserhalb der Datenbank und
         // enden nicht — daher darf auch kein Activity-Eintrag entstehen.
@@ -906,7 +936,8 @@ final class AuthenticationActivityLogTest extends TestCase
      * bewusst vom Form-Eintrag (`other_sessions_logged_out`) getrennt, damit
      * Reports beide Pfade unterscheiden können.
      */
-    public function testNativeOtherDeviceLogoutEventIsLogged(): void
+    #[Test]
+    public function nativeOtherDeviceLogoutEventIsLogged(): void
     {
         $user = User::factory()->create();
         Activity::query()->delete();
@@ -935,7 +966,8 @@ final class AuthenticationActivityLogTest extends TestCase
      * eintrifft (theoretisch möglich, z. B. exotische Custom-Guards), darf
      * der Listener keinen Eintrag schreiben — analog zu `handleLogin`.
      */
-    public function testOtherDeviceLogoutIsSkippedForNonEloquentUser(): void
+    #[Test]
+    public function otherDeviceLogoutIsSkippedForNonEloquentUser(): void
     {
         Activity::query()->delete();
 
@@ -958,7 +990,8 @@ final class AuthenticationActivityLogTest extends TestCase
      * KEIN Causer, KEIN Subject, keine personenbezogenen Properties — sonst
      * würde der Purge-Block in `DeleteUser` ihn mit erfassen.
      */
-    public function testAccountSelfDeletionWritesAnonymisedAuditEntry(): void
+    #[Test]
+    public function accountSelfDeletionWritesAnonymisedAuditEntry(): void
     {
         $user = User::factory()->create();
         Activity::query()->delete();
@@ -989,7 +1022,8 @@ final class AuthenticationActivityLogTest extends TestCase
      * jemals zu aggressiv werden (z. B. ein blindes `WHERE log_name='auth'`),
      * fiele dieser Test sofort aus.
      */
-    public function testAccountSelfDeletionAuditEntrySurvivesPurge(): void
+    #[Test]
+    public function accountSelfDeletionAuditEntrySurvivesPurge(): void
     {
         $user = User::factory()->create(['name' => 'Vor Löschung']);
         $user->updateOrFail(['name' => 'Nach Umbenennung']);
@@ -1028,7 +1062,8 @@ final class AuthenticationActivityLogTest extends TestCase
      * der Audit-Insert, darf das den abgeschlossenen Login nicht als 500
      * verkleiden — der Nutzer sähe einen Fehler, obwohl er angemeldet ist.
      */
-    public function testPasswordLoginSurvivesFailingAuditWrite(): void
+    #[Test]
+    public function passwordLoginSurvivesFailingAuditWrite(): void
     {
         Exceptions::fake();
 
@@ -1052,7 +1087,8 @@ final class AuthenticationActivityLogTest extends TestCase
      * Meldung sehen wie sonst — ein 500er würde die Verfügbarkeit des
      * Audit-Logs nach außen sichtbar machen.
      */
-    public function testUnapprovedLoginRejectionSurvivesFailingAuditWrite(): void
+    #[Test]
+    public function unapprovedLoginRejectionSurvivesFailingAuditWrite(): void
     {
         Exceptions::fake();
 
@@ -1071,7 +1107,8 @@ final class AuthenticationActivityLogTest extends TestCase
         Exceptions::assertReported(QueryException::class);
     }
 
-    public function testPasswordUpdateWithNonEloquentAuthenticatableIsSilentlySkipped(): void
+    #[Test]
+    public function passwordUpdateWithNonEloquentAuthenticatableIsSilentlySkipped(): void
     {
         Activity::query()->delete();
 

@@ -8,6 +8,7 @@ use App\Models\Activity;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\SeedsPendingEmailChange;
 use Tests\TestCase;
 
@@ -16,7 +17,8 @@ final class ConfirmEmailChangeControllerTest extends TestCase
     use RefreshDatabase;
     use SeedsPendingEmailChange;
 
-    public function testGetShowsLandingPageWithoutSideEffects(): void
+    #[Test]
+    public function getShowsLandingPageWithoutSideEffects(): void
     {
         // Mail-Scanner/Antiviren-Prefetch feuert GET-Requests: Die Landingpage
         // rendert deshalb ohne Token-Lookup nur den Bestätigen-Button — erst
@@ -37,7 +39,8 @@ final class ConfirmEmailChangeControllerTest extends TestCase
         $this->assertSame(0, Activity::query()->count());
     }
 
-    public function testValidTokenSwapsEmailAndShowsConfirmedView(): void
+    #[Test]
+    public function validTokenSwapsEmailAndShowsConfirmedView(): void
     {
         $user = User::factory()->create(['email' => 'alt@example.com']);
         $tokens = $this->seedPendingChange($user, 'neu@example.com');
@@ -53,7 +56,8 @@ final class ConfirmEmailChangeControllerTest extends TestCase
         $this->assertNull($refreshed->pending_email);
     }
 
-    public function testExpiredTokenShowsExpiredView(): void
+    #[Test]
+    public function expiredTokenShowsExpiredView(): void
     {
         $user = User::factory()->create(['email' => 'alt@example.com']);
         $tokens = $this->seedPendingChange($user, 'neu@example.com', Carbon::now()->subHours(2));
@@ -66,7 +70,8 @@ final class ConfirmEmailChangeControllerTest extends TestCase
         $this->assertSame('alt@example.com', $user->fresh()?->email);
     }
 
-    public function testUnknownTokenShowsInvalidView(): void
+    #[Test]
+    public function unknownTokenShowsInvalidView(): void
     {
         $response = $this->post(route('email.change.confirm.perform', ['token' => str_repeat('0', 64)]));
 
@@ -74,7 +79,8 @@ final class ConfirmEmailChangeControllerTest extends TestCase
         $response->assertSeeText(__('app.email_change_invalid_message'));
     }
 
-    public function testConfirmEndpointIsRateLimited(): void
+    #[Test]
+    public function confirmEndpointIsRateLimited(): void
     {
         $url = route('email.change.confirm.perform', ['token' => str_repeat('0', 64)]);
 
@@ -85,7 +91,8 @@ final class ConfirmEmailChangeControllerTest extends TestCase
         $this->post($url)->assertTooManyRequests();
     }
 
-    public function testConflictShowsConflictViewAndClearsPending(): void
+    #[Test]
+    public function conflictShowsConflictViewAndClearsPending(): void
     {
         User::factory()->create(['email' => 'belegt@example.com']);
         $user = User::factory()->create(['email' => 'alt@example.com']);
@@ -101,7 +108,8 @@ final class ConfirmEmailChangeControllerTest extends TestCase
         $this->assertNull($refreshed->pending_email);
     }
 
-    public function testTrashedUserShowsInvalidViewToAvoidExistenceLeak(): void
+    #[Test]
+    public function trashedUserShowsInvalidViewToAvoidExistenceLeak(): void
     {
         $user = User::factory()->create();
         $tokens = $this->seedPendingChange($user, 'neu@example.com');
@@ -115,7 +123,8 @@ final class ConfirmEmailChangeControllerTest extends TestCase
         $response->assertSeeText(__('app.email_change_invalid_message'));
     }
 
-    public function testSecondSubmitOnSameTokenLandsInInvalidView(): void
+    #[Test]
+    public function secondSubmitOnSameTokenLandsInInvalidView(): void
     {
         // Doppel-Submit (Doppelklick auf den Button, Browser-Resubmit): der
         // erste POST gewinnt, der zweite findet die `pending_email*`-Felder
@@ -135,7 +144,8 @@ final class ConfirmEmailChangeControllerTest extends TestCase
         $this->assertSame('neu@example.com', $user->fresh()?->email);
     }
 
-    public function testNoConfirmAuditOnUnknownToken(): void
+    #[Test]
+    public function noConfirmAuditOnUnknownToken(): void
     {
         Activity::query()->delete();
 
@@ -144,7 +154,8 @@ final class ConfirmEmailChangeControllerTest extends TestCase
         $this->assertSame(0, Activity::query()->where('event', 'email_changed')->count());
     }
 
-    public function testCancelTokenIsRejectedOnConfirmEndpoint(): void
+    #[Test]
+    public function cancelTokenIsRejectedOnConfirmEndpoint(): void
     {
         // Wer nur die Hinweis-Mail an die ALTE Adresse einsehen kann
         // (Mailbox-Zugriff, Link-Scanner-Logs), darf damit nicht bestätigen

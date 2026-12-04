@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Views;
 
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
@@ -25,7 +26,8 @@ final class PublishedPaginationViewTracksTemplateTest extends TestCase
 
     private const BASELINE = __DIR__ . '/fixtures/livewire-pagination-tailwind.blade.php';
 
-    public function testTemplateIsUnchanged(): void
+    #[Test]
+    public function templateIsUnchanged(): void
     {
         $this->assertFileEquals(
             self::BASELINE,

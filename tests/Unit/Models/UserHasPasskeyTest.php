@@ -7,6 +7,7 @@ namespace Tests\Unit\Models;
 use App\Models\PasskeyCredential;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 final class UserHasPasskeyTest extends TestCase
@@ -18,7 +19,8 @@ final class UserHasPasskeyTest extends TestCase
      * Antwort, die den Abgleich überlebt, machte daraus eine halbe — und
      * ausgerechnet der Griff dagegen träfe sie nicht.
      */
-    public function testRefreshingTheUserAsksTheDatabaseAgainForPasskeys(): void
+    #[Test]
+    public function refreshingTheUserAsksTheDatabaseAgainForPasskeys(): void
     {
         $user = User::factory()->create();
 

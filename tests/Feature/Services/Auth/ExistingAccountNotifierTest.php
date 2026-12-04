@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\RateLimiter;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 final class ExistingAccountNotifierTest extends TestCase
@@ -24,7 +25,8 @@ final class ExistingAccountNotifierTest extends TestCase
      * Die Registrierung ist nur pro IP gedrosselt: Gleichzeitige Versuche von
      * verschiedenen IPs dürfen dem Inhaber trotzdem nur eine Mail schicken.
      */
-    public function testConcurrentAttemptsTellTheOwnerOnlyOnce(): void
+    #[Test]
+    public function concurrentAttemptsTellTheOwnerOnlyOnce(): void
     {
         Notification::fake();
         // Der `array`-Store der Tests zählt nicht atomar hoch, der
