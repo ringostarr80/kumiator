@@ -37,6 +37,7 @@ return [
     'save' => 'Save',
     'saved' => 'Saved.',
     'cancel' => 'Cancel',
+    'close' => 'Close',
     'confirm' => 'Confirm',
     'delete' => 'Delete',
     'enable' => 'Enable',
@@ -296,6 +297,40 @@ return [
     'activity_log_filter_date_range' => 'The To date must not be earlier than the From date.',
     'activity_log_no_matches' => 'No entries match the current filters.',
 
+    // User management (admin)
+    'users' => 'Users',
+    'users_name' => 'Name',
+    'users_email' => 'Email',
+    'users_roles' => 'Roles',
+    'users_verified' => 'Email verified',
+    'users_approved' => 'Approved',
+    'users_created_at' => 'Created',
+    'users_yes' => 'Yes',
+    'users_no' => 'No',
+    'users_filter_pending' => 'Only accounts awaiting approval',
+    'users_none_pending' => 'No account is awaiting approval.',
+    'users_actions' => 'Actions',
+    'users_approve' => 'Approve',
+    'users_approve_success' => 'The account of :name is now approved.',
+    'users_already_approved' => 'The account of :name was already approved.',
+    'users_change_roles' => 'Change roles',
+    'users_roles_of' => 'Roles of :name',
+    'users_role_assign' => 'Assign',
+    'users_role_revoke' => 'Revoke',
+    'users_role_assigned' => 'The account of :name now has the role :role.',
+    'users_role_already_assigned' => 'The account of :name already had the role :role.',
+    'users_role_revoked' => 'The role :role has been revoked from the account of :name.',
+    'users_role_not_assigned' => 'The account of :name no longer had the role :role.',
+    'users_role_last' => 'The role :role stays because it is the last one of the account of :name.'
+        . ' To replace it, assign the new role first.',
+    'users_delete' => 'Delete',
+    'users_delete_title' => 'Delete the account of :name',
+    'users_delete_confirm' => 'The account disappears from the list and is signed out. Its passkeys and password'
+        . ' are removed. It can only be restored from the console.',
+    'users_deleted' => 'The account of :name has been deleted.',
+    'users_confirmation_expired' => 'Your confirmation has expired, nothing was changed. Please confirm your'
+        . ' identity again on your next attempt.',
+
     // Activity log: domain-specific event descriptions
     'activity_passkey_registered' => 'Passkey registered',
     'activity_passkey_renamed' => 'Passkey renamed',
@@ -417,6 +452,13 @@ return [
     'account_approved_password_hint' => 'If you have not set a password yet, use "Forgot your password?" on the'
         . ' login page to request a link.',
     'account_approved_ignore' => 'If you did not sign up, you can ignore this email.',
+
+    // Registration awaiting approval: notice to everyone who may approve
+    'registration_pending_subject' => 'A registration is awaiting approval',
+    'registration_pending_intro' => 'Someone has signed up and confirmed their email address. The account is now'
+        . ' awaiting approval.',
+    'registration_pending_action' => 'View pending accounts',
+    'registration_pending_reason' => 'You are receiving this email because you can approve accounts.',
 
     // Sign-up with a free or unconfirmed address: reset link to the mailbox
     'complete_registration_subject' => 'Complete your sign-up',

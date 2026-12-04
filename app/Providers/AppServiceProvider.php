@@ -29,20 +29,24 @@ use App\Services\Upload\Contracts\UploadLimitResolverContract;
 use App\Services\Upload\ProfilePhotoOptimizer;
 use App\Services\Upload\UploadLimitResolver;
 use App\Services\User\Contracts\EmailVerificationResenderContract;
+use App\Services\User\Contracts\PendingRegistrationNotifierContract;
 use App\Services\User\Contracts\SelfEmailVerifierContract;
 use App\Services\User\Contracts\UserApproverContract;
 use App\Services\User\Contracts\UserEmailChangerContract;
 use App\Services\User\Contracts\UserEmailVerifierContract;
 use App\Services\User\Contracts\UserHardDeleterContract;
 use App\Services\User\Contracts\UserPasswordResetterContract;
+use App\Services\User\Contracts\UserRoleManagerContract;
 use App\Services\User\Contracts\UserSoftDeleterContract;
 use App\Services\User\EmailVerificationResender;
+use App\Services\User\PendingRegistrationNotifier;
 use App\Services\User\SelfEmailVerifier;
 use App\Services\User\UserApprover;
 use App\Services\User\UserEmailChanger;
 use App\Services\User\UserEmailVerifier;
 use App\Services\User\UserHardDeleter;
 use App\Services\User\UserPasswordResetter;
+use App\Services\User\UserRoleManager;
 use App\Services\User\UserSoftDeleter;
 use Closure;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -62,8 +66,10 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(UserApproverContract::class, UserApprover::class);
+        $this->app->bind(PendingRegistrationNotifierContract::class, PendingRegistrationNotifier::class);
         $this->app->bind(UserHardDeleterContract::class, UserHardDeleter::class);
         $this->app->bind(UserSoftDeleterContract::class, UserSoftDeleter::class);
+        $this->app->bind(UserRoleManagerContract::class, UserRoleManager::class);
         $this->app->bind(UserEmailVerifierContract::class, UserEmailVerifier::class);
         $this->app->bind(SelfEmailVerifierContract::class, SelfEmailVerifier::class);
         $this->app->bind(EmailVerificationResenderContract::class, EmailVerificationResender::class);

@@ -5,6 +5,11 @@
 Alle Verwaltungsaufgaben können direkt über die Kommandozeile durchgeführt werden.
 Die Sprache der Ausgaben richtet sich nach der in `.env` gesetzten `APP_LOCALE`.
 
+Konten freischalten, Rollen zuweisen und entziehen sowie Konten löschen geht auch im Admin-Bereich
+unter `/admin/users`, für alle mit der Rolle `admin`. Rollen und Löschen sind dort für das eigene
+Konto gesperrt, damit sich niemand selbst eine Rolle gibt oder der letzte Admin sich aussperrt. Am
+eigenen Konto bleibt dafür die Kommandozeile.
+
 ## Inhaltsverzeichnis
 
 - [Benutzerverwaltung](#benutzerverwaltung)
@@ -16,6 +21,8 @@ Die Sprache der Ausgaben richtet sich nach der in `.env` gesetzten `APP_LOCALE`.
   - [2FA aktivieren (`user:enable-2fa`)](#2fa-aktivieren-userenable-2fa)
   - [2FA deaktivieren (`user:disable-2fa`)](#2fa-deaktivieren-userdisable-2fa)
   - [Benutzer löschen (`user:delete`)](#benutzer-löschen-userdelete)
+  - [Benutzer wiederherstellen (`user:restore`)](#benutzer-wiederherstellen-userrestore)
+  - [Benutzer endgültig löschen (`user:force-delete`)](#benutzer-endgültig-löschen-userforce-delete)
 - [Rollenverwaltung](#rollenverwaltung)
   - [Rolle zuweisen (`role:assign`)](#rolle-zuweisen-roleassign)
   - [Rolle entziehen (`role:revoke`)](#rolle-entziehen-rolerevoke)
@@ -100,9 +107,12 @@ Benutzer "Max Mustermann" (max@example.com) wurde erfolgreich verifiziert.
 
 ## Benutzer freischalten (`user:approve`)
 
-Schaltet ein über die Oberfläche registriertes Konto frei. Bis dahin weist die Anmeldung es ab,
-und eine andere Möglichkeit zur Freischaltung gibt es nicht. Konten aus `user:create` sind bereits
-freigeschaltet.
+Schaltet ein über die Oberfläche registriertes Konto frei. Bis dahin weist die Anmeldung es ab.
+Konten aus `user:create` sind bereits freigeschaltet.
+
+Hat ein registriertes Konto seine Adresse bestätigt, bekommen alle, die Konten freischalten dürfen,
+eine Mail mit einem Link auf die wartenden Konten im Admin-Bereich. Name und Adresse des Kontos
+stehen bewusst nicht darin, weil Mails über fremde Server laufen.
 
 Die Bestätigung der E-Mail-Adresse ist davon unabhängig: Ein freigeschaltetes Konto mit
 unbestätigter Adresse muss sie nach der Anmeldung noch bestätigen (siehe
@@ -123,9 +133,9 @@ Benutzer "Max Mustermann" (max@example.com) wurde erfolgreich freigeschaltet.
 Der Benutzer bekommt eine E-Mail, dass er sich jetzt anmelden kann. Sie geht wie alle Mails
 über die Queue raus und kommt deshalb nur an, wenn der Worker läuft.
 
-Die Mail ist in der Sprache aus `APP_LOCALE` verfasst, auch wenn sich der Benutzer in einer
-anderen Sprache registriert hat. Das Konto speichert keine Sprache, und die Konsole hat keine
-Sitzung, aus der sie sich übernehmen ließe.
+Die Mail ist in der Sprache aus `APP_LOCALE` verfasst, ebenso die an die Freischaltenden. Das gilt
+auch, wenn sich der Benutzer in einer anderen Sprache registriert hat oder der Admin, der im
+Admin-Bereich freischaltet, eine andere gewählt hat. Das Konto speichert keine Sprache.
 
 Ist der Benutzer bereits freigeschaltet, gibt das Kommando eine Warnung aus und endet
 erfolgreich ohne eine erneute Änderung vorzunehmen.
@@ -235,7 +245,11 @@ erfolgreich ohne Änderung.
 
 ## Benutzer löschen (`user:delete`)
 
-Löscht einen Benutzer nach Bestätigung unwiderruflich:
+Löscht einen Benutzer nach Bestätigung. Das Konto bleibt gespeichert, damit seine Einträge im
+Aktivitätslog erhalten bleiben und es sich mit [`user:restore`](#benutzer-wiederherstellen-userrestore)
+zurückholen lässt. Anmelden kann sich niemand mehr damit: Das Löschen entfernt Passkeys, Passwort
+und offene Links zum Zurücksetzen oder zum E-Mail-Wechsel und beendet die Sitzungen. Endgültig
+löscht erst [`user:force-delete`](#benutzer-endgültig-löschen-userforce-delete).
 
 ```bash
 php artisan user:delete
@@ -251,6 +265,58 @@ Benutzer gefunden: Max Mustermann (max@example.com)
 
 Benutzer "Max Mustermann" (max@example.com) wurde erfolgreich gelöscht.
 ```
+
+## Benutzer wiederherstellen (`user:restore`)
+
+Holt ein gelöschtes Konto zurück. Das geht nur auf der Kommandozeile, auch für Konten, die im
+Admin-Bereich gelöscht wurden:
+
+```bash
+php artisan user:restore
+```
+
+```
+Soft-deleted Benutzer wiederherstellen
+--------------------------------------
+ E-Mail: max@example.com
+
+Soft-deleted Benutzer gefunden: Max Mustermann (max@example.com), gelöscht am 19.03.2026 10:00
+Hinweis: Passkeys wurden beim Löschen entfernt und Sessions beendet; beides wird nicht wiederhergestellt. Der Benutzer muss sich neu anmelden und ggf. seine Passkeys neu registrieren.
+Hinweis: Das Passwort wurde beim Löschen verworfen, ein abgeschalteter Passwort-Login wieder geöffnet. Die Anmeldung führt über den Link zum Zurücksetzen oder user:reset-password.
+Achtung: Rollen und Direkt-Berechtigungen (z. B. activity-log.view) wurden beim Löschen nicht entfernt und gelten nach der Wiederherstellung sofort wieder.
+ Soll dieser Benutzer wirklich wiederhergestellt werden? (yes/no) [no]: yes
+
+Benutzer "Max Mustermann" (max@example.com) wurde erfolgreich wiederhergestellt.
+```
+
+Ist das Konto nicht gelöscht oder gibt es die Adresse nicht, endet das Kommando mit einem Fehler.
+
+## Benutzer endgültig löschen (`user:force-delete`)
+
+Löscht ein gelöschtes Konto endgültig, etwa wenn die Person verlangt, dass ihre Daten gelöscht
+werden (Art. 17 DSGVO). Ein aktives Konto muss vorher mit
+[`user:delete`](#benutzer-löschen-userdelete) gelöscht werden, sonst endet das Kommando mit einem
+Fehler. So bleibt bis zuletzt der Weg zurück über `user:restore`.
+
+```bash
+php artisan user:force-delete
+```
+
+```
+Soft-deleted Benutzer endgültig löschen
+---------------------------------------
+ E-Mail: max@example.com
+
+Soft-deleted Benutzer gefunden: Max Mustermann (max@example.com), gelöscht am 19.03.2026 10:00
+Achtung: Diese Aktion ist DSGVO-konform und unwiderruflich. Der Benutzer und alle personenbezogenen Activity-Log-Einträge werden gelöscht.
+ Soll dieser Benutzer wirklich endgültig gelöscht werden? (yes/no) [no]: yes
+
+Benutzer "max@example.com" wurde endgültig gelöscht.
+```
+
+Einträge im Aktivitätslog über das Konto gehen mit ihm. Einträge über Aktionen, die es selbst
+ausgelöst hat, bleiben erhalten, nennen die Person aber nicht mehr. Zurück bleibt ein Eintrag ohne
+Personenbezug, dass ein Konto endgültig gelöscht wurde.
 
 ---
 

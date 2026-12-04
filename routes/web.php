@@ -231,15 +231,16 @@ Route::middleware([
     // Admin area
     //
     // Access is gated by granular permissions (via spatie/laravel-permission).
-    // Bewusst KEINE `can:activity-log.view`-Route-Middleware: die würde den
-    // Request vor dem Mount der Livewire-Komponente abbrechen, sodass der
-    // abgelehnte Zugriff un-auditiert bliebe. Autorisierung UND Audit
-    // (authorization_denied bei Verweigerung, activity_log_viewed bei Erfolg)
-    // laufen daher gebündelt in `ActivityLogTable::mount()` — der einzigen
-    // Stelle, die auch im Verweigerungsfall garantiert ausgeführt wird.
+    // Bewusst KEINE `can:`-Route-Middleware: die würde den Request vor dem
+    // Mount der Livewire-Komponente abbrechen, sodass der abgelehnte Zugriff
+    // un-auditiert bliebe. Autorisierung UND Audit laufen daher gebündelt im
+    // `mount()` der jeweiligen Komponente — der einzigen Stelle, die auch im
+    // Verweigerungsfall garantiert ausgeführt wird.
     // ──────────────────────────────────────────────────────────────────────────
     Route::prefix('admin')->name('admin.')->group(static function (): void {
         Route::get('/activity-log', static fn () => view('admin.activity-log'))
             ->name('activity-log');
+        Route::get('/users', static fn () => view('admin.users'))
+            ->name('users');
     });
 });

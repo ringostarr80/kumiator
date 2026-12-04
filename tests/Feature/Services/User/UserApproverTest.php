@@ -10,6 +10,7 @@ use App\Notifications\AccountApprovedNotification;
 use App\Services\User\Contracts\UserApproverContract;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Notifications\SendQueuedNotifications;
+use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
@@ -18,7 +19,7 @@ use Tests\TestCase;
  * Direkt-Test des Service-Vertrags. Der Command-Test (`ApproveCommandTest`)
  * und `ConsoleActivityLogTest` decken den End-to-End-Pfad inkl. `cli_actor`
  * zusätzlich ab — dieser Test isoliert den Service von der `artisan`-Schicht
- * und fixiert die Vertragszusage für künftige Caller (z. B. ein Admin-UI).
+ * und fixiert die Vertragszusage auch für den Admin-Bereich.
  *
  * Besonderheit gegenüber {@see UserEmailVerifierTest}: Der `user_approved`-
  * Eintrag wird NICHT explizit geschrieben, sondern entsteht über das
@@ -34,7 +35,7 @@ final class UserApproverTest extends TestCase
         $user = User::factory()->unapproved()->create();
         Activity::query()->delete();
 
-        app(UserApproverContract::class)->approve($user);
+        $this->assertTrue(app(UserApproverContract::class)->approve($user));
 
         $this->assertNotNull($user->fresh()?->approved_at);
 
@@ -84,6 +85,87 @@ final class UserApproverTest extends TestCase
         app(UserApproverContract::class)->approve($user);
 
         Notification::assertSentTo($user, AccountApprovedNotification::class);
+    }
+
+    /**
+     * Die Sprache, die der Admin gewählt hat, sagt nichts über die des Mitglieds.
+     */
+    public function testApprovalMailUsesTheAppLocaleInsteadOfTheAdminsLanguage(): void
+    {
+        config(['app.default_locale' => 'en']);
+        Notification::fake();
+        $user = User::factory()->unapproved()->create();
+        // So hinterlässt `SetLocale` einen Request, dessen Session Deutsch gewählt hat.
+        App::setLocale('de');
+        Notification::locale('de');
+
+        app(UserApproverContract::class)->approve($user);
+
+        Notification::assertSentTo(
+            $user,
+            AccountApprovedNotification::class,
+            static fn (AccountApprovedNotification $notification, array $channels, User $notifiable,
+                ?string $locale,): bool => $locale === 'en',
+        );
+    }
+
+    /**
+     * Beim Deploy fehlt der Key, bis der Config-Cache neu gebaut ist. Wäre die Freischaltung dann schon
+     * gespeichert, meldete jeder weitere Versuch „schon freigeschaltet“, und die Mail ginge nie raus.
+     */
+    public function testUnresolvableLocaleLeavesTheAccountUnapproved(): void
+    {
+        config(['app.default_locale' => null]);
+        Notification::fake();
+        $user = User::factory()->unapproved()->create();
+
+        try {
+            app(UserApproverContract::class)->approve($user);
+            $this->fail('Erwartete InvalidArgumentException aus Config::string().');
+        } catch (\InvalidArgumentException) {
+            // erwartet
+        }
+
+        $this->assertFalse($user->refresh()->isApproved());
+    }
+
+    /**
+     * Eine zweite Freischaltung überschriebe den Zeitpunkt der ersten, stünde
+     * ein zweites Mal im Audit-Log und schickte die Mail noch einmal.
+     */
+    public function testApproveOfApprovedAccountChangesNothing(): void
+    {
+        Notification::fake();
+        $user = User::factory()->create();
+        $approvedAt = $user->approved_at;
+        Activity::query()->delete();
+        $this->travel(1)->days();
+
+        $this->assertFalse(app(UserApproverContract::class)->approve($user));
+
+        $this->assertEquals($approvedAt, $user->fresh()?->approved_at);
+        $this->assertSame(0, Activity::query()->count());
+        Notification::assertNothingSent();
+    }
+
+    /**
+     * So sieht es aus, wenn zwei Admins gleichzeitig freischalten: Beide haben
+     * das Konto geladen, bevor einer von ihnen fertig war.
+     */
+    public function testApproveOnStaleStateChangesNothing(): void
+    {
+        Notification::fake();
+        $user = User::factory()->unapproved()->create();
+        Activity::query()->delete();
+        app(UserApproverContract::class)->approve(User::findOrFail($user->id));
+
+        $this->assertFalse(app(UserApproverContract::class)->approve($user));
+
+        $this->assertSame(
+            1,
+            Activity::query()->where('log_name', 'user')->where('event', 'user_approved')->count(),
+        );
+        Notification::assertSentToTimes($user, AccountApprovedNotification::class, 1);
     }
 
     /**

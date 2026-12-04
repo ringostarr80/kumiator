@@ -85,7 +85,9 @@ interface UserEmailChangerContract
 
     /**
      * Audit: `auth/email_change_cancelled` mit `$reason` als `cancelled_via`.
-     * Ohne offenen Wechsel ein No-Op, auch ohne Eintrag.
+     * Ohne offenen Wechsel ein No-Op, auch ohne Eintrag. Anders als beim Abbruch
+     * über einen Link ist der angemeldete Nutzer der Causer: Der Abbruch folgt
+     * aus seiner eigenen Handlung.
      */
     public function cancelOpenChange(User $user, EmailChangeCancellationReason $reason): void;
 }

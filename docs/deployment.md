@@ -35,6 +35,11 @@ Release-Stands auf den Zielserver einfach:
 composer deploy
 ```
 
+Der Schritt `db:seed --class=RoleSeeder` gleicht Rollen und Rechte samt ihrer Bindung an Rollen
+mit dem Code ab. Wer ohne `composer deploy` ausrollt, darf ihn nicht auslassen: Sonst fehlen neue
+Rechte, und mit ihnen etwa die Kontenverwaltung im Admin-Bereich. Pro Person vergebene Rechte wie
+`activity-log.view` fasst der Seeder nicht an.
+
 Auf dem Server muss Node.js in der Version aus `.nvmrc` laufen. Mit einer anderen
 Version bricht `npm ci` ab, nachdem `composer install` bereits gelaufen ist.
 

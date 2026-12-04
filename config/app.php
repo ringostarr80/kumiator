@@ -82,6 +82,10 @@ return [
 
     'locale' => env('APP_LOCALE', 'en'),
 
+    // `app()->setLocale()` überschreibt `locale` in jedem Request mit der Sprache der Session. Mails an
+    // Empfänger, deren Sprache die App nicht kennt, sollen nicht davon abhängen, wer sie ausgelöst hat.
+    'default_locale' => env('APP_LOCALE', 'en'),
+
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
 
     'faker_locale' => env('APP_FAKER_LOCALE', 'en_US'),
