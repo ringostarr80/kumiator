@@ -11,6 +11,8 @@ use App\Models\Activity;
 use App\Models\PasskeyCredential;
 use App\Models\User;
 use App\Observers\RoleLifecycleObserver;
+use App\Repositories\ClubRepository;
+use App\Repositories\Contracts\ClubRepositoryContract;
 use App\Services\Audit\AuthorizationAuditor;
 use App\Services\Audit\Contracts\AuthorizationAuditorContract;
 use App\Services\Auth\Contracts\LoginMethodChangerContract;
@@ -82,6 +84,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(LoginMethodChangerContract::class, LoginMethodChanger::class);
         $this->app->bind(AuthorizationAuditorContract::class, AuthorizationAuditor::class);
         $this->app->singleton(ConsoleActorContextContract::class, ConsoleActorContext::class);
+        $this->app->bind(ClubRepositoryContract::class, ClubRepository::class);
 
         // Laravels Erweiterungspunkt für den Verbindungsaufbau je Treiber.
         $this->app->bind('db.connector.sqlite', UnicodeSqliteConnector::class);
