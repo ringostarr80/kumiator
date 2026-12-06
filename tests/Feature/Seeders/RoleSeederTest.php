@@ -70,6 +70,7 @@ final class RoleSeederTest extends TestCase
 
         $this->assertSame(
             [
+                PermissionName::CLUB_UPDATE->value,
                 PermissionName::USERS_APPROVE->value,
                 PermissionName::USERS_ASSIGN_ROLES->value,
                 PermissionName::USERS_DELETE->value,

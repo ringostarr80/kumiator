@@ -28,6 +28,7 @@ enum RoleName: string
                 PermissionName::USERS_APPROVE,
                 PermissionName::USERS_ASSIGN_ROLES,
                 PermissionName::USERS_DELETE,
+                PermissionName::CLUB_UPDATE,
             ],
         };
     }

@@ -11,6 +11,7 @@ namespace App\Enums;
 enum PermissionName: string
 {
     case ACTIVITY_LOG_VIEW = 'activity-log.view';
+    case CLUB_UPDATE = 'club.update';
     case USERS_VIEW = 'users.view';
     case USERS_APPROVE = 'users.approve';
     case USERS_ASSIGN_ROLES = 'users.assign-roles';
