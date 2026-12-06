@@ -8,6 +8,7 @@ use App\Database\UnicodeSqliteConnector;
 use App\Enums\ActivityChannel;
 use App\Enums\ActivityEvent;
 use App\Models\Activity;
+use App\Models\Club;
 use App\Models\PasskeyCredential;
 use App\Models\User;
 use App\Observers\RoleLifecycleObserver;
@@ -20,6 +21,8 @@ use App\Services\Auth\Contracts\OtherSessionRevokerContract;
 use App\Services\Auth\Contracts\SelfRegistrationContextContract;
 use App\Services\Auth\LoginMethodChanger;
 use App\Services\Auth\OtherSessionRevoker;
+use App\Services\Club\ClubUpdater;
+use App\Services\Club\Contracts\ClubUpdaterContract;
 use App\Services\Console\ConsoleActorContext;
 use App\Services\Console\Contracts\ConsoleActorContextContract;
 use App\Services\Schedule\HealthcheckPingPhase;
@@ -85,6 +88,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(AuthorizationAuditorContract::class, AuthorizationAuditor::class);
         $this->app->singleton(ConsoleActorContextContract::class, ConsoleActorContext::class);
         $this->app->bind(ClubRepositoryContract::class, ClubRepository::class);
+        $this->app->bind(ClubUpdaterContract::class, ClubUpdater::class);
 
         // Laravels Erweiterungspunkt für den Verbindungsaufbau je Treiber.
         $this->app->bind('db.connector.sqlite', UnicodeSqliteConnector::class);
@@ -115,6 +119,7 @@ class AppServiceProvider extends ServiceProvider
             // Vendor-Model, wird aber als `subject_type` geloggt (Rollen-Lifecycle)
             // und braucht darum ebenfalls einen Alias.
             'role' => Role::class,
+            'club' => Club::class,
         ]);
 
         // Markdown-Mails escapen `{{ }}`-Ausgaben nur für HTML, nicht für
@@ -161,6 +166,7 @@ class AppServiceProvider extends ServiceProvider
             // Hooks markiert.
             PasskeyCredential::applyEventLabelToActivity($activity);
             User::applyEventLabelToActivity($activity);
+            Club::applyEventLabelToActivity($activity);
 
             // Den nutzergewählten Credential-Namen aus dem Attribut-Diff nehmen: Er
             // trägt regelmäßig Personenbezug, und kein Lösch-Pfad bekommt ihn später

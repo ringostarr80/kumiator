@@ -404,11 +404,13 @@ return [
     'activity_role_deleted' => 'Rolle gelöscht',
     'activity_permission_attached' => 'Berechtigung zugewiesen',
     'activity_permission_detached' => 'Berechtigung entzogen',
+    'activity_club_updated' => 'Vereinsstammdaten geändert',
 
     // Morph-Typen (Anzeigenamen für die in AppServiceProvider registrierte Morph-Map)
     'morph_user' => 'Benutzer',
     'morph_passkey' => 'Passkey',
     'morph_role' => 'Rolle',
+    'morph_club' => 'Verein',
 
     // Anrede der App-eigenen Mails
     'mail_greeting' => 'Hallo :name,',

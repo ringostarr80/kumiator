@@ -98,6 +98,9 @@ enum ActivityEvent: string
     case PERMISSION_ATTACHED = 'permission_attached';
     case PERMISSION_DETACHED = 'permission_detached';
 
+    // club
+    case CLUB_UPDATED = 'club_updated';
+
     /**
      * Übersetzte Klartext-Beschreibung für die Activity-Log-UI. Der Schlüssel
      * folgt dem Schema `app.activity_<value>`. Fällt auf den rohen Code zurück,

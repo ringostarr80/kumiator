@@ -395,11 +395,13 @@ return [
     'activity_role_deleted' => 'Role deleted',
     'activity_permission_attached' => 'Permission granted',
     'activity_permission_detached' => 'Permission revoked',
+    'activity_club_updated' => 'Club details changed',
 
     // Morph types (display names for the morph map registered in AppServiceProvider)
     'morph_user' => 'User',
     'morph_passkey' => 'Passkey',
     'morph_role' => 'Role',
+    'morph_club' => 'Club',
 
     // Greeting of the app's own emails
     'mail_greeting' => 'Hello :name,',

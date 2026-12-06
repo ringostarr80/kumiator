@@ -21,4 +21,5 @@ enum ActivityChannel: string
     case PERMISSION = 'permission';
     case PASSKEY = 'passkey';
     case FORENSIC = 'forensic';
+    case CLUB = 'club';
 }

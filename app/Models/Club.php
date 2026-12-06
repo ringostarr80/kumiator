@@ -4,7 +4,13 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enums\ActivityChannel;
+use App\Enums\ActivityEvent;
+use App\Models\Concerns\RemapsActivityEvent;
 use Illuminate\Database\Eloquent\Model;
+use Spatie\Activitylog\Models\Activity as ActivityModel;
+use Spatie\Activitylog\Models\Concerns\LogsActivity;
+use Spatie\Activitylog\Support\LogOptions;
 
 /**
  * Die Stammdaten des Vereins. Es gibt genau einen Datensatz, die Migration legt ihn an (ADR-0008).
@@ -19,10 +25,43 @@ use Illuminate\Database\Eloquent\Model;
  */
 final class Club extends Model
 {
+    use LogsActivity;
+    use RemapsActivityEvent;
+
     protected $fillable = [
         'name',
         'street',
         'postal_code',
         'city',
     ];
+
+    /**
+     * Jede Änderung an den Stammdaten soll nachvollziehbar sein, ein neues Feld kommt deshalb auch in
+     * `logOnly()` (ADR-0008).
+     */
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()
+            ->logOnly(['name', 'street', 'postal_code', 'city'])
+            ->logOnlyDirty()
+            ->dontLogEmptyChanges()
+            ->useLogName(ActivityChannel::CLUB->value);
+    }
+
+    protected static function activityRemapChannel(): string
+    {
+        return ActivityChannel::CLUB->value;
+    }
+
+    /**
+     * Nur `updated` hat einen fachlichen Code: Den Datensatz legt die Migration ohne das Model an, und
+     * gelöscht wird er nie.
+     */
+    protected static function mapActivityEvent(string $eventName, ActivityModel $activity): ?ActivityEvent
+    {
+        return match ($eventName) {
+            'updated' => ActivityEvent::CLUB_UPDATED,
+            default => null,
+        };
+    }
 }
