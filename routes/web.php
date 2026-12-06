@@ -240,6 +240,8 @@ Route::middleware([
     Route::prefix('admin')->name('admin.')->group(static function (): void {
         Route::get('/activity-log', static fn () => view('admin.activity-log'))
             ->name('activity-log');
+        Route::get('/club', static fn () => view('admin.club'))
+            ->name('club');
         Route::get('/users', static fn () => view('admin.users'))
             ->name('users');
     });

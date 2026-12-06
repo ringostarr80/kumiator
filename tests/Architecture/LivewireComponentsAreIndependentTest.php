@@ -40,6 +40,8 @@ final class LivewireComponentsAreIndependentTest
                 // App\Enums: zentrale Activity-Event-/Channel-Codes (Magic-String-Ersatz).
                 Selector::inNamespace('App\\Enums'),
                 Selector::inNamespace('App\\DataTransferObjects'),
+                // App\Rules: Eingaberegeln, die sich mehrere Schichten teilen.
+                Selector::inNamespace('App\\Rules'),
                 Selector::inNamespace('App\\Repositories\\Contracts'),
                 Selector::inNamespace('/^App\\\\Services\\\\.*\\\\Contracts$/', true),
                 Selector::inNamespace('Illuminate'),
@@ -71,7 +73,7 @@ final class LivewireComponentsAreIndependentTest
                 Selector::classname('Throwable'),
             )
             ->because(
-                'Livewire-Komponenten dürfen nur von Models, DTOs, Repository- '
+                'Livewire-Komponenten dürfen nur von Models, DTOs, Eingaberegeln aus App\\Rules, Repository- '
                 . 'und Service-Contracts, Illuminate, Livewire, Jetstream-Profil-'
                 . 'komponenten (zur Erweiterung) samt deren Fortify- und Jetstream-Contract-'
                 . 'Signaturen, Jetstreams ConfirmsPasswords-Trait, der '

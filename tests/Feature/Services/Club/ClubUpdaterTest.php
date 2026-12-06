@@ -8,6 +8,7 @@ use App\DataTransferObjects\AddressData;
 use App\DataTransferObjects\ClubData;
 use App\Enums\ActivityChannel;
 use App\Enums\ActivityEvent;
+use App\Enums\ClubUpdateResult;
 use App\Models\Activity;
 use App\Models\Club;
 use App\Models\User;
@@ -30,9 +31,8 @@ final class ClubUpdaterTest extends TestCase
             address: new AddressData(street: 'Hauptstraße 1', postalCode: '12345', city: 'Beispielstadt'),
         );
 
-        $this->updater()->update($data);
-
-        $this->assertEquals($data, $this->app->make(ClubRepositoryContract::class)->current());
+        $this->assertSame(ClubUpdateResult::UPDATED, $this->updater()->update($this->current(), $data));
+        $this->assertEquals($data, $this->current());
     }
 
     #[Test]
@@ -44,7 +44,7 @@ final class ClubUpdaterTest extends TestCase
             'city' => 'Beispielstadt',
         ]);
 
-        $this->updater()->update(new ClubData(name: 'TSV Beispielstadt', address: null));
+        $this->updater()->update($this->current(), new ClubData(name: 'TSV Beispielstadt', address: null));
 
         $club = Club::query()->sole();
         $this->assertNull($club->street);
@@ -64,8 +64,8 @@ final class ClubUpdaterTest extends TestCase
         $name = Config::string('app.name');
         $address = new AddressData(street: 'Hauptstraße 1', postalCode: '12345', city: 'Beispielstadt');
 
-        $this->updater()->update(new ClubData(name: $name, address: $address));
-        $this->updater()->update(new ClubData(name: 'TSV Beispielstadt', address: $address));
+        $this->updater()->update($this->current(), new ClubData(name: $name, address: $address));
+        $this->updater()->update($this->current(), new ClubData(name: 'TSV Beispielstadt', address: $address));
 
         $club = Club::query()->sole();
         $entry = static fn (array $attributes, array $old): array => [
@@ -95,14 +95,52 @@ final class ClubUpdaterTest extends TestCase
     {
         Activity::query()->delete();
 
-        $this->updater()->update(new ClubData(name: Config::string('app.name'), address: null));
+        $this->updater()->update($this->current(), new ClubData(name: Config::string('app.name'), address: null));
 
         $this->assertSame([], $this->loggedChanges());
+    }
+
+    #[Test]
+    public function updateBasedOnAnOutdatedStateChangesNothing(): void
+    {
+        $loaded = $this->current();
+        $changed = new ClubData(name: 'TSV Neu', address: null);
+        $this->updater()->update($loaded, $changed);
+        Activity::query()->delete();
+
+        $result = $this->updater()->update($loaded, new ClubData(
+            name: $loaded->name,
+            address: new AddressData(street: 'Hauptstraße 1', postalCode: '12345', city: 'Beispielstadt'),
+        ));
+
+        $this->assertSame(ClubUpdateResult::OUTDATED, $result);
+        $this->assertEquals($changed, $this->current());
+        $this->assertSame([], $this->loggedChanges());
+    }
+
+    /**
+     * Eine halbe Anschrift liest das Repository als keine. Hielte der Vergleich sie für eine, ließe sie sich
+     * über das Formular nie mehr ändern.
+     */
+    #[Test]
+    public function updateComparesAHalfAddressAsNone(): void
+    {
+        Club::query()->sole()->updateOrFail(['street' => 'Hauptstraße 1']);
+
+        $result = $this->updater()->update($this->current(), new ClubData(name: 'TSV Beispielstadt', address: null));
+
+        $this->assertSame(ClubUpdateResult::UPDATED, $result);
+        $this->assertNull(Club::query()->sole()->street);
     }
 
     private function updater(): ClubUpdaterContract
     {
         return $this->app->make(ClubUpdaterContract::class);
+    }
+
+    private function current(): ClubData
+    {
+        return $this->app->make(ClubRepositoryContract::class)->current();
     }
 
     /**

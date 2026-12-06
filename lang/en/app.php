@@ -331,6 +331,18 @@ return [
     'users_confirmation_expired' => 'Your confirmation has expired, nothing was changed. Please confirm your'
         . ' identity again on your next attempt.',
 
+    // Club details (admin)
+    'club' => 'Club',
+    'club_details' => 'Club details',
+    'club_details_description' => 'Name and address of the club. The address may stay empty, otherwise it needs'
+        . ' street, postal code and city.',
+    'club_name' => 'Club name',
+    'club_street' => 'Street and number',
+    'club_postal_code' => 'Postal code',
+    'club_city' => 'City',
+    'club_outdated' => 'Someone changed the club details in the meantime. The form now shows the current details.'
+        . ' Please enter your change again.',
+
     // Activity log: domain-specific event descriptions
     'activity_passkey_registered' => 'Passkey registered',
     'activity_passkey_renamed' => 'Passkey renamed',

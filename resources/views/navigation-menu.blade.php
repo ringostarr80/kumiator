@@ -27,6 +27,12 @@
                             {{ __('app.activity_log') }}
                         </x-nav-link>
                     @endcan
+
+                    @can('update', \App\Models\Club::class)
+                        <x-nav-link href="{{ route('admin.club') }}" :active="request()->routeIs('admin.club')">
+                            {{ __('app.club') }}
+                        </x-nav-link>
+                    @endcan
                 </div>
             </div>
 
@@ -162,6 +168,12 @@
             @can(\App\Enums\PermissionName::ACTIVITY_LOG_VIEW->value)
                 <x-responsive-nav-link href="{{ route('admin.activity-log') }}" :active="request()->routeIs('admin.activity-log')">
                     {{ __('app.activity_log') }}
+                </x-responsive-nav-link>
+            @endcan
+
+            @can('update', \App\Models\Club::class)
+                <x-responsive-nav-link href="{{ route('admin.club') }}" :active="request()->routeIs('admin.club')">
+                    {{ __('app.club') }}
                 </x-responsive-nav-link>
             @endcan
         </div>

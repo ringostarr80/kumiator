@@ -340,6 +340,18 @@ return [
     'users_confirmation_expired' => 'Deine Bestätigung ist abgelaufen, es wurde nichts geändert. Bestätige beim'
         . ' nächsten Versuch noch einmal deine Identität.',
 
+    // Vereinsstammdaten (Admin)
+    'club' => 'Verein',
+    'club_details' => 'Stammdaten',
+    'club_details_description' => 'Name und Anschrift des Vereins. Die Anschrift darf leer bleiben, sonst braucht'
+        . ' sie Straße, Postleitzahl und Ort.',
+    'club_name' => 'Name des Vereins',
+    'club_street' => 'Straße und Hausnummer',
+    'club_postal_code' => 'Postleitzahl',
+    'club_city' => 'Ort',
+    'club_outdated' => 'Jemand hat die Stammdaten inzwischen geändert. Das Formular zeigt jetzt den aktuellen Stand.'
+        . ' Trage deine Änderung bitte noch einmal ein.',
+
     // Activity-Log: fachliche Ereignis-Beschreibungen
     'activity_passkey_registered' => 'Passkey registriert',
     'activity_passkey_renamed' => 'Passkey umbenannt',
