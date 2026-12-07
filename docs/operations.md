@@ -144,6 +144,9 @@ Bestandteile:
 - `--max-time=3600` — der Worker beendet sich nach einer Stunde von selbst und
   wird von systemd frisch gestartet; das begrenzt den Speicherverbrauch
   langlebiger PHP-Prozesse.
+- kein `--force` — im Wartungsmodus nimmt der Worker keine Jobs an. Während
+  eines Deploys verschickt er so keine Mails mit altem Code und neuen Vorlagen
+  (siehe [docs/deployment.md](deployment.md#deployment-mit-composer-deploy)).
 
 Aktivieren und starten:
 
@@ -160,7 +163,7 @@ Prozess. (Wer statt systemd Supervisor betreibt, bildet dasselbe mit einem
 
 Ein laufender Worker hält den zum Startzeitpunkt geladenen Code dauerhaft im
 Speicher — nach einem Deploy arbeitet er also weiter mit dem **alten** Stand.
-Deshalb enthält das `deploy`-Script (`composer.json`) als letzten Schritt
+Deshalb enthält das `deploy`-Script (`composer.json`) den Schritt
 `@php artisan queue:restart`: Das Kommando signalisiert allen Workern, sich nach
 dem aktuellen Job sauber zu beenden; `Restart=always` fährt sie danach mit dem
 neuen Code wieder hoch. Ohne diesen Schritt liefe der Worker unbegrenzt mit

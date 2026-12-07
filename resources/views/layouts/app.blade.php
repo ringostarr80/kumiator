@@ -1,3 +1,4 @@
+@inject('clubRepository', 'App\Repositories\Contracts\ClubRepositoryContract')
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="">
 
@@ -6,7 +7,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ config('app.name', 'Laravel') }}</title>
+        <title>{{ $clubRepository->current()->name }}</title>
 
         <!-- Dark Mode (prevent flash) -->
         <script>

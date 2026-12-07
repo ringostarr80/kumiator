@@ -28,12 +28,22 @@ Datenbank festgelegt und lässt sich danach nicht mehr ändern.
 ## Deployment mit `composer deploy`
 
 Alle Deploy-Schritte sind im `deploy`-Script in `composer.json` zusammengefasst und
-werden in der korrekten Reihenfolge ausgeführt. Nach dem Ausrollen des neuen
-Release-Stands auf den Zielserver einfach:
+werden in der korrekten Reihenfolge ausgeführt. Vor dem Ausrollen des neuen
+Release-Stands die Instanz in den Wartungsmodus versetzen:
 
 ```bash
+php artisan down
+# neuen Release-Stand auf den Zielserver ausrollen
 composer deploy
 ```
+
+Der neue Code passt erst nach den Migrationen zur Datenbank, und der Queue-Worker arbeitet bis zu
+seinem Neustart mit dem alten Code. Ohne Wartungsmodus scheitern in dieser Zeit Seitenaufrufe und Mails.
+Im Wartungsmodus antwortet die Instanz mit 503, und der Worker nimmt keine Jobs an (siehe
+[docs/operations.md](operations.md#worker-als-systemd-service)). `php artisan down` steht nicht im
+Script, weil es laufen muss, solange noch der alte Stand auf dem Server liegt. Den Wartungsmodus hebt
+`composer deploy` als letzten Schritt auf. Bricht ein Schritt ab, bleibt die Instanz im Wartungsmodus,
+bis `composer deploy` durchläuft oder jemand `php artisan up` aufruft.
 
 Der Schritt `db:seed --class=RoleSeeder` gleicht Rollen und Rechte samt ihrer Bindung an Rollen
 mit dem Code ab. Wer ohne `composer deploy` ausrollt, darf ihn nicht auslassen: Sonst fehlen neue
@@ -41,7 +51,9 @@ Rechte, und mit ihnen etwa die Kontenverwaltung im Admin-Bereich. Pro Person ver
 `activity-log.view` fasst der Seeder nicht an.
 
 Auf dem Server muss Node.js in der Version aus `.nvmrc` laufen. Mit einer anderen
-Version bricht `npm ci` ab, nachdem `composer install` bereits gelaufen ist.
+Version bricht `npm ci` ab. Der Asset-Build steht deshalb hinter Migrationen und Worker-Neustart: Ein
+Abbruch dort hält die Datenbank nicht auf dem alten Stand fest und verlängert nicht die Zeit, in der
+Code und Datenbank auseinanderliegen.
 
 Composer bricht bei Fehler in einem Schritt automatisch ab, sodass **nachfolgende**
 Schritte nicht mehr laufen. Das ist **kein** Atomic Deploy: Bereits ausgeführte

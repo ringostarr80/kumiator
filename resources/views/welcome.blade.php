@@ -1,9 +1,11 @@
+@inject('clubRepository', 'App\Repositories\Contracts\ClubRepositoryContract')
+@php($clubName = $clubRepository->current()->name)
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>{{ __('app.app_name') }}</title>
+        <title>{{ $clubName }}</title>
 
         <!-- Dark Mode (prevent flash) -->
         <script>
@@ -29,7 +31,7 @@
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="flex justify-between h-16 items-center">
                     <div class="font-semibold text-gray-800 dark:text-gray-200 text-lg">
-                        {{ __('app.app_name') }}
+                        {{ $clubName }}
                     </div>
 
                     <div class="flex items-center gap-4">
@@ -65,7 +67,7 @@
             <div class="max-w-2xl mx-auto px-6 text-center">
                 <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-10">
                     <h1 class="text-3xl font-semibold text-gray-800 dark:text-gray-100 mb-4">
-                        {{ __('app.welcome_title') }}
+                        {{ __('app.welcome_title', ['name' => $clubName]) }}
                     </h1>
                     <p class="text-gray-500 dark:text-gray-400 leading-relaxed">
                         {{ __('app.welcome_subtitle') }}

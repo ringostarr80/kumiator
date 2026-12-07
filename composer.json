@@ -66,14 +66,15 @@
         ],
         "deploy": [
             "composer install --no-dev --optimize-autoloader",
-            "npm ci --ignore-scripts --engine-strict",
-            "npm run build",
             "@php artisan migrate --force",
             "@php artisan db:seed --class=RoleSeeder --force",
             "@php artisan config:cache",
             "@php artisan route:cache",
             "@php artisan view:cache",
-            "@php artisan queue:restart"
+            "@php artisan queue:restart",
+            "npm ci --ignore-scripts --engine-strict",
+            "npm run build",
+            "@php artisan up"
         ],
         "dev": [
             "Composer\\Config::disableProcessTimeout",
