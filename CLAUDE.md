@@ -16,7 +16,7 @@ Jeder Verein hat dabei seine eigene unabhängige Instanz (URL) zur Verfügung.
 
    Schlägt `dev:analyze:phpat` fehl, darfst du überlegen, ob eine Architekturregel angepasst werden sollte – **vorher nachfragen**, nie eigenmächtig ändern.
 
-2. **Niemals direkt in die Datenbank schreiben.** Wenn du etwas an der DB ausprobieren willst, lege einen temporären Test an und führe ihn via `php artisan test --filter <ClassToTest>` aus.
+2. **Niemals direkt in die Datenbank schreiben.** Wenn du etwas an der DB ausprobieren willst, lege einen temporären Test an und führe ihn via `vendor/bin/phpunit --filter <ClassToTest>` aus.
 
 3. **Tabu-Verzeichnisse:** In `./node_modules/` und `./vendor/` keine Dateien erstellen, ändern oder löschen. Der restliche Quellcode darf vollständig gelesen werden.
 
