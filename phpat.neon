@@ -71,3 +71,7 @@ services:
         class: Tests\Architecture\ListenersAreIndependentTest
         tags:
             - phpat.test
+    -
+        class: Tests\Architecture\ClubMasterDataAccessIsRestrictedTest
+        tags:
+            - phpat.test
