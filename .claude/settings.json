@@ -60,10 +60,7 @@
       "Bash(npm run test:frontend)",
       "Bash(npm view *)",
       "Bash(rtk npm run test:e2e)",
-      "Bash(rtk npm run test:frontend)",
-      "Bash(vendor/bin/phpcbf *)",
-      "Bash(vendor/bin/phpstan *)",
-      "Bash(vendor/bin/phpunit *)"
+      "Bash(rtk npm run test:frontend)"
     ]
   },
   "hooks": {
