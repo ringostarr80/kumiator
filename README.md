@@ -117,6 +117,10 @@ Das Konto ist sofort freigeschaltet. Die E-Mail-Adresse bestätigt man nach der 
 einen Link, den man auf der angezeigten Seite per Mail anfordert; ohne Mailversand erledigt das
 `php artisan user:verify`.
 
+Anfangs heißt der Verein wie die Instanz in `APP_NAME`. Name und Anschrift pflegt danach ein Konto mit
+der Rolle `admin` unter „Verein“ in der Navigation (`/admin/club`), Seiten und Mails zeigen dann diese
+Angaben.
+
 ### Tests gegen MariaDB und PostgreSQL
 
 `composer test` prüft gegen SQLite. Für MariaDB und PostgreSQL liegen in

@@ -37,7 +37,7 @@ Die Anschrift hat kein Land, und die PLZ muss genau fünf Ziffern haben. Kommt e
 ## Konvention für Fachmodule
 
 - **Lesen** geht über `App\Repositories\Contracts\ClubRepositoryContract::current()`. Es liefert ein unveränderliches `App\DataTransferObjects\ClubData`. Das Model `App\Models\Club` nutzt kein Fachmodul direkt.
-- **Schreiben** geht nur über das Formular im Admin-Bereich und dessen `ClubUpdaterContract`. Eine Architekturregel hält fest, wer von Model und Contract abhängen darf.
+- **Schreiben** geht nur über das Formular im Admin-Bereich und dessen `ClubUpdaterContract`. Eine Architekturregel hält fest, wer vom Model und vom Namespace `App\Services\Club` abhängen darf.
 - **Ein neues Feld** bringt das Modul mit, das es als Erstes ausgibt:
   - eine Migration mit einer Spalte, die `null` erlaubt, weil bestehende Instanzen noch keinen Wert haben,
   - das Feld in `ClubData`,
@@ -52,7 +52,7 @@ Die Anschrift hat kein Land, und die PLZ muss genau fünf Ziffern haben. Kommt e
 ## Konsequenzen
 
 - Seiten und Mails lesen die Stammdaten beim Rendern aus der Datenbank, ohne Cache. Das sind wenige kleine Abfragen, dafür sieht auch ein Queue-Worker immer den aktuellen Stand.
-- Die Mail-Vorlagen für Rahmen und Benachrichtigungen liegen als Kopie im Repo. Ändert Laravel sie, kommt das nicht mehr von selbst an.
+- Die Mail-Vorlagen für Rahmen und Benachrichtigungen liegen als Kopie im Repo. Ändert Laravel sie, kommt das nicht mehr von selbst an, ein Test meldet es aber.
 - Gepflegt werden die Stammdaten nur im Web, auf der Kommandozeile gibt es dafür keinen Befehl.
 - Nach der Migration heißt der Verein wie die Instanz in `APP_NAME`, bis ein Admin ihn umbenennt.
 - Einstellungen, die keine Stammdaten sind, etwa für ein einzelnes Fachmodul, regelt dieses ADR nicht. Ob dafür spatie/laravel-settings in Frage kommt, entscheidet das erste Modul, das welche braucht.

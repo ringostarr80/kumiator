@@ -50,6 +50,11 @@ mit dem Code ab. Wer ohne `composer deploy` ausrollt, darf ihn nicht auslassen: 
 Rechte, und mit ihnen etwa die Kontenverwaltung im Admin-Bereich. Pro Person vergebene Rechte wie
 `activity-log.view` fasst der Seeder nicht an.
 
+Beim ersten Lauf legen die Migrationen den Datensatz mit den Vereinsstammdaten an. Der Verein heißt
+dann wie die Instanz in `APP_NAME`, bis ein Admin Name und Anschrift unter `/admin/club` pflegt. Das
+Recht dafür (`club.update`) bindet der Seeder an die Rolle `admin`. Eine spätere Änderung an
+`APP_NAME` benennt den Verein nicht mehr um.
+
 Auf dem Server muss Node.js in der Version aus `.nvmrc` laufen. Mit einer anderen
 Version bricht `npm ci` ab. Der Asset-Build steht deshalb hinter Migrationen und Worker-Neustart: Ein
 Abbruch dort hält die Datenbank nicht auf dem alten Stand fest und verlängert nicht die Zeit, in der
