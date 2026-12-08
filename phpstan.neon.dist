@@ -11,5 +11,7 @@ parameters:
         - vendor
         - storage
         - bootstrap/cache
+        # Unveränderte Kopien fremder Vorlagen, kein eigener Code
+        - tests/Unit/Views/fixtures
 
     level: max

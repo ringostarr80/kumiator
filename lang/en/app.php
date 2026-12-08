@@ -418,6 +418,13 @@ return [
     'mail_greeting' => 'Hello :name,',
     'mail_greeting_without_name' => 'Hello,',
 
+    // Closing of all emails, followed by the club name
+    'mail_salutation' => 'Regards,',
+
+    // Hint below the button of all emails, followed by the link
+    'mail_action_hint' => 'If you\'re having trouble clicking the ":actionText" button, copy and paste the URL below'
+        . ' into your web browser:',
+
     // Email change: mail texts
     'email_change_verify_subject' => 'Confirm your new email address',
     'email_change_verify_intro' => 'A change of the email address for your account to :email has been requested.'
@@ -479,6 +486,19 @@ return [
         . ' password using the button below; this also confirms your email address.',
     'complete_registration_action' => 'Set password',
     'complete_registration_ignore' => 'If you did not sign up, you can ignore this email.',
+
+    // Forgot password: reset link
+    'reset_password_subject' => 'Reset your password',
+    'reset_password_intro' => 'A link to reset the password of your account has been requested.',
+    'reset_password_action' => 'Reset password',
+    'reset_password_ttl' => 'For security reasons, this link expires after :count minutes.',
+    'reset_password_ignore' => 'If you did not request this, you can ignore this email.',
+
+    // Email address verification
+    'verify_email_subject' => 'Verify your email address',
+    'verify_email_intro' => 'Please verify your email address using the button below.',
+    'verify_email_action' => 'Verify email address',
+    'verify_email_ignore' => 'If you did not create an account, you can ignore this email.',
 
     // Email change: landing pages (GET side-effect free, action via POST)
     'email_change_confirm_prompt' => 'Confirm the change of your email address here. The new address only takes'

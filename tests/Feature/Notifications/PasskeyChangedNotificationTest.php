@@ -7,11 +7,14 @@ namespace Tests\Feature\Notifications;
 use App\Enums\PasskeyChange;
 use App\Models\User;
 use App\Notifications\PasskeyChangedNotification;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 final class PasskeyChangedNotificationTest extends TestCase
 {
+    use RefreshDatabase;
+
     #[Test]
     public function addedMailNamesThePasskeyAndLeadsToTheProfile(): void
     {

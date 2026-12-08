@@ -427,6 +427,13 @@ return [
     'mail_greeting' => 'Hallo :name,',
     'mail_greeting_without_name' => 'Hallo,',
 
+    // Grußformel aller Mails, darunter steht der Vereinsname
+    'mail_salutation' => 'Viele Grüße',
+
+    // Hinweis unter dem Button aller Mails, dahinter steht der Link
+    'mail_action_hint' => 'Falls der Button „:actionText“ nicht funktioniert, kopiere den folgenden Link in die'
+        . ' Adresszeile deines Browsers:',
+
     // E-Mail-Änderung: Mail-Texte
     'email_change_verify_subject' => 'Bestätige deine neue E-Mail-Adresse',
     'email_change_verify_intro' => 'für dein Konto wurde eine Änderung der E-Mail-Adresse auf :email beantragt.'
@@ -489,6 +496,19 @@ return [
         . ' bestätigt ist. Lege dein Passwort über den Button fest, damit ist auch deine E-Mail-Adresse bestätigt.',
     'complete_registration_action' => 'Passwort festlegen',
     'complete_registration_ignore' => 'Wenn du dich nicht registriert hast, kannst du diese E-Mail ignorieren.',
+
+    // Passwort vergessen: Reset-Link
+    'reset_password_subject' => 'Passwort zurücksetzen',
+    'reset_password_intro' => 'für dein Konto wurde ein Link zum Zurücksetzen des Passworts angefordert.',
+    'reset_password_action' => 'Passwort zurücksetzen',
+    'reset_password_ttl' => 'Aus Sicherheitsgründen läuft dieser Link nach :count Minuten ab.',
+    'reset_password_ignore' => 'Wenn du das nicht angefordert hast, kannst du diese E-Mail ignorieren.',
+
+    // Bestätigung der E-Mail-Adresse
+    'verify_email_subject' => 'Bestätige deine E-Mail-Adresse',
+    'verify_email_intro' => 'bitte bestätige deine E-Mail-Adresse über den folgenden Button.',
+    'verify_email_action' => 'E-Mail-Adresse bestätigen',
+    'verify_email_ignore' => 'Wenn du kein Konto angelegt hast, kannst du diese E-Mail ignorieren.',
 
     // E-Mail-Änderung: Landingpages (GET nebenwirkungsfrei, Aktion per POST)
     'email_change_confirm_prompt' => 'Hier bestätigst du die Änderung deiner E-Mail-Adresse. Erst mit dem Klick'

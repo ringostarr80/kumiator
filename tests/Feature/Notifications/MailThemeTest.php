@@ -6,11 +6,14 @@ namespace Tests\Feature\Notifications;
 
 use App\Models\User;
 use App\Notifications\AccountApprovedNotification;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 final class MailThemeTest extends TestCase
 {
+    use RefreshDatabase;
+
     #[Test]
     public function mailsCarryNoPosition(): void
     {
