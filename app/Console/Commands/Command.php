@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
-use App\Models\User;
+use App\Rules\DisplayText;
 use Illuminate\Console\Command as IlluminateCommand;
 use Override;
 use Stringable;
@@ -103,7 +103,7 @@ abstract class Command extends IlluminateCommand
         // `mb_scrub()` ersetzt ungültige Bytes durch `?`. Sonst scheiterte PCRE
         // an ihnen, und die ganze Zeile ginge verloren.
         return OutputFormatter::escape(
-            preg_replace('/[' . User::DISPLAY_CONTROL_CHARACTERS . ']/u', '', mb_scrub($text, 'UTF-8')) ?? '',
+            preg_replace('/[' . DisplayText::CONTROL_CHARACTERS . ']/u', '', mb_scrub($text, 'UTF-8')) ?? '',
         );
     }
 }

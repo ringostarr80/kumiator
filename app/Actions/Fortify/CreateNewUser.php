@@ -6,6 +6,7 @@ namespace App\Actions\Fortify;
 
 use App\Enums\RoleName;
 use App\Models\User;
+use App\Rules\DisplayText;
 use App\Services\Auth\Contracts\ExistingAccountNotifierContract;
 use App\Services\Auth\Contracts\NewAccountNotifierContract;
 use App\Services\Auth\Contracts\SelfRegistrarContract;
@@ -49,7 +50,7 @@ class CreateNewUser implements SelfRegistrarContract
         }
 
         Validator::make($input, [
-            'name' => ['required', 'string', 'max:255', User::NAME_CHARACTERS_RULE],
+            'name' => ['required', 'string', 'max:255', DisplayText::RULE],
             'email' => ['required', 'string', 'email', 'max:255'],
             'terms' => Jetstream::hasTermsAndPrivacyPolicyFeature() ? ['accepted', 'required'] : '',
         ])->validate();

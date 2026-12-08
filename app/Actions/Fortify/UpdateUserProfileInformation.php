@@ -7,6 +7,7 @@ namespace App\Actions\Fortify;
 use App\Enums\ActivityChannel;
 use App\Enums\ActivityEvent;
 use App\Models\User;
+use App\Rules\DisplayText;
 use App\Services\Upload\Contracts\ProfilePhotoOptimizerContract;
 use App\Services\Upload\Contracts\UploadLimitResolverContract;
 use App\Services\Upload\Exceptions\ProfilePhotoOptimizationException;
@@ -78,7 +79,7 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
                     // sperrte sonst jedes Speichern des Profils, auch von Foto und Adresse.
                     Rule::when(
                         ($input['name'] ?? null) !== $user->name,
-                        [User::NAME_CHARACTERS_RULE],
+                        [DisplayText::RULE],
                     ),
                 ],
                 // Kein `unique`: Die Meldung verriete jedem Mitglied, ob eine

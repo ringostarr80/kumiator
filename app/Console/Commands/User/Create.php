@@ -6,6 +6,7 @@ namespace App\Console\Commands\User;
 
 use App\Console\Commands\Command;
 use App\Models\User;
+use App\Rules\DisplayText;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Support\Carbon;
@@ -71,7 +72,7 @@ class Create extends Command
                     'required',
                     'string',
                     'max:255',
-                    User::NAME_CHARACTERS_RULE,
+                    DisplayText::RULE,
                 ],
                 'email' => ['required', 'email', 'unique:users,email', 'confirmed'],
                 'password' => ['required', 'string', Password::default(), 'confirmed'],

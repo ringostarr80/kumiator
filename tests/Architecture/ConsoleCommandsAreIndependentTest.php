@@ -47,6 +47,9 @@ final class ConsoleCommandsAreIndependentTest
                 // App\Enums: zentrale Activity-Event-/Channel-Codes (Magic-String-Ersatz).
                 Selector::inNamespace('App\\Enums'),
                 Selector::inNamespace('App\\DataTransferObjects'),
+                // App\Rules: Eingaberegeln, die sich mehrere Schichten teilen. Die Basisklasse entfernt mit derselben
+                // Zeichenklasse Steuerzeichen aus der Ausgabe.
+                Selector::inNamespace('App\\Rules'),
                 Selector::inNamespace('App\\Repositories\\Contracts'),
                 Selector::inNamespace('/^App\\\\Services\\\\.*\\\\Contracts$/', true),
                 Selector::inNamespace('BaconQrCode'),
@@ -62,7 +65,7 @@ final class ConsoleCommandsAreIndependentTest
                 Selector::isThrowable(),
             )
             ->because(
-                'Console-Commands dürfen nur von Models, DTOs, Repository- und '
+                'Console-Commands dürfen nur von Models, DTOs, Eingaberegeln aus App\\Rules, Repository- und '
                 . 'Service-Contracts, Illuminate, Laravel, Spatie\\Permission, '
                 . 'BaconQrCode, Symfonys OutputFormatter (nur die Basisklasse), '
                 . 'dem Attribut \\Override, dem Interface \\Stringable und der '

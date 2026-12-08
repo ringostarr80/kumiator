@@ -24,6 +24,8 @@ final class ActionsAreIndependentTest
                 Selector::inNamespace('App\\Models'),
                 // App\Enums: zentrale Activity-Event-/Channel-Codes (Magic-String-Ersatz).
                 Selector::inNamespace('App\\Enums'),
+                // App\Rules: Eingaberegeln, die sich mehrere Schichten teilen.
+                Selector::inNamespace('App\\Rules'),
                 Selector::inNamespace('/^App\\\\Services\\\\.*\\\\Contracts$/', true),
                 // Throwables: Eine Action darf jede Exception fangen/werfen und
                 // in eine ValidationException übersetzen. Exception-Typen sind
@@ -40,8 +42,8 @@ final class ActionsAreIndependentTest
                 Selector::inNamespace('Spatie\\Activitylog\\Facades'),
             )
             ->because(
-                'Actions dürfen nur von Models, DTOs, Service-Contracts, '
-                . 'der `\\Throwable`-Hierarchie, anderen Actions, Illuminate, '
+                'Actions dürfen nur von Models, DTOs, Eingaberegeln aus App\\Rules, '
+                . 'Service-Contracts, der `\\Throwable`-Hierarchie, anderen Actions, Illuminate, '
                 . 'Laravel und der Activity-Facade abhängen.',
                 'Sie sind von Fortify/Jetstream vorgegebene Einstiegspunkte '
                 . 'für Benutzeraktionen. Model-Abhängigkeiten sind erlaubt, '

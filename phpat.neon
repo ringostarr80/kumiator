@@ -32,6 +32,10 @@ services:
         tags:
             - phpat.test
     -
+        class: Tests\Architecture\RulesAreIndependentTest
+        tags:
+            - phpat.test
+    -
         class: Tests\Architecture\ActionsAreIndependentTest
         tags:
             - phpat.test
