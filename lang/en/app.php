@@ -480,6 +480,9 @@ return [
     'registration_pending_action' => 'View pending accounts',
     'registration_pending_reason' => 'You are receiving this email because you can approve accounts.',
 
+    // Inbox: one text per `NotificationType`
+    'notification_registration_awaiting_approval' => 'A registration is awaiting approval.',
+
     // Sign-up with a free or unconfirmed address: reset link to the mailbox
     'complete_registration_subject' => 'Complete your sign-up',
     'complete_registration_intro' => 'A sign-up with your email address has not been confirmed yet. Set your'

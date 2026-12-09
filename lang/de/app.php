@@ -490,6 +490,9 @@ return [
     'registration_pending_action' => 'Wartende Konten ansehen',
     'registration_pending_reason' => 'Du bekommst diese E-Mail, weil du Konten freischalten darfst.',
 
+    // Postfach: ein Text je `NotificationType`
+    'notification_registration_awaiting_approval' => 'Eine Registrierung wartet auf Freischaltung.',
+
     // Registrierung mit freier oder unbestätigter Adresse: Reset-Link an das Postfach
     'complete_registration_subject' => 'Registrierung abschließen',
     'complete_registration_intro' => 'zu deiner E-Mail-Adresse liegt eine Registrierung vor, die noch nicht'
