@@ -42,7 +42,7 @@ Mails zu Passwort, E-Mail-Adresse, Passkeys und Registrierung gehen nicht ins Po
   - einen Case in `App\Enums\NotificationType` mit Text in de und en unter `app.notification_<type>` und der Route, auf die er führt. Ein Test prüft für jeden Case beide Texte und die Route.
   - eine Benachrichtigung, die `App\Notifications\Contracts\InboxNotification` implementiert. `via()` nennt den Kanal als `DatabaseChannel::class`, nicht als `'database'`.
 - **Die Architekturregel** lässt in `App` nur Klassen mit diesem Interface von `DatabaseChannel` abhängen. Den String `'database'` sieht sie nicht. Wer ihn nutzt, speichert den Klassennamen als Typ, und das Speichern scheitert am Enum-Cast, sobald ein Test die Benachrichtigung verschickt.
-- **In `data`** steht nur, was Text und Route brauchen, und kein Name und keine Adresse einer anderen Person. Der Text nennt sie nicht, das Ziel zeigt sie. Sonst müsste das Löschen dieser Person auch die Benachrichtigungen aller anderen erfassen.
+- **In `data`** steht nur, was Text und Route brauchen, und kein Name und keine Adresse einer anderen Person. Der Text nennt sie nicht, das Ziel zeigt sie. Sonst müsste das Löschen dieser Person auch die Benachrichtigungen aller anderen erfassen. Alle Werte sind skalar, weil sie in den Text und in die Route eingesetzt werden.
 - **Ein Typ entfällt** erst, wenn eine Migration seine Zeilen gelöscht hat. Sonst scheitert das Lesen der alten Zeilen am Enum-Cast.
 - **Die Kanäle** legt jede Benachrichtigung in `via()` fest. Sicherheits- und Kontomails gehen nur per Mail.
 - **Geht ein Hinweis auch per Mail,** nimmt `toMail()` das Ziel von `NotificationType::url()`. So führen Mail und Postfach auf dasselbe Ziel.
