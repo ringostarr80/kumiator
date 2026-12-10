@@ -40,6 +40,9 @@ final class ModelsDependOnlyOnModelsTest
                 // müssten Models defensives `try/catch` oder `Stringable`-Casts an
                 // höhere Schichten delegieren, was die Domain unnötig anämisch macht.
                 Selector::classname(\Throwable::class),
+                // Die ganze Hierarchie, damit ein Model einen ungültigen Wert mit einer passenden Exception
+                // ablehnen kann, statt ihn still umzudeuten.
+                Selector::isThrowable(),
                 Selector::classname(\Stringable::class),
                 Selector::classname(\DateTimeInterface::class),
                 Selector::classname(\JsonSerializable::class),
@@ -48,8 +51,8 @@ final class ModelsDependOnlyOnModelsTest
                 'Models bilden die unterste Schicht der Anwendung und dürfen nur von anderen Models, '
                 . 'Illuminate, Laravel, explizit freigegebenen Vendor-Paketen (aktuell '
                 . 'Spatie\\Activitylog und Spatie\\Permission), den Queue-Varianten von Laravels Reset- und '
-                . 'Bestätigungsmail sowie PHP-Sprachprimitiven (Throwable, Stringable, DateTimeInterface, '
-                . 'JsonSerializable) abhängen.',
+                . 'Bestätigungsmail, der gesamten Throwable-Hierarchie sowie PHP-Sprachprimitiven (Stringable, '
+                . 'DateTimeInterface, JsonSerializable) abhängen.',
                 'Abhängigkeiten zu höheren Schichten (Http, Livewire, Console, Services, Repositories, '
                 . 'Actions, ...) sind nicht erlaubt — wenn ein Model fachliche Logik braucht, gehört '
                 . 'diese in einen Service oder ein Repository, das das Model nutzt (nicht umgekehrt).',

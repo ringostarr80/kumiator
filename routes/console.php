@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Enums\ActivityChannel;
+use App\Models\DatabaseNotification;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Config;
@@ -76,3 +77,17 @@ Schedule::command('user:cleanup-pending-email-changes')
     ->onOneServer()
     ->withoutOverlapping()
     ->withHealthcheck('pending_email_cleanup');
+
+/*
+ * Aufbewahrung im Postfach (Art. 5 Abs. 1 lit. e DSGVO, Speicherbegrenzung). Die Frist steht in
+ * `config/notifications.php`.
+ *
+ * `--model` nennt das Model ausdrücklich, sonst liefe jedes `Prunable`-Model der Anwendung mit, auch eines,
+ * das später dazukommt und eine eigene Planung braucht. Die Array-Form maskiert den Klassennamen für die
+ * Shell. Im Befehlsstring verlöre er seine Backslashes, und `model:prune` fände kein Model, ohne Fehler.
+ */
+Schedule::command('model:prune', ['--model' => [DatabaseNotification::class]])
+    ->dailyAt('03:15')
+    ->onOneServer()
+    ->withoutOverlapping()
+    ->withHealthcheck('notifications_prune');
