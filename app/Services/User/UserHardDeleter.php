@@ -64,6 +64,10 @@ final class UserHardDeleter implements UserHardDeleterContract
             // damit neu registriert, erbte den noch offenen Link.
             Password::deleteToken($user);
 
+            // Die Benachrichtigungen hängen polymorph am Konto, ohne Fremdschlüssel,
+            // der sie mitnähme (DSGVO Art. 17).
+            $user->notifications()->delete();
+
             $user->forceDelete();
 
             // Einträge, in denen der User Subject ist, tragen seine
