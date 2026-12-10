@@ -75,3 +75,7 @@ services:
         class: Tests\Architecture\ClubMasterDataAccessIsRestrictedTest
         tags:
             - phpat.test
+    -
+        class: Tests\Architecture\DatabaseChannelIsUsedOnlyByInboxNotificationsTest
+        tags:
+            - phpat.test

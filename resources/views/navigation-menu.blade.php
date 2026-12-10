@@ -36,20 +36,22 @@
                 </div>
             </div>
 
-            <div class="hidden sm:flex sm:items-center sm:ms-6">
+            {{-- Auf kleinen Bildschirmen bleibt hier nur die Glocke: Der Zähler soll sichtbar sein, ohne das Menü
+                 aufzuklappen, und die Komponente nur einmal auf der Seite stehen. --}}
+            <div class="flex items-center ms-auto sm:ms-6">
                 <!-- Theme Switcher -->
-                <div class="me-3">
+                <div class="hidden sm:block me-3">
                     <x-theme-switcher />
                 </div>
 
                 <!-- Language Switcher -->
-                <div class="me-3">
+                <div class="hidden sm:block me-3">
                     <x-language-switcher />
                 </div>
 
                 <!-- Teams Dropdown -->
                 @if (Laravel\Jetstream\Jetstream::hasTeamFeatures())
-                    <div class="ms-3 relative">
+                    <div class="hidden sm:block ms-3 relative">
                         <x-dropdown align="right" width="60">
                             <x-slot name="trigger">
                                 <span class="inline-flex rounded-md">
@@ -97,8 +99,13 @@
                     </div>
                 @endif
 
+                <!-- Notifications -->
+                <div class="sm:ms-3">
+                    <livewire:notification-bell />
+                </div>
+
                 <!-- Settings Dropdown -->
-                <div class="ms-3 relative">
+                <div class="hidden sm:block ms-3 relative">
                     <x-dropdown align="right" width="48">
                         <x-slot name="trigger">
                             @if (Laravel\Jetstream\Jetstream::managesProfilePhotos())

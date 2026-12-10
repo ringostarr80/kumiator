@@ -490,6 +490,17 @@ return [
     'registration_pending_action' => 'Wartende Konten ansehen',
     'registration_pending_reason' => 'Du bekommst diese E-Mail, weil du Konten freischalten darfst.',
 
+    // Postfach: ein Text je `NotificationType`
+    'notification_registration_awaiting_approval' => 'Eine Registrierung wartet auf Freischaltung.',
+
+    // Postfach: Glocke und Klappliste in der Navigation
+    'notifications_title' => 'Benachrichtigungen',
+    'notifications_bell_label' => '{0} Benachrichtigungen|{1} Benachrichtigungen, 1 ungelesen'
+        . '|[2,*] Benachrichtigungen, :count ungelesen',
+    'notifications_mark_all_read' => 'Alle als gelesen markieren',
+    'notifications_unread' => 'Ungelesen',
+    'notifications_empty' => 'Keine Benachrichtigungen.',
+
     // Registrierung mit freier oder unbestätigter Adresse: Reset-Link an das Postfach
     'complete_registration_subject' => 'Registrierung abschließen',
     'complete_registration_intro' => 'zu deiner E-Mail-Adresse liegt eine Registrierung vor, die noch nicht'
