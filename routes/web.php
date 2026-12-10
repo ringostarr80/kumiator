@@ -12,6 +12,7 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\ResendEmailVerificationController;
 use App\Http\Controllers\Auth\VerifyEmailController;
 use App\Http\Controllers\LocaleController;
+use App\Http\Controllers\OpenNotificationController;
 use App\Http\Middleware\EnsureFortifyCredentialsAreScalar;
 use Illuminate\Auth\Middleware\RequirePassword;
 use Illuminate\Support\Facades\Route;
@@ -147,6 +148,10 @@ Route::middleware([
     'approved',
 ])->group(static function (): void {
     Route::get('/dashboard', static fn () => view('dashboard'))->name('dashboard');
+
+    Route::get('/notifications/{id}', OpenNotificationController::class)
+        ->whereUuid('id')
+        ->name('notifications.open');
 
     // Override Jetstreams `/user/profile`: standardmäßig nur `auth + auth_session`,
     // damit der User Tippfehler in seiner Email selbst korrigieren kann. In

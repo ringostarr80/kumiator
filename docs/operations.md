@@ -75,6 +75,7 @@ manuelles `php artisan config:clear` löst das.
 | `activitylog:clean`                  | täglich, **03:30** | `activitylog_clean`     | Activity-Log-Retention (alle Kanäle, 365 Tage) — Begründung & Frist siehe `config/activitylog.php` (Art. 5(1)(e) DSGVO). |
 | `activitylog:clean forensic`         | täglich, **03:45** | `activitylog_clean_forensic` | Verkürzte Retention (90 Tage) nur für den `forensic`-Kanal (anonyme Dritt-Daten) — Art. 5(1)(e) DSGVO, siehe `config/activitylog.php`. |
 | `user:cleanup-pending-email-changes` | stündlich, **:07** | `pending_email_cleanup` | Löscht abgelaufene E-Mail-Änderungs-Anfragen (TTL 60 Min) — Datenminimierung (Art. 5(1)(c) DSGVO). |
+| `model:prune` für `App\Models\DatabaseNotification` | täglich, **03:15** | `notifications_prune` | Löscht Benachrichtigungen im Postfach nach 90 Tagen, gelesen oder nicht — Begründung & Frist siehe `config/notifications.php` (Art. 5(1)(e) DSGVO). |
 
 ## Queue-Worker
 
@@ -171,7 +172,7 @@ veraltetem Code weiter.
 
 ## Schedule-Healthcheck (Healthchecks.io)
 
-Beide oben gelisteten Schedules erfüllen DSGVO-Aufbewahrungspflichten. Fällt der
+Alle oben gelisteten Schedules erfüllen DSGVO-Aufbewahrungspflichten. Fällt der
 Master-Cron (`schedule:run`) still aus — Server-Reboot ohne Cron-Restart, falsche
 crontab nach Deploy, Container ohne Cron-Daemon —, läuft **kein Fehler** auf:
 die Tabellen wachsen unbemerkt weiter und verletzen die konfigurierte Retention.
@@ -231,7 +232,7 @@ loggt sie nur als Warnung.
    Ist `HEALTHCHECKS_PING_KEY` leer/ungesetzt (Default in local/testing),
    überspringt der Pinger sämtliche HTTP-Calls — es entstehen also keine Pings
    aus Dev-Umgebungen oder der Test-Suite.
-3. Nach dem ersten erfolgreichen Lauf erscheinen beide Checks im Dashboard. Die
+3. Nach dem ersten erfolgreichen Lauf erscheinen die Checks im Dashboard. Die
    erwartete Frequenz muss dort **einmalig pro Check** gesetzt werden
    (Auto-Provisioning legt als Default „every 1 day" an):
 
@@ -240,6 +241,7 @@ loggt sie nur als Warnung.
    | `activitylog_clean`          | 1 day             | 2 hours          |
    | `activitylog_clean_forensic` | 1 day             | 2 hours          |
    | `pending_email_cleanup`      | 1 hour            | 30 minutes       |
+   | `notifications_prune`        | 1 day             | 2 hours          |
 
 4. In den Project-Integrations einen Notification-Channel (Mail, Slack, …)
    hinterlegen, der bei rotem Check alarmiert.
