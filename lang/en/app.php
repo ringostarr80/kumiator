@@ -480,6 +480,16 @@ return [
     'registration_pending_action' => 'View pending accounts',
     'registration_pending_reason' => 'You are receiving this email because you can approve accounts.',
 
+    // Inbox: one text per `NotificationType`
+    'notification_registration_awaiting_approval' => 'A registration is awaiting approval.',
+
+    // Inbox: bell and dropdown in the navigation
+    'notifications_title' => 'Notifications',
+    'notifications_bell_label' => '{0} Notifications|{1} Notifications, 1 unread|[2,*] Notifications, :count unread',
+    'notifications_mark_all_read' => 'Mark all as read',
+    'notifications_unread' => 'Unread',
+    'notifications_empty' => 'No notifications.',
+
     // Sign-up with a free or unconfirmed address: reset link to the mailbox
     'complete_registration_subject' => 'Complete your sign-up',
     'complete_registration_intro' => 'A sign-up with your email address has not been confirmed yet. Set your'

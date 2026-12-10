@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\MissingAttributeException;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -265,6 +266,17 @@ class User extends Authenticatable implements AuthorizationAuditable, MustBeAppr
     public function hasPasskey(): bool
     {
         return $this->memoizedHasPasskey ??= $this->passkeyCredentials()->exists();
+    }
+
+    /**
+     * Laravels Trait zeigt auf sein eigenes Model. Dieses kennt den Typ nicht als Enum und macht aus der Zeile
+     * keinen Text und kein Ziel (ADR-0009).
+     *
+     * @return MorphMany<DatabaseNotification, $this>
+     */
+    public function notifications(): MorphMany
+    {
+        return $this->morphMany(DatabaseNotification::class, 'notifiable')->latest();
     }
 
     /**
