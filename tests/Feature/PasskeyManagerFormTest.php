@@ -83,11 +83,7 @@ final class PasskeyManagerFormTest extends TestCase
             ->test(PasskeyManagerForm::class)
             ->html();
 
-        $this->assertStringContainsString(
-            $passkey->uuid,
-            $html,
-            'Ohne den Eintrag prüft die Abfrage darunter nichts.',
-        );
+        $this->assertStringContainsString($passkey->uuid, $html, 'Ohne den Eintrag prüft die Abfrage darunter nichts.');
         $this->assertStringNotContainsString('987654321', $html);
     }
 
