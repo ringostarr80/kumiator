@@ -12,6 +12,9 @@ use App\Models\Contracts\MustBeApproved;
 use App\Notifications\ResetPasswordNotification;
 use App\Notifications\VerifyEmailNotification;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Database\Eloquent\Attributes\Appends;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -44,6 +47,25 @@ use Spatie\Permission\Traits\HasRoles;
  * @property ?\Illuminate\Support\Carbon $deleted_at
  * @property ?string $webauthn_user_handle Nullable trotz NOT-NULL-Spalte: Eine Teil-Selektion lädt sie nicht mit
  */
+#[Fillable([
+    'name',
+    'email',
+    'password',
+])]
+#[Hidden([
+    'password',
+    'pending_email',
+    'pending_email_cancel_token_hash',
+    'pending_email_confirm_token_hash',
+    'pending_email_sent_at',
+    'remember_token',
+    'two_factor_recovery_codes',
+    'two_factor_secret',
+    'webauthn_user_handle',
+])]
+#[Appends([
+    'profile_photo_url',
+])]
 class User extends Authenticatable implements AuthorizationAuditable, MustBeApproved, MustVerifyEmail
 {
     use HasRoles;
@@ -57,43 +79,6 @@ class User extends Authenticatable implements AuthorizationAuditable, MustBeAppr
     use RemapsActivityEvent;
     use SoftDeletes;
     use TwoFactorAuthenticatable;
-
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var list<string>
-     */
-    protected $fillable = [
-        'name',
-        'email',
-        'password',
-    ];
-
-    /**
-     * The attributes that should be hidden for serialization.
-     *
-     * @var list<string>
-     */
-    protected $hidden = [
-        'password',
-        'pending_email',
-        'pending_email_cancel_token_hash',
-        'pending_email_confirm_token_hash',
-        'pending_email_sent_at',
-        'remember_token',
-        'two_factor_recovery_codes',
-        'two_factor_secret',
-        'webauthn_user_handle',
-    ];
-
-    /**
-     * The accessors to append to the model's array form.
-     *
-     * @var list<string>
-     */
-    protected $appends = [
-        'profile_photo_url',
-    ];
 
     /**
      * Dieselbe Instanz wird im Lauf eines Requests mehrfach nach einem Passkey

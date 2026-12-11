@@ -15,7 +15,7 @@ final class WebAuthnUserHandleExposureTest extends TestCase
 
     /**
      * Jetstreams Profilkomponente baut ihren Livewire-State aus `toArray()`.
-     * Fehlt der Handle in `$hidden`, steht er im Snapshot jedes gerenderten
+     * Fehlt der Handle in `#[Hidden]`, steht er im Snapshot jedes gerenderten
      * Profilseiten-HTML — und damit in Browser-Cache, Screenshots und allem,
      * was DOM-Inhalte einsammelt.
      */

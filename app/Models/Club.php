@@ -7,6 +7,7 @@ namespace App\Models;
 use App\Enums\ActivityChannel;
 use App\Enums\ActivityEvent;
 use App\Models\Concerns\RemapsActivityEvent;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\Activitylog\Models\Activity as ActivityModel;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
@@ -23,17 +24,16 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property \Illuminate\Support\Carbon $created_at
  * @property \Illuminate\Support\Carbon $updated_at
  */
+#[Fillable([
+    'name',
+    'street',
+    'postal_code',
+    'city',
+])]
 final class Club extends Model
 {
     use LogsActivity;
     use RemapsActivityEvent;
-
-    protected $fillable = [
-        'name',
-        'street',
-        'postal_code',
-        'city',
-    ];
 
     /**
      * Jede Änderung an den Stammdaten soll nachvollziehbar sein, ein neues Feld kommt deshalb auch in

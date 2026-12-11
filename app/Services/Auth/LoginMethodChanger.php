@@ -56,7 +56,7 @@ final class LoginMethodChanger implements LoginMethodChangerContract
             }
 
             // Direkt zugewiesen statt über `update()`: Die Spalte steht bewusst nicht
-            // in `$fillable`, weil sie nie aus einer Eingabe stammen darf.
+            // in `#[Fillable]`, weil sie nie aus einer Eingabe stammen darf.
             $account->password_login_disabled_at = now();
             $account->saveOrFail();
 

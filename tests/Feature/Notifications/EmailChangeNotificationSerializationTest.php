@@ -17,7 +17,7 @@ use Tests\TestCase;
  * serialisierter Payload landet in `jobs` und bei Fehlschlag dauerhaft in
  * `failed_jobs`. Ohne `SerializesModels` serialisiert PHP das komplette
  * User-Objekt inklusive Passwort-Hash, `two_factor_secret`, Recovery-Codes und
- * `pending_email*`-Token-Hashes — `$hidden` greift bei `serialize()` nicht.
+ * `pending_email*`-Token-Hashes — `#[Hidden]` greift bei `serialize()` nicht.
  * Erwartet wird nur der `ModelIdentifier` (ID), nie der Attribut-Snapshot.
  */
 final class EmailChangeNotificationSerializationTest extends TestCase

@@ -9,6 +9,7 @@ use App\Enums\ActivityEvent;
 use App\Enums\ActivityFailureReason;
 use App\Models\Concerns\RemapsActivityEvent;
 use App\Models\Contracts\AuthorizationAuditable;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -57,6 +58,18 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property \Illuminate\Support\Carbon $created_at
  * @property \Illuminate\Support\Carbon $updated_at
  */
+#[Fillable([
+    'user_id',
+    'credential_id',
+    'credential_public_key',
+    'counter',
+    'transports',
+    'backup_eligible',
+    'backup_state',
+    'aaguid',
+    'name',
+    'last_used_at',
+])]
 final class PasskeyCredential extends Model implements AuthorizationAuditable
 {
     /** @use HasFactory<\Database\Factories\PasskeyCredentialFactory> */
@@ -64,19 +77,6 @@ final class PasskeyCredential extends Model implements AuthorizationAuditable
     use HasUuids;
     use LogsActivity;
     use RemapsActivityEvent;
-
-    protected $fillable = [
-        'user_id',
-        'credential_id',
-        'credential_public_key',
-        'counter',
-        'transports',
-        'backup_eligible',
-        'backup_state',
-        'aaguid',
-        'name',
-        'last_used_at',
-    ];
 
     /**
      * @return list<string>
