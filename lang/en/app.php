@@ -527,6 +527,49 @@ return [
     'personal_data_account_field_created_at' => 'Created at',
     'personal_data_account_field_updated_at' => 'Last changed at',
     'personal_data_account_field_deleted_at' => 'Deleted at',
+    'personal_data_passkeys_title' => 'Passkeys',
+    'personal_data_passkeys_purpose' => 'So that you can sign in with your passkeys and see in your profile which'
+        . ' ones are set up.',
+    'personal_data_passkeys_origin' => 'Your device created the passkey when you set it up in your profile. You'
+        . ' chose the name yourself. The application updates the counter, backup status and last use each time'
+        . ' you sign in with the passkey.',
+    'personal_data_passkeys_retention' => 'Until you remove the passkey in your profile or the account is deleted.',
+    'personal_data_passkeys_field_id' => 'Internal identifier',
+    'personal_data_passkeys_field_uuid' => 'Public identifier',
+    'personal_data_passkeys_field_name' => 'Name',
+    'personal_data_passkeys_field_credential_id' => 'Passkey identifier',
+    'personal_data_passkeys_field_credential_public_key' => 'Public key with details of your device',
+    'personal_data_passkeys_field_counter' => 'Signature counter',
+    'personal_data_passkeys_field_transports' => 'Ways the device connects',
+    'personal_data_passkeys_field_backup_eligible' => 'Can be backed up',
+    'personal_data_passkeys_field_backup_state' => 'Is backed up',
+    'personal_data_passkeys_field_aaguid' => 'Device model (AAGUID)',
+    'personal_data_passkeys_field_last_used_at' => 'Last used at',
+    'personal_data_passkeys_field_created_at' => 'Set up at',
+    'personal_data_passkeys_field_updated_at' => 'Last changed at',
+    'personal_data_sessions_title' => 'Sessions',
+    'personal_data_sessions_purpose' => 'So that you stay signed in and can see in your profile where you are'
+        . ' signed in. This lets you spot and end sessions that are not yours.',
+    'personal_data_sessions_origin' => 'Your browser sends the IP address and browser details with every request.'
+        . ' The application records the time of the last activity.',
+    'personal_data_sessions_retention' => 'Until you sign out. A session that has not been used for :minutes'
+        . ' minutes expires and is deleted soon after. If the account is deleted, right away.',
+    'personal_data_sessions_field_ip_address' => 'IP address',
+    'personal_data_sessions_field_user_agent' => 'Browser (user agent)',
+    'personal_data_sessions_field_last_activity' => 'Last active at',
+    'personal_data_notifications_title' => 'Notifications',
+    'personal_data_notifications_purpose' => 'So that your inbox shows you what needs your attention.',
+    'personal_data_notifications_origin' => 'The application creates them when something happens that you should'
+        . ' take care of.',
+    'personal_data_notifications_retention' => 'After :days days, read or not. If the account is deleted'
+        . ' permanently, right away.',
+    'personal_data_notifications_field_id' => 'Identifier',
+    'personal_data_notifications_field_type' => 'Type',
+    'personal_data_notifications_field_text' => 'Text',
+    'personal_data_notifications_field_url' => 'Link',
+    'personal_data_notifications_field_read_at' => 'Read at',
+    'personal_data_notifications_field_created_at' => 'Received at',
+    'personal_data_notifications_field_updated_at' => 'Last changed at',
 
     // Sign-up with a free or unconfirmed address: reset link to the mailbox
     'complete_registration_subject' => 'Complete your sign-up',

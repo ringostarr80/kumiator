@@ -12,15 +12,21 @@ use Illuminate\Support\Facades\DB;
  */
 trait InsertsSessions
 {
-    protected function insertSession(string $id, int $userId, ?string $connection = null): void
-    {
+    protected function insertSession(
+        string $id,
+        int $userId,
+        ?string $connection = null,
+        ?string $ipAddress = '127.0.0.1',
+        ?string $userAgent = 'phpunit',
+        ?int $lastActivity = null,
+    ): void {
         DB::connection($connection)->table('sessions')->insert([
             'id' => $id,
             'user_id' => $userId,
-            'ip_address' => '127.0.0.1',
-            'user_agent' => 'phpunit',
+            'ip_address' => $ipAddress,
+            'user_agent' => $userAgent,
             'payload' => '',
-            'last_activity' => time(),
+            'last_activity' => $lastActivity ?? time(),
         ]);
     }
 }

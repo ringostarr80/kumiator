@@ -29,6 +29,15 @@ interface UserSessionTerminatorContract
     public function moveSession(string $fromId, string $toId): void;
 
     /**
+     * Für die Auskunft, zuletzt aktive zuerst. Kennung und Nutzdaten verlassen diese Klasse nicht: Die Kennung
+     * steckt im Cookie der Sitzung, die Nutzdaten enthalten unter anderem das CSRF-Token. Nur für den Treiber
+     * `database`.
+     *
+     * @return list<object{ip_address: ?string, user_agent: ?string, last_activity: int}>
+     */
+    public function sessionsForUser(User $user): array;
+
+    /**
      * Ob die Session-Persistenz über die Datenbank läuft. Aufrufer, die selbst
      * an den Session-Zeilen hängen (z. B. ein eigener Activity-Log-Eintrag),
      * fragen hier, statt den `session.driver`-Vergleich zu duplizieren.

@@ -52,6 +52,28 @@ final class PersonalDataCollectorTest extends TestCase
     }
 
     /**
+     * Die Reihenfolge im Provider hängt davon ab, wann ein Modul seine Quelle eingetragen hat. In der Auskunft
+     * soll sie trotzdem fest sein.
+     */
+    #[Test]
+    public function ordersTheSectionsByTheCasesNotByTheRegistration(): void
+    {
+        $sources = [];
+
+        foreach (App::tagged(PersonalDataSourceContract::class) as $source) {
+            $this->assertInstanceOf(PersonalDataSourceContract::class, $source);
+            array_unshift($sources, $source);
+        }
+
+        $collected = (new PersonalDataCollector($sources))->collect($this->fullyPopulatedAccount());
+
+        $this->assertSame(
+            PersonalDataSection::cases(),
+            array_column($collected, 'section'),
+        );
+    }
+
+    /**
      * Die HTML-Datei zeigt die übersetzten Feldnamen. Ein Feld ohne Übersetzung erschiene dort als roher
      * Schlüssel.
      */

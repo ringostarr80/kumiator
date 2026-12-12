@@ -54,6 +54,22 @@ final class UserSessionTerminator implements UserSessionTerminatorContract
             ->update(['id' => $toId]);
     }
 
+    /**
+     * @return list<object{ip_address: ?string, user_agent: ?string, last_activity: int}>
+     */
+    public function sessionsForUser(User $user): array
+    {
+        // Die Typen sind die der Spalten laut Migration.
+        /** @var list<object{ip_address: ?string, user_agent: ?string, last_activity: int}> $sessions */
+        $sessions = $this->sessions()
+            ->where('user_id', $user->getKey())
+            ->orderByDesc('last_activity')
+            ->get(['ip_address', 'user_agent', 'last_activity'])
+            ->all();
+
+        return $sessions;
+    }
+
     public function usesDatabaseDriver(): bool
     {
         return Config::string('session.driver') === 'database';

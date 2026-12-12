@@ -14,6 +14,9 @@ namespace App\Enums;
 enum PersonalDataSection: string
 {
     case ACCOUNT = 'account';
+    case PASSKEYS = 'passkeys';
+    case SESSIONS = 'sessions';
+    case NOTIFICATIONS = 'notifications';
 
     public function title(): string
     {

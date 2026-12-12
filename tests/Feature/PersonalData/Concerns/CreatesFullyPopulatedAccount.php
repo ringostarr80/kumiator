@@ -4,11 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Feature\PersonalData\Concerns;
 
+use App\Enums\NotificationType;
 use App\Enums\PermissionName;
 use App\Enums\RoleName;
+use App\Models\PasskeyCredential;
 use App\Models\User;
 use Database\Seeders\RoleSeeder;
+use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Str;
+use Tests\Support\InsertsSessions;
 
 /**
  * Nur bei einem Konto, in dem jedes Feld befüllt ist, zeigt sich, ob ein Feld ohne Übersetzung oder ein
@@ -16,7 +21,11 @@ use Illuminate\Support\Facades\Password;
  */
 trait CreatesFullyPopulatedAccount
 {
+    use InsertsSessions;
+
     private const string PASSWORD = 'correct-horse-battery-staple';
+
+    private const string SESSION_ID = 'session-id-value';
 
     private const string TWO_FACTOR_SECRET = 'JBSWY3DPEHPK3PXP';
 
@@ -49,6 +58,19 @@ trait CreatesFullyPopulatedAccount
         $user->givePermissionTo(PermissionName::USERS_VIEW->value, PermissionName::USERS_APPROVE->value);
 
         $this->resetToken = Password::broker()->createToken($user);
+
+        PasskeyCredential::factory()->for($user)->create(['last_used_at' => now()]);
+
+        // Die Tests laufen mit dem Treiber `array`, mit ihm kann die Auskunft keine Sitzungen auflisten.
+        Config::set('session.driver', 'database');
+        $this->insertSession(self::SESSION_ID, $user->id);
+
+        $user->notifications()->create([
+            'id' => Str::uuid()->toString(),
+            'type' => NotificationType::REGISTRATION_AWAITING_APPROVAL,
+            'data' => [],
+            'read_at' => now(),
+        ]);
 
         return $user;
     }

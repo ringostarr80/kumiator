@@ -540,6 +540,49 @@ return [
     'personal_data_account_field_created_at' => 'Angelegt am',
     'personal_data_account_field_updated_at' => 'Zuletzt geändert am',
     'personal_data_account_field_deleted_at' => 'Gelöscht am',
+    'personal_data_passkeys_title' => 'Passkeys',
+    'personal_data_passkeys_purpose' => 'Damit du dich mit deinen Passkeys anmelden kannst und im Profil siehst,'
+        . ' welche eingerichtet sind.',
+    'personal_data_passkeys_origin' => 'Dein Gerät hat den Passkey erzeugt, als du ihn im Profil eingerichtet hast.'
+        . ' Den Namen hast du selbst vergeben. Zähler, Sicherungsstatus und letzte Nutzung aktualisiert die'
+        . ' Anwendung bei jeder Anmeldung mit dem Passkey.',
+    'personal_data_passkeys_retention' => 'Bis du den Passkey im Profil entfernst oder das Konto gelöscht wird.',
+    'personal_data_passkeys_field_id' => 'Interne Kennung',
+    'personal_data_passkeys_field_uuid' => 'Öffentliche Kennung',
+    'personal_data_passkeys_field_name' => 'Name',
+    'personal_data_passkeys_field_credential_id' => 'Kennung des Passkeys',
+    'personal_data_passkeys_field_credential_public_key' => 'Öffentlicher Schlüssel mit Angaben deines Geräts',
+    'personal_data_passkeys_field_counter' => 'Signaturzähler',
+    'personal_data_passkeys_field_transports' => 'Verbindungswege des Geräts',
+    'personal_data_passkeys_field_backup_eligible' => 'Kann gesichert werden',
+    'personal_data_passkeys_field_backup_state' => 'Ist gesichert',
+    'personal_data_passkeys_field_aaguid' => 'Gerätemodell (AAGUID)',
+    'personal_data_passkeys_field_last_used_at' => 'Zuletzt genutzt am',
+    'personal_data_passkeys_field_created_at' => 'Eingerichtet am',
+    'personal_data_passkeys_field_updated_at' => 'Zuletzt geändert am',
+    'personal_data_sessions_title' => 'Sitzungen',
+    'personal_data_sessions_purpose' => 'Damit du angemeldet bleibst und im Profil siehst, wo du angemeldet bist.'
+        . ' So kannst du fremde Sitzungen erkennen und beenden.',
+    'personal_data_sessions_origin' => 'IP-Adresse und Browser übermittelt dein Browser mit jeder Anfrage. Den'
+        . ' Zeitpunkt der letzten Aktivität setzt die Anwendung.',
+    'personal_data_sessions_retention' => 'Bis du dich abmeldest. Eine Sitzung, die :minutes Minuten nicht genutzt'
+        . ' wurde, läuft ab und wird bald danach gelöscht. Wird das Konto gelöscht, sofort.',
+    'personal_data_sessions_field_ip_address' => 'IP-Adresse',
+    'personal_data_sessions_field_user_agent' => 'Browser (User-Agent)',
+    'personal_data_sessions_field_last_activity' => 'Zuletzt aktiv am',
+    'personal_data_notifications_title' => 'Benachrichtigungen',
+    'personal_data_notifications_purpose' => 'Damit du im Postfach siehst, was deine Aufmerksamkeit braucht.',
+    'personal_data_notifications_origin' => 'Die Anwendung legt sie an, wenn etwas geschieht, um das du dich'
+        . ' kümmern sollst.',
+    'personal_data_notifications_retention' => 'Nach :days Tagen, gelesen oder nicht. Wird das Konto endgültig'
+        . ' gelöscht, sofort.',
+    'personal_data_notifications_field_id' => 'Kennung',
+    'personal_data_notifications_field_type' => 'Art',
+    'personal_data_notifications_field_text' => 'Text',
+    'personal_data_notifications_field_url' => 'Link',
+    'personal_data_notifications_field_read_at' => 'Gelesen am',
+    'personal_data_notifications_field_created_at' => 'Erhalten am',
+    'personal_data_notifications_field_updated_at' => 'Zuletzt geändert am',
 
     // Registrierung mit freier oder unbestätigter Adresse: Reset-Link an das Postfach
     'complete_registration_subject' => 'Registrierung abschließen',
