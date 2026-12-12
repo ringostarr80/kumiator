@@ -25,6 +25,9 @@ use App\Services\Club\ClubUpdater;
 use App\Services\Club\Contracts\ClubUpdaterContract;
 use App\Services\Console\ConsoleActorContext;
 use App\Services\Console\Contracts\ConsoleActorContextContract;
+use App\Services\PersonalData\AccountPersonalDataSource;
+use App\Services\PersonalData\Contracts\PersonalDataSourceContract;
+use App\Services\PersonalData\PersonalDataCollector;
 use App\Services\Schedule\HealthcheckPingPhase;
 use App\Services\Schedule\ScheduleHealthcheckPinger;
 use App\Services\Session\Contracts\UserSessionTerminatorContract;
@@ -89,6 +92,12 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(ConsoleActorContextContract::class, ConsoleActorContext::class);
         $this->app->bind(ClubRepositoryContract::class, ClubRepository::class);
         $this->app->bind(ClubUpdaterContract::class, ClubUpdater::class);
+
+        // Jede Quelle der Auskunft kommt unter diesen Tag (ADR-0010).
+        $this->app->tag([AccountPersonalDataSource::class], PersonalDataSourceContract::class);
+        $this->app->when(PersonalDataCollector::class)
+            ->needs('$sources')
+            ->giveTagged(PersonalDataSourceContract::class);
 
         // Laravels Erweiterungspunkt für den Verbindungsaufbau je Treiber.
         $this->app->bind('db.connector.sqlite', UnicodeSqliteConnector::class);

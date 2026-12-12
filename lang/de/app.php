@@ -501,6 +501,46 @@ return [
     'notifications_unread' => 'Ungelesen',
     'notifications_empty' => 'Keine Benachrichtigungen.',
 
+    // Auskunft: je `PersonalDataSection` Titel, Zweck, Herkunft, Speicherdauer und Feldnamen
+    'personal_data_account_title' => 'Konto',
+    'personal_data_account_purpose' => 'Damit du dich anmelden und die Anwendung nutzen kannst. Die Rollen und'
+        . ' einzeln vergebenen Rechte legen fest, was du darfst. Die Angaben zur Sicherheit schützen dein Konto vor'
+        . ' fremdem Zugriff.',
+    'personal_data_account_origin' => 'Name und E-Mail-Adresse hast du bei der Registrierung oder im Profil'
+        . ' angegeben, oder der Betreiber hat sie beim Anlegen des Kontos eingetragen. Freischaltung und Rollen'
+        . ' vergibt ein Admin oder der Betreiber, einzeln vergebene Rechte nur der Betreiber. Zeitpunkte, Kennungen'
+        . ' und Angaben zur Sicherheit erzeugt die Anwendung.',
+    'personal_data_account_retention' => 'Bis das Konto gelöscht wird. Löschst du es im Profil selbst, sind die'
+        . ' Daten sofort endgültig gelöscht. Löscht es ein Admin, bleibt es gespeichert, damit es sich'
+        . ' wiederherstellen lässt, bis der Betreiber es endgültig löscht.',
+    'personal_data_account_field_id' => 'Interne Kennung',
+    'personal_data_account_field_name' => 'Name',
+    'personal_data_account_field_email' => 'E-Mail-Adresse',
+    'personal_data_account_field_email_verified_at' => 'E-Mail-Adresse bestätigt am',
+    'personal_data_account_field_pending_email' => 'Neue E-Mail-Adresse, noch nicht bestätigt',
+    'personal_data_account_field_pending_email_confirm_token_hash' => 'Link zum Bestätigen der neuen Adresse'
+        . ' gespeichert',
+    'personal_data_account_field_pending_email_cancel_token_hash' => 'Link zum Abbrechen der Änderung gespeichert',
+    'personal_data_account_field_pending_email_sent_at' => 'Änderung der E-Mail-Adresse beantragt am',
+    'personal_data_account_field_approved_at' => 'Freigeschaltet am',
+    'personal_data_account_field_password' => 'Passwort gespeichert',
+    'personal_data_account_field_password_changed_at' => 'Passwort zuletzt gesetzt am',
+    'personal_data_account_field_password_login_disabled_at' => 'Anmeldung mit Passwort abgeschaltet am',
+    'personal_data_account_field_remember_token' => 'Schlüssel für „Angemeldet bleiben“ gespeichert',
+    'personal_data_account_field_two_factor_secret' => 'Geheimnis für die Zwei-Faktor-Authentifizierung'
+        . ' gespeichert',
+    'personal_data_account_field_two_factor_recovery_codes' => 'Wiederherstellungscodes gespeichert',
+    'personal_data_account_field_two_factor_confirmed_at' => 'Zwei-Faktor-Authentifizierung bestätigt am',
+    'personal_data_account_field_webauthn_user_handle' => 'Kennung des Kontos auf deinen Passkeys',
+    'personal_data_account_field_profile_photo_path' => 'Profilfoto (Dateiname)',
+    'personal_data_account_field_roles' => 'Rollen',
+    'personal_data_account_field_permissions' => 'Einzeln vergebene Rechte',
+    'personal_data_account_field_password_reset_token' => 'Link zum Zurücksetzen des Passworts gespeichert',
+    'personal_data_account_field_password_reset_requested_at' => 'Link zum Zurücksetzen angefordert am',
+    'personal_data_account_field_created_at' => 'Angelegt am',
+    'personal_data_account_field_updated_at' => 'Zuletzt geändert am',
+    'personal_data_account_field_deleted_at' => 'Gelöscht am',
+
     // Registrierung mit freier oder unbestätigter Adresse: Reset-Link an das Postfach
     'complete_registration_subject' => 'Registrierung abschließen',
     'complete_registration_intro' => 'zu deiner E-Mail-Adresse liegt eine Registrierung vor, die noch nicht'

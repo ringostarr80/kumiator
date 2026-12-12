@@ -55,7 +55,7 @@ Der Download im Profil verlangt eine Bestätigung, die höchstens `PasswordConfi
 - **Sicherheitsgeheimnisse** erscheinen nur als „vorhanden“, mit Zeitpunkt, wenn einer gespeichert ist.
 - **Vorläufig gelöschte Datensätze** gehören dazu, denn sie sind noch gespeichert.
 - **Die Speicherdauer** kommt aus der Konfiguration, die auch das Löschen steuert, nicht als fester Text. Sonst stimmt die Auskunft nach einer geänderten Frist nicht mehr.
-- **Der Guard-Test** schlägt fehl, wenn ein Model unter `App\Models` weder von einer Quelle abgedeckt ist noch in der Liste „ohne Personenbezug“ steht. Wer ein Model in diese Liste einträgt, begründet es dort. Tabellen ohne eigenes Model sieht der Test nicht. Heute sind das die Sitzungen, die Reset-Links und die Rollenzuordnung, die Quellen für Konto und Sitzungen decken sie ausdrücklich ab. Ein Fachmodul legt für seine Tabellen Models an.
+- **Der Guard-Test** schlägt fehl, wenn ein Model unter `App\Models` weder von einer Quelle abgedeckt ist noch in der Liste „ohne Personenbezug“ steht. Wer ein Model in diese Liste einträgt, begründet es dort. Tabellen ohne eigenes Model sieht der Test nicht. Heute sind das die Sitzungen und die Zuordnung von Rollen und einzeln vergebenen Rechten, die Quellen für Sitzungen und Konto decken sie ausdrücklich ab. Ein Fachmodul legt für seine Tabellen Models an.
 
 ## Konsequenzen
 
