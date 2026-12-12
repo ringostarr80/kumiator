@@ -583,6 +583,24 @@ return [
     'personal_data_notifications_field_read_at' => 'Gelesen am',
     'personal_data_notifications_field_created_at' => 'Erhalten am',
     'personal_data_notifications_field_updated_at' => 'Zuletzt geändert am',
+    'personal_data_activity_log_title' => 'Aktivitätsprotokoll',
+    'personal_data_activity_log_purpose' => 'Damit sich nachweisen lässt, wer wann etwas an Konten, Rollen und'
+        . ' Zugängen geändert hat, und damit Angriffe auf dein Konto auffallen.',
+    'personal_data_activity_log_origin' => 'Die Anwendung schreibt einen Eintrag, wenn du dich anmeldest, etwas an'
+        . ' deinem Konto änderst oder als Admin handelst, wenn ein Admin dein Konto ändert und wenn jemand versucht,'
+        . ' sich mit deiner Adresse anzumelden oder zu registrieren.',
+    'personal_data_activity_log_retention' => 'Nach :days Tagen, Einträge der Kategorie „forensic“ nach'
+        . ' :forensic_days Tagen. Wird das Konto endgültig gelöscht, werden die Einträge über das Konto sofort'
+        . ' gelöscht, und in Einträgen, in denen du gehandelt hast, fehlt danach der Verweis auf dich.',
+    'personal_data_activity_log_field_created_at' => 'Zeitpunkt',
+    'personal_data_activity_log_field_channel' => 'Kategorie',
+    'personal_data_activity_log_field_event' => 'Ereignis',
+    'personal_data_activity_log_field_description' => 'Beschreibung',
+    'personal_data_activity_log_field_causer' => 'Ausgelöst von',
+    'personal_data_activity_log_field_subject' => 'Betroffener Datensatz',
+    'personal_data_activity_log_field_subject_id' => 'Kennung des betroffenen Datensatzes',
+    'personal_data_activity_log_field_attribute_changes' => 'Änderungen',
+    'personal_data_activity_log_field_properties' => 'Details',
 
     // Registrierung mit freier oder unbestätigter Adresse: Reset-Link an das Postfach
     'complete_registration_subject' => 'Registrierung abschließen',

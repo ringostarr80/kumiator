@@ -26,6 +26,7 @@ use App\Services\Club\Contracts\ClubUpdaterContract;
 use App\Services\Console\ConsoleActorContext;
 use App\Services\Console\Contracts\ConsoleActorContextContract;
 use App\Services\PersonalData\AccountPersonalDataSource;
+use App\Services\PersonalData\ActivityLogPersonalDataSource;
 use App\Services\PersonalData\Contracts\PersonalDataSourceContract;
 use App\Services\PersonalData\NotificationPersonalDataSource;
 use App\Services\PersonalData\PasskeyPersonalDataSource;
@@ -102,6 +103,7 @@ class AppServiceProvider extends ServiceProvider
             PasskeyPersonalDataSource::class,
             SessionPersonalDataSource::class,
             NotificationPersonalDataSource::class,
+            ActivityLogPersonalDataSource::class,
         ], PersonalDataSourceContract::class);
         $this->app->when(PersonalDataCollector::class)
             ->needs('$sources')

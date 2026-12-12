@@ -570,6 +570,24 @@ return [
     'personal_data_notifications_field_read_at' => 'Read at',
     'personal_data_notifications_field_created_at' => 'Received at',
     'personal_data_notifications_field_updated_at' => 'Last changed at',
+    'personal_data_activity_log_title' => 'Activity log',
+    'personal_data_activity_log_purpose' => 'So that it can be shown who changed what about accounts, roles and'
+        . ' access and when, and so that attacks on your account stand out.',
+    'personal_data_activity_log_origin' => 'The application writes an entry when you sign in, change something about'
+        . ' your account or act as an admin, when an admin changes your account, and when someone tries to sign in'
+        . ' or register with your address.',
+    'personal_data_activity_log_retention' => 'After :days days, entries in the “forensic” category after'
+        . ' :forensic_days days. If the account is deleted permanently, the entries about the account are deleted'
+        . ' right away, and entries in which you acted no longer refer to you.',
+    'personal_data_activity_log_field_created_at' => 'Time',
+    'personal_data_activity_log_field_channel' => 'Category',
+    'personal_data_activity_log_field_event' => 'Event',
+    'personal_data_activity_log_field_description' => 'Description',
+    'personal_data_activity_log_field_causer' => 'Triggered by',
+    'personal_data_activity_log_field_subject' => 'Subject',
+    'personal_data_activity_log_field_subject_id' => 'Subject identifier',
+    'personal_data_activity_log_field_attribute_changes' => 'Changes',
+    'personal_data_activity_log_field_properties' => 'Details',
 
     // Sign-up with a free or unconfirmed address: reset link to the mailbox
     'complete_registration_subject' => 'Complete your sign-up',

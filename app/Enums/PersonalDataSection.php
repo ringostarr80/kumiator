@@ -17,6 +17,7 @@ enum PersonalDataSection: string
     case PASSKEYS = 'passkeys';
     case SESSIONS = 'sessions';
     case NOTIFICATIONS = 'notifications';
+    case ACTIVITY_LOG = 'activity_log';
 
     public function title(): string
     {

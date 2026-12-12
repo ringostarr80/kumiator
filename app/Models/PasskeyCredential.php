@@ -284,6 +284,15 @@ final class PasskeyCredential extends Model implements AuthorizationAuditable
     }
 
     /**
+     * Der Browser meldet die Kennung in derselben Base64URL-Form, in der `credential_id` gespeichert ist. Ein
+     * Hash über die gespeicherte Kennung findet deshalb die fehlgeschlagenen Anmeldungen mit diesem Passkey.
+     */
+    public static function credentialIdHash(string $credentialId): string
+    {
+        return hash('sha256', $credentialId);
+    }
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array
@@ -342,6 +351,6 @@ final class PasskeyCredential extends Model implements AuthorizationAuditable
             return null;
         }
 
-        return hash('sha256', $rawId);
+        return self::credentialIdHash($rawId);
     }
 }

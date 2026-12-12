@@ -61,7 +61,7 @@ Der Download im Profil verlangt eine Bestätigung, die höchstens `PasswordConfi
 
 - Bis die Anwendung eine Datenschutzinformation mitbringt, muss der Verein sie selbst bereitstellen, sonst läuft der Verweis auf Empfänger und Drittländer ins Leere.
 - Sitzungen mit IP-Adresse und Browser stehen nur mit `SESSION_DRIVER=database` in der Auskunft. Bei anderen Treibern kann die Anwendung die Sitzungen einer Person nicht auflisten.
-- Fehlgeschlagene Anmeldungen findet die Auskunft nur über die aktuelle Adresse. Das Aktivitätslog speichert dafür nur einen Hash der Adresse, Versuche mit einer früheren Adresse lassen sich der Person nicht mehr zuordnen.
+- Fehlgeschlagene Anmeldungen findet die Auskunft nur über die aktuelle Adresse und die heutigen Passkeys. Das Aktivitätslog speichert dafür nur einen Hash der Adresse oder der Kennung des Passkeys, Versuche mit einer früheren Adresse oder einem entfernten Passkey lassen sich der Person nicht mehr zuordnen. Dasselbe gilt, wenn der Betreiber Passkeys über die Konsole entfernt, etwa bei `user:delete`: Der Eintrag verweist nur auf den Passkey, und den gibt es danach nicht mehr.
 - Die Nutzdaten einer Sitzung fehlen, sie enthalten unter anderem das CSRF-Token. Drosselungszähler im Cache und Jobs in der Queue fehlen ebenfalls, sie verfallen von selbst. Fehlgeschlagene Jobs bleiben dagegen liegen, bis sie aufgeräumt werden, und fehlen trotzdem.
 - Anwendungslogs und Backups erfasst die Auskunft nicht. Was dort steht, hängt vom Betrieb ab.
 - Der Text einer Benachrichtigung entsteht beim Export, in der Sprache des Exports (ADR-0009).
