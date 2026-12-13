@@ -302,7 +302,8 @@ final class PersonalDataExporterTest extends TestCase
     {
         parent::setUp();
 
-        $this->directory = sys_get_temp_dir() . '/personal-data-' . bin2hex(random_bytes(8));
+        // Nicht mit `personal-data-` beginnen: Der Download-Test sucht parallel nach liegengebliebenen Dateien.
+        $this->directory = sys_get_temp_dir() . '/exporter-test-' . bin2hex(random_bytes(8));
         mkdir($this->directory);
         Storage::fake(Config::string('jetstream.profile_photo_disk'));
         App::setLocale('de');
