@@ -47,7 +47,7 @@ Der Download im Profil verlangt eine Bestätigung, die höchstens `PasswordConfi
 ## Konvention für Fachmodule
 
 - **Ein Fachmodul, das Daten zu einer Person speichert,** braucht:
-  - einen Case in `App\Enums\PersonalDataSection` mit Titel, Zweck und Herkunft in de und en. Die Reihenfolge der Cases ist die Reihenfolge in der Auskunft. Ein Test prüft für jeden Case alle Texte.
+  - einen Case in `App\Enums\PersonalDataSection` mit Titel, Zweck, Herkunft und Speicherdauer in de und en. Die Reihenfolge der Cases ist die Reihenfolge in der Auskunft. Ein Test prüft für jeden Case alle Texte.
   - eine Quelle, die `App\Services\PersonalData\Contracts\PersonalDataSourceContract` implementiert und per Tag im Container registriert ist. Sie nennt ihren Bereich und die Models, deren Daten sie abdeckt, und liefert die Daten eines Kontos als Zeilen aus Feldschlüssel und skalarem Wert.
   - für jeden Feldschlüssel eine Übersetzung in de und en. Die JSON-Datei nutzt die Schlüssel und liefert die Übersetzungen mit, die HTML-Datei zeigt die Übersetzungen. Ein Test prüft die Übersetzungen für ein Konto, bei dem jedes Feld befüllt ist.
 - **Die Quelle baut ihre Zeilen selbst auf** und verlässt sich nicht auf `toArray()`. So wird jedes neue Feld bewusst als Datum oder als Geheimnis eingeordnet.
