@@ -589,6 +589,38 @@ return [
     'personal_data_activity_log_field_attribute_changes' => 'Changes',
     'personal_data_activity_log_field_properties' => 'Details',
 
+    // Data access: fixed texts of the HTML file, including the information under Art. 15(1) GDPR that does not
+    // depend on a section
+    'personal_data_export_title' => 'Your stored data',
+    'personal_data_export_intro' => 'This file lists everything the application has stored about you, as of'
+        . ' :created_at. The same data is included in machine-readable form in the file :json, for example to'
+        . ' import it into another program.',
+    'personal_data_export_photo' => 'Your profile photo is included as the file :file.',
+    'personal_data_export_timestamps' => 'Times are given in ISO 8601 format: date, time and offset from'
+        . ' Coordinated Universal Time (UTC).',
+    'personal_data_export_secrets' => 'Passwords, keys and codes you sign in with are only listed as stored or'
+        . ' not. Their values mean nothing to you, but in a lost file they would be a key to your account.',
+    'personal_data_export_rights_title' => 'Your rights',
+    'personal_data_export_recipients' => 'Who the club passes your data on to, such as the hosting or email'
+        . ' provider, and whether data goes to a country outside the European Union or to an international'
+        . ' organization, is set out in its privacy notice.',
+    'personal_data_export_rights' => 'You can ask the club to correct inaccurate data (Art. 16 GDPR), to erase'
+        . ' your data (Art. 17 GDPR) or to restrict its processing (Art. 18 GDPR). On grounds relating to your'
+        . ' particular situation, you can object to processing based on a legitimate interest or on a task carried'
+        . ' out in the public interest (Art. 21 GDPR). Contact the club to do so.',
+    'personal_data_export_complaint' => 'You can lodge a complaint with a data protection supervisory authority,'
+        . ' in particular in the EU member state where you habitually reside or work or where the alleged'
+        . ' infringement took place (Art. 77 GDPR).',
+    'personal_data_export_automated_decision' => 'There is no automated decision-making, including profiling,'
+        . ' under Art. 22 GDPR.',
+    'personal_data_export_purpose' => 'Purpose',
+    'personal_data_export_origin' => 'Source',
+    'personal_data_export_retention' => 'Storage period',
+    'personal_data_export_empty' => 'Nothing is stored here.',
+    'personal_data_export_not_listable' => 'This data is stored, but this installation cannot list it.',
+    'personal_data_export_yes' => 'yes',
+    'personal_data_export_no' => 'no',
+
     // Sign-up with a free or unconfirmed address: reset link to the mailbox
     'complete_registration_subject' => 'Complete your sign-up',
     'complete_registration_intro' => 'A sign-up with your email address has not been confirmed yet. Set your'

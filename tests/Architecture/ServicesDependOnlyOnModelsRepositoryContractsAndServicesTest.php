@@ -36,6 +36,7 @@ final class ServicesDependOnlyOnModelsRepositoryContractsAndServicesTest
                 Selector::classname(\Throwable::class),
                 Selector::isThrowable(),
                 Selector::classname(\GdImage::class),
+                Selector::classname(\ZipArchive::class),
                 Selector::classname(\BackedEnum::class),
                 Selector::classname(\UnitEnum::class),
             )

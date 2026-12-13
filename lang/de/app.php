@@ -602,6 +602,41 @@ return [
     'personal_data_activity_log_field_attribute_changes' => 'Änderungen',
     'personal_data_activity_log_field_properties' => 'Details',
 
+    // Auskunft: feste Texte der HTML-Datei, darunter die Angaben nach Art. 15 Abs. 1 DSGVO, die nicht von einem
+    // Bereich abhängen
+    'personal_data_export_title' => 'Deine gespeicherten Daten',
+    'personal_data_export_intro' => 'Hier steht alles, was die Anwendung über dich gespeichert hat, Stand'
+        . ' :created_at. Dieselben Daten liegen maschinenlesbar in der Datei :json bei, etwa um sie in ein anderes'
+        . ' Programm zu übernehmen.',
+    'personal_data_export_photo' => 'Dein Profilfoto liegt als Datei :file bei.',
+    'personal_data_export_timestamps' => 'Zeitpunkte stehen im Format ISO 8601: Datum, Uhrzeit und Abstand zur'
+        . ' koordinierten Weltzeit (UTC).',
+    'personal_data_export_secrets' => 'Passwort, Schlüssel und Codes, mit denen du dich anmeldest, stehen hier nur'
+        . ' mit der Angabe, ob sie gespeichert sind. Ihr Wert sagt dir nichts, wäre in einer verlorenen Datei aber'
+        . ' ein Schlüssel zu deinem Konto.',
+    'personal_data_export_rights_title' => 'Deine Rechte',
+    'personal_data_export_recipients' => 'Wem der Verein deine Daten übermittelt, etwa dem Hoster oder dem'
+        . ' Mail-Anbieter, und ob Daten in ein Land außerhalb der Europäischen Union oder an eine internationale'
+        . ' Organisation gehen, steht in seiner Datenschutzinformation.',
+    'personal_data_export_rights' => 'Du kannst verlangen, dass der Verein unrichtige Daten berichtigt'
+        . ' (Art. 16 DSGVO), deine Daten löscht (Art. 17 DSGVO) oder ihre Verarbeitung einschränkt (Art. 18 DSGVO).'
+        . ' Aus Gründen, die sich aus deiner besonderen Situation ergeben, kannst du einer Verarbeitung'
+        . ' widersprechen, die auf einem berechtigten Interesse oder einer Aufgabe im öffentlichen Interesse beruht'
+        . ' (Art. 21 DSGVO). Wende dich dafür an den Verein.',
+    'personal_data_export_complaint' => 'Du kannst dich bei einer Datenschutz-Aufsichtsbehörde beschweren,'
+        . ' insbesondere in dem EU-Staat, in dem du dich gewöhnlich aufhältst oder arbeitest oder in dem der'
+        . ' mutmaßliche Verstoß geschah (Art. 77 DSGVO).',
+    'personal_data_export_automated_decision' => 'Es gibt keine automatisierte Entscheidung einschließlich'
+        . ' Profiling nach Art. 22 DSGVO.',
+    'personal_data_export_purpose' => 'Zweck',
+    'personal_data_export_origin' => 'Herkunft',
+    'personal_data_export_retention' => 'Speicherdauer',
+    'personal_data_export_empty' => 'Dazu ist nichts gespeichert.',
+    'personal_data_export_not_listable' => 'Diese Daten werden gespeichert, lassen sich in dieser Installation aber'
+        . ' nicht auflisten.',
+    'personal_data_export_yes' => 'ja',
+    'personal_data_export_no' => 'nein',
+
     // Registrierung mit freier oder unbestätigter Adresse: Reset-Link an das Postfach
     'complete_registration_subject' => 'Registrierung abschließen',
     'complete_registration_intro' => 'zu deiner E-Mail-Adresse liegt eine Registrierung vor, die noch nicht'
