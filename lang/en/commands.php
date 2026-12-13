@@ -147,6 +147,15 @@ return [
             . ' The new password will not apply until it is turned back on.',
     ],
 
+    'export_personal_data' => [
+        'title' => 'Export personal data',
+        'unknown_locale' => 'There is no language ":locale". Available: :supported.',
+        'output_exists' => 'The file ":path" already exists. It will not be overwritten.',
+        'success' => 'The personal data of ":name" (:email) is in ":path".',
+        'delete_after_handover' => 'Note: The file contains all stored data of the person. Delete it once it has'
+            . ' been handed over.',
+    ],
+
     'cleanup_pending_email_changes' => [
         'none' => 'No expired email change requests to clean up.',
         'success' => 'Cleaned up :count expired email change request(s).',

@@ -14,6 +14,7 @@ use Database\Seeders\RoleSeeder;
 use Illuminate\Console\Events\CommandStarting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithConsoleEvents;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Testing\PendingCommand;
 use Laravel\Fortify\Actions\EnableTwoFactorAuthentication;
@@ -298,6 +299,42 @@ final class ConsoleActivityLogTest extends TestCase
             'CLI-Verify darf keinen Causer tragen — `causedByAnonymous()` ist Pflicht.',
         );
         $this->assertCliActorPresent($activity, 'user:verify');
+    }
+
+    #[Test]
+    public function userExportPersonalDataWritesPersonalDataExportedWithCliActor(): void
+    {
+        $user = User::factory()->create(['email' => self::TARGET_EMAIL]);
+        Activity::query()->delete();
+        // Der Befehl schreibt die Auskunft ins aktuelle Verzeichnis. Sie soll nicht im Projekt liegen bleiben.
+        $directory = sys_get_temp_dir() . '/console-activity-export-' . bin2hex(random_bytes(4));
+        File::makeDirectory($directory);
+        $workingDirectory = getcwd() ?: throw new \RuntimeException('Unknown working directory.');
+        chdir($directory);
+
+        try {
+            $command = $this->artisan('user:export-personal-data');
+            $this->assertInstanceOf(PendingCommand::class, $command);
+            $command
+                ->expectsQuestion(__('commands.common.ask_email'), self::TARGET_EMAIL)
+                ->assertSuccessful()
+                ->run();
+        } finally {
+            chdir($workingDirectory);
+            File::deleteDirectory($directory);
+        }
+
+        $activity = Activity::query()
+            ->where('log_name', 'security')
+            ->where('subject_type', $user->getMorphClass())
+            ->where('subject_id', $user->getKey())
+            ->where('event', 'personal_data_exported')
+            ->latest('id')
+            ->first();
+
+        $this->assertNotNull($activity);
+        $this->assertNull($activity->causer_id);
+        $this->assertCliActorPresent($activity, 'user:export-personal-data');
     }
 
     #[Test]

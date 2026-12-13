@@ -29,11 +29,13 @@ use App\Services\PersonalData\AccountPersonalDataSource;
 use App\Services\PersonalData\ActivityLogPersonalDataSource;
 use App\Services\PersonalData\Contracts\PersonalDataSourceContract;
 use App\Services\PersonalData\Contracts\SelfPersonalDataExporterContract;
+use App\Services\PersonalData\Contracts\UserPersonalDataExporterContract;
 use App\Services\PersonalData\NotificationPersonalDataSource;
 use App\Services\PersonalData\PasskeyPersonalDataSource;
 use App\Services\PersonalData\PersonalDataCollector;
 use App\Services\PersonalData\SelfPersonalDataExporter;
 use App\Services\PersonalData\SessionPersonalDataSource;
+use App\Services\PersonalData\UserPersonalDataExporter;
 use App\Services\Schedule\HealthcheckPingPhase;
 use App\Services\Schedule\ScheduleHealthcheckPinger;
 use App\Services\Session\Contracts\UserSessionTerminatorContract;
@@ -99,6 +101,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(ClubRepositoryContract::class, ClubRepository::class);
         $this->app->bind(ClubUpdaterContract::class, ClubUpdater::class);
         $this->app->bind(SelfPersonalDataExporterContract::class, SelfPersonalDataExporter::class);
+        $this->app->bind(UserPersonalDataExporterContract::class, UserPersonalDataExporter::class);
 
         // Jede Quelle der Auskunft kommt unter diesen Tag (ADR-0010).
         $this->app->tag([

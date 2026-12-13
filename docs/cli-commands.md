@@ -23,6 +23,7 @@ eigenen Konto bleibt dafür die Kommandozeile.
   - [Benutzer löschen (`user:delete`)](#benutzer-löschen-userdelete)
   - [Benutzer wiederherstellen (`user:restore`)](#benutzer-wiederherstellen-userrestore)
   - [Benutzer endgültig löschen (`user:force-delete`)](#benutzer-endgültig-löschen-userforce-delete)
+  - [Auskunft erstellen (`user:export-personal-data`)](#auskunft-erstellen-userexport-personal-data)
 - [Rollenverwaltung](#rollenverwaltung)
   - [Rolle zuweisen (`role:assign`)](#rolle-zuweisen-roleassign)
   - [Rolle entziehen (`role:revoke`)](#rolle-entziehen-rolerevoke)
@@ -317,6 +318,39 @@ Benutzer "max@example.com" wurde endgültig gelöscht.
 Einträge im Aktivitätslog über das Konto gehen mit ihm. Einträge über Aktionen, die es selbst
 ausgelöst hat, bleiben erhalten, nennen die Person aber nicht mehr. Zurück bleibt ein Eintrag ohne
 Personenbezug, dass ein Konto endgültig gelöscht wurde.
+
+## Auskunft erstellen (`user:export-personal-data`)
+
+Erstellt dieselbe Auskunft, die jede Person im Profil unter „Meine Daten“ herunterladen kann: eine
+ZIP-Datei mit einer lesbaren Übersicht, allen Daten als JSON und dem Profilfoto. Gedacht ist der
+Befehl für Konten, die sich nicht mehr anmelden können, etwa nach
+[`user:delete`](#benutzer-löschen-userdelete). Er findet deshalb auch gelöschte Konten.
+
+```bash
+php artisan user:export-personal-data
+```
+
+```
+Auskunft über gespeicherte Daten erstellen
+------------------------------------------
+ E-Mail: max@example.com
+
+Die Auskunft für "Max Mustermann" (max@example.com) liegt in "personal-data-42-2026-12-13.zip".
+Hinweis: Die Datei enthält alle gespeicherten Daten der Person und ist nach der Übergabe zu löschen.
+```
+
+Die Datei landet im aktuellen Verzeichnis, mit `--output=<Pfad>` an einer anderen Stelle. Eine
+vorhandene Datei überschreibt der Befehl nicht. Lesen kann die Datei nur der Benutzer, unter dem der
+Befehl läuft. Die Auskunft ist in der Sprache aus `APP_LOCALE`, mit `--locale=de` oder `--locale=en`
+in einer anderen.
+
+Der Befehl hinterlässt einen Eintrag im Aktivitätslog. Anders als beim Download im Profil bekommt die
+Person keine Mail.
+
+**Identität vorher prüfen.** Die Datei enthält alle Daten, die über die Person gespeichert sind. Vor
+dem Erstellen ist die Person persönlich oder auf gleichwertigem Weg zu identifizieren, wie bei
+[`user:reset-password`](#passwort-zurücksetzen-userreset-password). Die Datei ist auf sicherem Weg zu
+übergeben und danach zu löschen.
 
 ---
 

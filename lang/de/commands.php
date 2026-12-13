@@ -148,6 +148,15 @@ return [
             . ' abgeschaltet. Das neue Passwort gilt erst nach dem Wiedereinschalten.',
     ],
 
+    'export_personal_data' => [
+        'title' => 'Auskunft über gespeicherte Daten erstellen',
+        'unknown_locale' => 'Die Sprache ":locale" gibt es nicht. Möglich sind: :supported.',
+        'output_exists' => 'Die Datei ":path" gibt es schon. Sie wird nicht überschrieben.',
+        'success' => 'Die Auskunft für ":name" (:email) liegt in ":path".',
+        'delete_after_handover' => 'Hinweis: Die Datei enthält alle gespeicherten Daten der Person und ist nach'
+            . ' der Übergabe zu löschen.',
+    ],
+
     'cleanup_pending_email_changes' => [
         'none' => 'Keine abgelaufenen E-Mail-Änderungsanfragen vorhanden.',
         'success' => ':count abgelaufene E-Mail-Änderungsanfrage(n) bereinigt.',
