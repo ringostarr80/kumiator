@@ -87,6 +87,7 @@ enum ActivityEvent: string
     // security
     case AUTHORIZATION_DENIED = 'authorization_denied';
     case ACTIVITY_LOG_VIEWED = 'activity_log_viewed';
+    case PERSONAL_DATA_EXPORTED = 'personal_data_exported';
 
     // role
     case ROLE_CREATED = 'role_created';

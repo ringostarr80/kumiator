@@ -13,6 +13,7 @@ use App\Http\Controllers\Auth\ResendEmailVerificationController;
 use App\Http\Controllers\Auth\VerifyEmailController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\OpenNotificationController;
+use App\Http\Controllers\PersonalDataController;
 use App\Http\Middleware\EnsureFortifyCredentialsAreScalar;
 use Illuminate\Auth\Middleware\RequirePassword;
 use Illuminate\Support\Facades\Route;
@@ -197,6 +198,11 @@ Route::middleware([
             ->name('two-factor.recovery-codes');
         Route::post('/user/two-factor-recovery-codes', [RecoveryCodeController::class, 'store'])
             ->name('two-factor.regenerate-recovery-codes');
+        // POST, damit keine fremde Seite den Export auslöst: Er schreibt ins Protokoll, verschickt eine Mail und
+        // verbraucht die Drosselung.
+        Route::post('/user/personal-data', PersonalDataController::class)
+            ->middleware('throttle:personal-data-export')
+            ->name('profile.personal-data');
     });
 
     // ──────────────────────────────────────────────────────────────────────────

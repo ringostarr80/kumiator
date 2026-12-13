@@ -28,9 +28,11 @@ use App\Services\Console\Contracts\ConsoleActorContextContract;
 use App\Services\PersonalData\AccountPersonalDataSource;
 use App\Services\PersonalData\ActivityLogPersonalDataSource;
 use App\Services\PersonalData\Contracts\PersonalDataSourceContract;
+use App\Services\PersonalData\Contracts\SelfPersonalDataExporterContract;
 use App\Services\PersonalData\NotificationPersonalDataSource;
 use App\Services\PersonalData\PasskeyPersonalDataSource;
 use App\Services\PersonalData\PersonalDataCollector;
+use App\Services\PersonalData\SelfPersonalDataExporter;
 use App\Services\PersonalData\SessionPersonalDataSource;
 use App\Services\Schedule\HealthcheckPingPhase;
 use App\Services\Schedule\ScheduleHealthcheckPinger;
@@ -96,6 +98,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(ConsoleActorContextContract::class, ConsoleActorContext::class);
         $this->app->bind(ClubRepositoryContract::class, ClubRepository::class);
         $this->app->bind(ClubUpdaterContract::class, ClubUpdater::class);
+        $this->app->bind(SelfPersonalDataExporterContract::class, SelfPersonalDataExporter::class);
 
         // Jede Quelle der Auskunft kommt unter diesen Tag (ADR-0010).
         $this->app->tag([
@@ -275,6 +278,12 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for(
             'email-change-link',
             static fn (Request $request): Limit => Limit::perMinute(10)->by($request->ip()),
+        );
+
+        // Jede Auskunft baut alle Daten der Person neu zusammen und schickt ihr eine Mail.
+        RateLimiter::for(
+            'personal-data-export',
+            static fn (Request $request): Limit => Limit::perHour(3)->by($request->user()?->id),
         );
     }
 

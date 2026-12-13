@@ -162,6 +162,14 @@ return [
     'logout_other_sessions_confirm' => 'Do you really want to log out of your other browser sessions across all of'
         . ' your devices?',
 
+    // My Data
+    'my_data' => 'My Data',
+    'my_data_description' => 'Download all data stored about you.',
+    'my_data_info' => 'You will receive a ZIP file with an overview to read in your browser, the same data in a'
+        . ' machine-readable format and, if available, your profile photo. For your security, an email is sent to'
+        . ' you after each download.',
+    'my_data_download' => 'Download Data',
+
     // Delete Account
     'delete_account' => 'Delete Account',
     'delete_account_description' => 'Permanently delete your account.',
@@ -353,6 +361,7 @@ return [
     'activity_passkey_confirmation_failed' => 'Confirmation via passkey failed',
     'activity_authorization_denied' => 'Authorization denied',
     'activity_activity_log_viewed' => 'Activity log viewed',
+    'activity_personal_data_exported' => 'Personal data export created',
     'activity_password_login_succeeded' => 'Password login succeeded',
     'activity_remember_login_succeeded' => 'Login via "remember me"',
     'activity_logout' => 'Logout',
@@ -456,6 +465,15 @@ return [
         . ' and change your password.',
     'passkey_changed_action' => 'Manage passkeys',
     'passkey_changed_self_hint' => 'If you made the change yourself, no further action is required.',
+
+    // Personal data downloaded: notice email to the account owner
+    'personal_data_exported_subject' => 'Security notice: your data was downloaded',
+    'personal_data_exported_intro' => 'An export of all data the application has stored about you has just been'
+        . ' downloaded from your account.',
+    'personal_data_exported_warning' => 'If this was NOT you, someone else has access to your account. Log out all'
+        . ' other browser sessions in your profile immediately and change your password.',
+    'personal_data_exported_action' => 'Open profile',
+    'personal_data_exported_self_hint' => 'If you downloaded the export yourself, no further action is required.',
 
     // Sign-up with a taken address: notice email to the account owner
     'account_exists_subject' => 'Sign-up attempt with your email address',

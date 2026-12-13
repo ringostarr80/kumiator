@@ -168,6 +168,14 @@ return [
     'logout_other_sessions_confirm' => 'Möchtest du wirklich alle anderen Browser-Sitzungen auf all deinen Geräten'
         . ' beenden?',
 
+    // My Data
+    'my_data' => 'Meine Daten',
+    'my_data_description' => 'Lade alle Daten herunter, die über dich gespeichert sind.',
+    'my_data_info' => 'Du bekommst eine ZIP-Datei mit einer Übersicht zum Lesen im Browser, denselben Daten in'
+        . ' maschinenlesbarer Form und, falls vorhanden, deinem Profilfoto. Nach jedem Download geht zur Sicherheit'
+        . ' eine E-Mail an dich.',
+    'my_data_download' => 'Daten herunterladen',
+
     // Delete Account
     'delete_account' => 'Konto löschen',
     'delete_account_description' => 'Dein Konto dauerhaft löschen.',
@@ -362,6 +370,7 @@ return [
     'activity_passkey_confirmation_failed' => 'Bestätigung per Passkey fehlgeschlagen',
     'activity_authorization_denied' => 'Autorisierung verweigert',
     'activity_activity_log_viewed' => 'Aktivitätsprotokoll eingesehen',
+    'activity_personal_data_exported' => 'Auskunft über gespeicherte Daten erstellt',
     'activity_password_login_succeeded' => 'Passwort-Anmeldung erfolgreich',
     'activity_remember_login_succeeded' => 'Anmeldung über „Angemeldet bleiben"',
     'activity_logout' => 'Abmeldung',
@@ -466,6 +475,16 @@ return [
         . ' und ändere dein Passwort.',
     'passkey_changed_action' => 'Passkeys verwalten',
     'passkey_changed_self_hint' => 'Wenn du die Änderung selbst vorgenommen hast, ist nichts weiter zu tun.',
+
+    // Auskunft heruntergeladen: Hinweis-Mail an den Kontoinhaber
+    'personal_data_exported_subject' => 'Sicherheitshinweis: Deine Daten wurden heruntergeladen',
+    'personal_data_exported_intro' => 'über dein Konto wurde soeben eine Auskunft mit allen Daten heruntergeladen,'
+        . ' die die Anwendung über dich gespeichert hat.',
+    'personal_data_exported_warning' => 'Falls du das NICHT selbst warst, hat jemand anderes Zugriff auf dein Konto.'
+        . ' Beende umgehend alle anderen Browser-Sitzungen in deinem Profil und ändere dein Passwort.',
+    'personal_data_exported_action' => 'Profil öffnen',
+    'personal_data_exported_self_hint' => 'Wenn du die Auskunft selbst heruntergeladen hast, ist nichts weiter zu'
+        . ' tun.',
 
     // Registrierung mit vergebener Adresse: Hinweis-Mail an den Kontoinhaber
     'account_exists_subject' => 'Registrierungsversuch mit deiner E-Mail-Adresse',
