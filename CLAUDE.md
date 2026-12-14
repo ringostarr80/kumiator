@@ -107,6 +107,7 @@ Starke Erfolgskriterien ermöglichen eigenständiges Iterieren. Schwache Kriteri
 - **Nichts Driftendes aufzählen:** Werte-/Feldlisten, die eine Quelle der Wahrheit duplizieren, nicht abschreiben – auf die Quelle verweisen.
 - **Konsistenz ist Pflicht:** Ein Kommentar, der dem Code widerspricht, ist ein Bug. Fachliche/architektonische Aussagen vor dem Festschreiben verifizieren.
 - **Typ-Annotationen sind kein Prosa-Kommentar:** `@param`/`@return`-Generics (z. B. `@param Builder<Activity>`) bleiben erhalten, auch wenn die Prosa gestrichen wird – sie halten die Analyse grün.
+- **Architekturregeln (`tests/Architecture/`):** `because()` erscheint als Hinweis unter der Meldung von phpat und hat höchstens zwei Sätze: was die Regel schützt und wohin der Code stattdessen gehört. Keine Allowlist im Text, keine Wiederholung der Meldung, keine Verweise auf andere Regeln oder diese Datei; Verweise auf ADRs sind erlaubt. Sagt die Meldung schon alles, entfällt `because()`. Den Grund für eine einzelne Freigabe nennt ein einzeiliger Kommentar am Selektor, und nur, wenn er nicht offensichtlich ist.
 
 Selbsttest: Lässt sich jeder Kommentarsatz auf ein „Warum" zurückführen? Wer nur beschreibt, was direkt darunter steht, fliegt raus.
 
