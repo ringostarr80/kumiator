@@ -25,6 +25,7 @@ final class ClubMasterDataAccessIsRestrictedTest
                 Selector::classname(ClubRepository::class),
                 Selector::inNamespace('App\\Services\\Club'),
                 Selector::classname(ClubForm::class),
+                // Braucht das Model für Morph-Map und Aktivitätslog und bindet den Updater an seinen Contract.
                 Selector::classname(AppServiceProvider::class),
             )
             ->shouldNot()
@@ -37,12 +38,8 @@ final class ClubMasterDataAccessIsRestrictedTest
             )
             ->because(
                 'Fachmodule lesen die Vereinsstammdaten über ClubRepositoryContract und bekommen ein '
-                . 'unveränderliches ClubData (ADR-0008). Das Model kennen nur das Repository und der Service, '
-                . 'der speichert.',
-                'Geschrieben wird nur im Admin-Formular ClubForm, damit jede Änderung durch dessen '
-                . 'Rechteprüfung läuft.',
-                'Der AppServiceProvider braucht das Model für Morph-Map und Event-Umbenennung im '
-                . 'Aktivitätslog und bindet den Updater an seinen Contract.',
+                . 'unveränderliches ClubData (ADR-0008). Geschrieben wird nur im Admin-Formular ClubForm, damit '
+                . 'jede Änderung durch dessen Rechteprüfung läuft.',
             );
     }
 }

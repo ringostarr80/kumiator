@@ -24,8 +24,8 @@ final class DatabaseChannelIsUsedOnlyByInboxNotificationsTest
             ->classes(Selector::classname(DatabaseChannel::class))
             ->because(
                 'Ein Hinweis im Postfach braucht einen Typ aus NotificationType und als Daten nur die Parameter '
-                . 'seines Textes (ADR-0009). Beides legt InboxNotification fest. Ohne die Regel fiele ein '
-                . 'fehlendes Interface erst beim Verschicken auf.',
+                . 'seines Textes (ADR-0009). Beides legt InboxNotification fest, das jede Notification für das '
+                . 'Postfach implementiert.',
             );
     }
 }

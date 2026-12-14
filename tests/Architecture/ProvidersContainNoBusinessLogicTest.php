@@ -25,10 +25,8 @@ final class ProvidersContainNoBusinessLogicTest
                 Selector::inNamespace('App\\Http\\Requests'),
             )
             ->because(
-                'Providers dürfen nicht von Controllers, FormRequests, '
-                . 'Console-Commands oder DTOs abhängen.',
-                'Diese Klassen sind request-scoped oder werden vom Framework als '
-                . 'Strings aufgelöst und haben im Bootstrapping nichts zu suchen.',
+                'Provider verdrahten die Anwendung beim Start und enthalten keine Fachlogik. Die gehört in einen '
+                . 'Service, den der Provider bindet.',
             );
     }
 }

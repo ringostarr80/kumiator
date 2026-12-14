@@ -19,11 +19,6 @@ final class ProvidersExtendServiceProviderTest
             ->should()
             ->extend()
             ->classes(Selector::classname('Illuminate\\Support\\ServiceProvider'))
-            ->because(
-                'Alle Klassen in App\\Providers müssen von '
-                . 'Illuminate\\Support\\ServiceProvider erben.',
-                'Andere Klassen gehören nicht in diesen Namespace — nur echte '
-                . 'ServiceProvider dürfen hier liegen.',
-            );
+            ->because('Andere Klassen gehören in den Namespace ihrer Schicht, Fachlogik etwa nach App\\Services.');
     }
 }

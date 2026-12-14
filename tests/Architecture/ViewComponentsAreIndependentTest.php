@@ -23,11 +23,8 @@ final class ViewComponentsAreIndependentTest
                 Selector::inNamespace('Illuminate'),
             )
             ->because(
-                'View Components dürfen nur von sich selbst und '
-                . 'Illuminate abhängen.',
-                'Sie sind reine Präsentations-Wrapper und dürfen keine '
-                . 'Abhängigkeiten zu Geschäftslogik, Models oder anderen '
-                . 'App-Schichten aufbauen.',
+                'View Components sind reine Präsentation. Daten und Fachlogik kommen aus dem Controller oder der '
+                . 'Livewire-Komponente, die sie rendert.',
             );
     }
 }

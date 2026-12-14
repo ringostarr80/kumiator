@@ -20,10 +20,8 @@ final class DtosAreIndependentTest
             ->dependOn()
             ->classes(Selector::inNamespace('App\\DataTransferObjects'))
             ->because(
-                'DTOs sind reine Datenträger und dürfen ausschließlich von '
-                . 'anderen DTOs abhängen.',
-                'Weder Framework- noch Vendor-Klassen sind erlaubt — DTOs '
-                . 'arbeiten nur mit primitiven Typen und anderen DTOs.',
+                'DTOs tragen Daten zwischen den Schichten und sind deshalb an keine davon gebunden. Die Umwandlung '
+                . 'aus Models oder Vendor-Typen übernimmt der Service oder das Repository, das das DTO erzeugt.',
             );
     }
 
@@ -35,9 +33,8 @@ final class DtosAreIndependentTest
             ->should()
             ->beReadonly()
             ->because(
-                'DTOs müssen readonly sein, um Immutability zu garantieren.',
-                'Nachträgliche Mutationen würden die Semantik eines reinen '
-                . 'Datenträgers brechen und zu schwer auffindbaren Bugs führen.',
+                'Wer ein DTO erhält, muss sich darauf verlassen können, dass es sich nicht ändert. Andere Werte '
+                . 'brauchen ein neues DTO.',
             );
     }
 
@@ -48,10 +45,6 @@ final class DtosAreIndependentTest
             ->classes(Selector::inNamespace('App\\DataTransferObjects'))
             ->should()
             ->beFinal()
-            ->because(
-                'DTOs müssen final sein — Vererbung ist bei reinen Datenträgern '
-                . 'kein legitimes Gestaltungsmittel.',
-                'Wird eine Variante benötigt, sollte ein eigener DTO erstellt werden.',
-            );
+            ->because('Eine Variante wird ein eigenes DTO, keine Unterklasse.');
     }
 }

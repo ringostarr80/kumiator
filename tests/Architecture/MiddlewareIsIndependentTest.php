@@ -19,23 +19,15 @@ final class MiddlewareIsIndependentTest
             ->canOnly()
             ->dependOn()
             ->classes(
+                // Über diese Contracts prüft Middleware den Kontostatus, etwa MustBeApproved.
                 Selector::inNamespace('App\\Models\\Contracts'),
                 Selector::inNamespace('Illuminate'),
                 Selector::inNamespace('Symfony'),
                 Selector::classname(\Closure::class),
             )
             ->because(
-                'Middleware darf nur von Illuminate, Symfony, Closure und '
-                . 'App\\Models\\Contracts abhängen.',
-                'Middleware ist reine Infrastruktur für Request/Response-Verarbeitung '
-                . 'und bildet eigenständige, voneinander unabhängige Bausteine. '
-                . 'Abhängigkeiten zu anderen Middleware-Klassen, konkreten Models, '
-                . 'Services oder Config deuten auf fehlplatzierte Geschäftslogik hin — '
-                . 'gemeinsame Logik gehört in einen Service, ein Trait oder eine '
-                . 'Helper-Klasse, nicht in eine weitere Middleware. Model-Contracts '
-                . '(z.B. MustBeApproved) sind erlaubt, weil sie das Pendant zu '
-                . 'Illuminates eigenen Auth-Contracts (MustVerifyEmail) sind und '
-                . 'Middleware ohne sie keinen Zugriff auf den Auth-Status hätte.',
+                'Middleware bearbeitet nur Request und Response und enthält keine Fachlogik. Die gehört in '
+                . 'Controller und Services.',
             );
     }
 }
