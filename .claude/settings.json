@@ -46,7 +46,6 @@
       "Bash(npm exe*)",
       "Bash(npm pu*)",
       "Bash(npm dep*)",
-      "Bash(npm run * -*)",
       "Bash(npx *)",
       "Bash(rtk composer *)",
       "Bash(rtk npx *)",
@@ -71,8 +70,7 @@
       "Bash(rtk npm x*)",
       "Bash(rtk npm exe*)",
       "Bash(rtk npm pu*)",
-      "Bash(rtk npm dep*)",
-      "Bash(rtk npm run * -*)"
+      "Bash(rtk npm dep*)"
     ],
     "allow": [
       "Bash(npm audit)",
